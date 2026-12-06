@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/canvas">
+
+    <FrameLayout
+        android:id="@+id/container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabRecord"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="80dp"
+        android:contentDescription="@string/record"
+        app:backgroundTint="@color/grey_surface"
+        app:elevation="4dp"
+        app:fabCustomSize="56dp"
+        app:maxImageSize="32dp"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Js.Circle"
+        app:srcCompat="@drawable/ic_glyph_plus"
+        app:tint="@color/brand" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAi"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="88dp"
+        android:layout_marginBottom="80dp"
+        android:contentDescription="@string/quick_record_ai_button"
+        app:backgroundTint="@color/grey_surface"
+        app:elevation="4dp"
+        app:fabCustomSize="56dp"
+        app:maxImageSize="32dp"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Js.Circle"
+        app:srcCompat="@drawable/ic_glyph_spark"
+        app:tint="@color/brand" />
+
+    <com.jseasycount.ui.widget.PillNavBar
+        android:id="@+id/bottomNav"
+        android:layout_width="wrap_content"
+        android:layout_height="58dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_nav_pill"
+        android:elevation="8dp"
+        android:outlineProvider="background"
+        android:translationZ="12dp" />
+
+</FrameLayout>

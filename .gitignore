@@ -1,0 +1,22 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# 发布签名私钥与口令不进仓库（本地保留，缺失时 release 退化为 debug 签名）
+/keystore/
+/keystore.properties
+
+# IDE 本地配置
+/.idea/

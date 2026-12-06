@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 桌面长按图标的快捷方式：普通记账 / 智能记账。
+     两个入口都指向 MainActivity，用不同的 action 区分：
+     这样冷启动与后台唤回都能走同一条分发逻辑，不需要额外的导出 Activity。 -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_record"
+        android:shortcutId="shortcut_record"
+        android:shortcutLongLabel="@string/shortcut_record_long"
+        android:shortcutShortLabel="@string/shortcut_record_short">
+        <intent
+            android:action="com.jseasycount.SHORTCUT_RECORD"
+            android:targetClass="com.jseasycount.ui.MainActivity"
+            android:targetPackage="com.jseasycount" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_ai"
+        android:shortcutId="shortcut_ai"
+        android:shortcutLongLabel="@string/shortcut_ai_long"
+        android:shortcutShortLabel="@string/shortcut_ai_short">
+        <intent
+            android:action="com.jseasycount.SHORTCUT_AI"
+            android:targetClass="com.jseasycount.ui.MainActivity"
+            android:targetPackage="com.jseasycount" />
+    </shortcut>
+
+</shortcuts>

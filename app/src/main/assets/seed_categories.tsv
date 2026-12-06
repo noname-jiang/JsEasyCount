@@ -1,0 +1,177 @@
+expense	1		dining	餐饮	10	🍜
+expense	2	dining	dining_breakfast	早餐	20	🍜
+expense	2	dining	dining_lunch	午餐	30	🍜
+expense	2	dining	dining_dinner	晚餐	40	🍜
+expense	2	dining	dining_meituan	美团外卖	50	🍜
+expense	2	dining	dining_eleme	饿了么外卖	60	🍜
+expense	2	dining	dining_jd	京东外卖	70	🍜
+expense	2	dining	dining_restaurant	餐厅	80	🍜
+expense	2	dining	dining_food	美食	90	🍜
+expense	1		snacks	零食	100	🍪
+expense	2	snacks	snacks_biscuit	饼干	110	🍪
+expense	2	snacks	snacks_chips	薯片	120	🍪
+expense	2	snacks	snacks_candy	糖果	130	🍪
+expense	2	snacks	snacks_chocolate	巧克力	140	🍪
+expense	2	snacks	snacks_nuts	坚果	150	🍪
+expense	1		fruit	水果	160	🍎
+expense	2	fruit	fruit_apple	苹果	170	🍎
+expense	2	fruit	fruit_banana	香蕉	180	🍎
+expense	2	fruit	fruit_orange	橙子	190	🍎
+expense	2	fruit	fruit_grape	葡萄	200	🍎
+expense	2	fruit	fruit_watermelon	西瓜	210	🍎
+expense	2	fruit	fruit_other	其他水果	220	🍎
+expense	1		beverage	饮品	230	🥤
+expense	2	beverage	beverage_milk_tea	奶茶	240	🥤
+expense	2	beverage	beverage_coffee	咖啡	250	🥤
+expense	2	beverage	beverage_juice	果汁	260	🥤
+expense	2	beverage	beverage_soda	汽水	270	🥤
+expense	2	beverage	beverage_water	矿泉水	280	🥤
+expense	1		pastry	糕点	290	🍰
+expense	2	pastry	pastry_cake	蛋糕	300	🍰
+expense	2	pastry	pastry_bread	面包	310	🍰
+expense	2	pastry	pastry_dessert	甜点	320	🍰
+expense	2	pastry	pastry_biscuit	曲奇	330	🍰
+expense	1		cooking	做饭食材	340	🥬
+expense	2	cooking	cooking_vegetable	蔬菜	350	🥬
+expense	2	cooking	cooking_meat	肉类	360	🥬
+expense	2	cooking	cooking_seafood	水产	370	🥬
+expense	2	cooking	cooking_seasoning	调料	380	🥬
+expense	2	cooking	cooking_grain	粮油	390	🥬
+expense	1		shopping	购物	400	🛒
+expense	2	shopping	shopping_clothing	服装	410	🛒
+expense	2	shopping	shopping_shoes	鞋帽	420	🛒
+expense	2	shopping	shopping_bag	包包	430	🛒
+expense	2	shopping	shopping_accessory	配饰	440	🛒
+expense	2	shopping	shopping_daily	日用百货	450	🛒
+expense	1		pets	宠物	460	🐾
+expense	2	pets	pets_food	宠物食品	470	🐾
+expense	2	pets	pets_supplies	宠物用品	480	🐾
+expense	2	pets	pets_medical	宠物医疗	490	🐾
+expense	2	pets	pets_grooming	宠物美容	500	🐾
+expense	1		transport	交通	510	🚌
+expense	2	transport	transport_subway	地铁	520	🚌
+expense	2	transport	transport_bus	公交	530	🚌
+expense	2	transport	transport_taxi	出租车	540	🚌
+expense	2	transport	transport_ride	网约车	550	🚌
+expense	2	transport	transport_parking	停车费	560	🚌
+expense	2	transport	transport_fuel	加油	570	🚌
+expense	1		car	汽车	580	🚗
+expense	2	car	car_maintenance	汽车保养	590	🚗
+expense	2	car	car_repair	汽车维修	600	🚗
+expense	2	car	car_insurance	汽车保险	610	🚗
+expense	2	car	car_wash	洗车	620	🚗
+expense	2	car	car_fine	违章罚款	630	🚗
+expense	1		clothing	服饰	640	👕
+expense	2	clothing	clothing_top	上衣	650	👕
+expense	2	clothing	clothing_pants	裤子	660	👕
+expense	2	clothing	clothing_skirt	裙子	670	👕
+expense	2	clothing	clothing_shoes	鞋子	680	👕
+expense	2	clothing	clothing_accessory	服饰配件	690	👕
+expense	1		daily_goods	日用品	700	🧻
+expense	2	daily_goods	daily_toiletries	洗护用品	710	🧻
+expense	2	daily_goods	daily_paper	纸品	720	🧻
+expense	2	daily_goods	daily_cleaning	清洁用品	730	🧻
+expense	2	daily_goods	daily_kitchen	厨房用品	740	🧻
+expense	1		education	教育	750	🎓
+expense	2	education	education_tuition	学费	760	🎓
+expense	2	education	education_training	培训费	770	🎓
+expense	2	education	education_books	书籍	780	🎓
+expense	2	education	education_stationery	文具	790	🎓
+expense	2	education	education_office	办公用品	800	🎓
+expense	1		invest_loss	投资亏损	810	📉
+expense	2	invest_loss	invest_loss_stock	股票亏损	820	📉
+expense	2	invest_loss	invest_loss_fund	基金亏损	830	📉
+expense	2	invest_loss	invest_loss_other	其他投资亏损	840	📉
+expense	1		entertainment	娱乐	850	🎬
+expense	2	entertainment	entertainment_movie	电影	860	🎬
+expense	2	entertainment	entertainment_ktv	KTV	870	🎬
+expense	2	entertainment	entertainment_amusement	游乐场	880	🎬
+expense	2	entertainment	entertainment_bar	酒吧	890	🎬
+expense	2	entertainment	entertainment_other	其他娱乐	900	🎬
+expense	1		game	游戏	910	🎮
+expense	2	game	game_recharge	游戏充值	920	🎮
+expense	2	game	game_equipment	游戏装备	930	🎮
+expense	2	game	game_membership	游戏会员	940	🎮
+expense	1		health_products	保健品	950	💊
+expense	2	health_products	health_vitamin	维生素	960	💊
+expense	2	health_products	health_food	保健食品	970	💊
+expense	2	health_products	health_nutrition	营养品	980	💊
+expense	1		subscription	订阅服务	990	🔔
+expense	2	subscription	subscription_video	视频会员	1000	🔔
+expense	2	subscription	subscription_music	音乐会员	1010	🔔
+expense	2	subscription	subscription_cloud	云存储	1020	🔔
+expense	2	subscription	subscription_other	其他订阅	1030	🔔
+expense	1		sports	运动	1040	🏃
+expense	2	sports	sports_gym	健身房	1050	🏃
+expense	2	sports	sports_equipment	运动装备	1060	🏃
+expense	2	sports	sports_course	运动课程	1070	🏃
+expense	2	sports	sports_outdoor	户外活动	1080	🏃
+expense	1		housing	住房	1090	🏠
+expense	2	housing	housing_rent	房租	1100	🏠
+expense	2	housing	housing_property	物业费	1110	🏠
+expense	2	housing	housing_mortgage	房贷	1120	🏠
+expense	2	housing	housing_decoration	装修	1130	🏠
+expense	1		home	居家	1140	🛋
+expense	2	home	home_furniture	家具	1150	🛋
+expense	2	home	home_appliance	家电	1160	🛋
+expense	2	home	home_decor	装饰品	1170	🛋
+expense	2	home	home_bedding	床上用品	1180	🛋
+expense	1		beauty	美容	1190	💄
+expense	2	beauty	beauty_skincare	护肤品	1200	💄
+expense	2	beauty	beauty_cosmetics	化妆品	1210	💄
+expense	2	beauty	beauty_salon	美容美发	1220	💄
+expense	2	beauty	beauty_nail	美甲	1230	💄
+income	1		salary	工资	1240	💼
+income	2	salary	salary_basic	基本工资	1250	💼
+income	2	salary	salary_performance	绩效奖金	1260	💼
+income	2	salary	salary_year_end	年终奖	1270	💼
+income	2	salary	salary_overtime	加班费	1280	💼
+income	1		investment	理财	1290	📈
+income	2	investment	investment_fund	基金收益	1300	📈
+income	2	investment	investment_dividend	股票分红	1310	📈
+income	2	investment	investment_product	理财产品	1320	📈
+income	2	investment	investment_other	其他理财	1330	📈
+income	1		red_packet	红包	1340	🧧
+income	2	red_packet	red_packet_festival	节日红包	1350	🧧
+income	2	red_packet	red_packet_birthday	生日红包	1360	🧧
+income	2	red_packet	red_packet_return	随礼回礼	1370	🧧
+income	1		bonus	奖金	1380	🎁
+income	2	bonus	bonus_year_end	年度奖金	1390	🎁
+income	2	bonus	bonus_quarterly	季度奖	1400	🎁
+income	2	bonus	bonus_project	项目奖金	1410	🎁
+income	2	bonus	bonus_other	其他奖金	1420	🎁
+income	1		reimbursement	报销	1430	🧾
+income	2	reimbursement	reimbursement_travel	差旅报销	1440	🧾
+income	2	reimbursement	reimbursement_meal	餐费报销	1450	🧾
+income	2	reimbursement	reimbursement_other	其他报销	1460	🧾
+income	1		part_time	兼职	1470	⏱
+income	2	part_time	part_time_income	兼职收入	1480	⏱
+income	2	part_time	part_time_extra	外快	1490	⏱
+income	1		gift	礼金	1500	🎀
+income	2	gift	gift_wedding	结婚礼金	1510	🎀
+income	2	gift	gift_birthday	生日礼金	1520	🎀
+income	2	gift	gift_other	其他礼金	1530	🎀
+income	1		interest	利息	1540	🏦
+income	2	interest	interest_bank	银行利息	1550	🏦
+income	2	interest	interest_other	其他利息	1560	🏦
+income	1		refund	退款	1570	↩
+income	2	refund	refund_shopping	购物退款	1580	↩
+income	2	refund	refund_service	服务退款	1590	↩
+income	2	refund	refund_other	其他退款	1600	↩
+income	1		invest_income	投资收益	1610	💹
+income	2	invest_income	invest_income_stock	股票收益	1620	💹
+income	2	invest_income	invest_income_fund	基金投资	1630	💹
+income	2	invest_income	invest_income_other	其他投资收益	1640	💹
+income	1		second_hand	二手交易	1650	♻
+income	2	second_hand	second_hand_idle	闲置物品	1660	♻
+income	2	second_hand	second_hand_goods	二手商品	1670	♻
+income	1		social_benefit	社会福利	1680	🛡
+income	2	social_benefit	social_benefit_unemployment	失业保险	1690	🛡
+income	2	social_benefit	social_benefit_maternity	生育津贴	1700	🛡
+income	2	social_benefit	social_benefit_other	其他补贴	1710	🛡
+income	1		tax_refund	退税	1720	🧮
+income	2	tax_refund	tax_refund_personal	个税退税	1730	🧮
+income	2	tax_refund	tax_refund_other	其他退费	1740	🧮
+income	1		provident_fund	公积金	1750	🏛
+income	2	provident_fund	provident_fund_withdrawal	公积金提取	1760	🏛
+income	2	provident_fund	provident_fund_interest	公积金利息	1770	🏛

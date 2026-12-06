@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:name=".App"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.JsEasyCount"
+        android:usesCleartextTraffic="true">
+
+        <!-- 开发者信息：随 APK 一起打包，便于应用商店与安全软件识别来源 -->
+        <meta-data
+            android:name="com.jseasycount.DEVELOPER"
+            android:value="Noname Jiang" />
+
+        <meta-data
+            android:name="com.jseasycount.LICENSE"
+            android:value="MIT License" />
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <activity
+            android:name=".ui.record.RecordActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity android:name=".ui.detail.TransactionDetailActivity" />
+
+        <activity
+            android:name=".ui.search.SearchActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity android:name=".ui.data.DataManagementActivity" />
+
+        <activity android:name=".ui.data.ImportActivity" />
+
+        <activity android:name=".ui.settings.AppearanceActivity" />
+
+        <activity android:name=".ui.ledger.LedgerManageActivity" />
+
+        <activity android:name=".ui.account.AccountManageActivity" />
+
+        <activity android:name=".ui.category.CategoryManageActivity" />
+
+        <activity android:name=".ui.tag.TagManageActivity" />
+
+        <activity android:name=".ui.tag.TagDetailActivity" />
+
+        <activity
+            android:name=".ui.ai.AiSettingsActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <receiver
+            android:name=".export.BackupAlarmReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

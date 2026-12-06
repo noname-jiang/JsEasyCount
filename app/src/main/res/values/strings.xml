@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">JsEasyCount</string>
+
+    <!-- Tabs -->
+    <string name="tab_home">Records</string>
+    <string name="tab_insights">Analysis</string>
+    <string name="tab_mine">Me</string>
+
+    <!-- Common -->
+    <string name="record">Add</string>
+    <string name="search">Search</string>
+    <string name="filter">Filter</string>
+    <string name="more">More</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm">OK</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="add">Add</string>
+    <string name="back">Back</string>
+    <string name="all">All</string>
+    <string name="today">Today</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="none">None</string>
+    <string name="new_label">New</string>
+    <string name="create">Create</string>
+
+    <!-- Types -->
+    <string name="type_expense">Expense</string>
+    <string name="type_income">Income</string>
+    <string name="type_transfer">Transfer</string>
+    <string name="type_balance">Balance</string>
+
+    <!-- Records (home) -->
+    <string name="empty_records">No records yet</string>
+    <string name="empty_records_hint">Tap the button at the bottom right to add the first one</string>
+    <string name="expense_label">Expense</string>
+    <string name="income_label">Income</string>
+    <string name="balance_label">Balance</string>
+    <string name="select_ledger">Select ledger</string>
+    <string name="manage_ledgers">Manage ledgers…</string>
+    <string name="ledger_manage">Ledgers</string>
+    <string name="account_manage">Accounts</string>
+    <string name="batch_select">Select multiple</string>
+    <string name="clear_filters">Clear filters</string>
+    <string name="show_amounts">Show amounts</string>
+    <string name="hide_amounts">Hide amounts</string>
+    <string name="selected_count">%1$d selected</string>
+    <string name="delete_selected_title">Delete %1$d records?</string>
+    <string name="delete_irrecoverable">This cannot be undone.</string>
+    <string name="today_prefix">Today · %1$s</string>
+    <string name="day_expense_prefix">Expense %1$s</string>
+    <string name="day_income_prefix">Income %1$s</string>
+    <string name="day_header_pattern">MMM d, EEE</string>
+    <string name="day_header_year_pattern">MMM d yyyy, EEE</string>
+    <string name="no_records_in_month">No records in that month</string>
+    <string name="category_hint_double_tap">Tap a category again to pick a subcategory</string>
+    <string name="period_month_pattern">MMMM yyyy</string>
+    <string name="period_year_pattern">yyyy</string>
+    <string name="date_time_pattern">MMM d, yyyy HH:mm</string>
+    <string name="time_pattern_seconds">HH:mm:ss</string>
+    <string name="month_picker_title">Select year and month</string>
+    <string name="month_option">%1$d</string>
+
+    <!-- Budget -->
+    <string name="budget_settings">Budget settings</string>
+    <string name="budget_monthly">Monthly budget</string>
+    <string name="budget_balance_label">Budget left</string>
+    <string name="budget_amount_hint">0.00</string>
+    <string name="budget_carry_title">Roll leftover to next month</string>
+    <string name="budget_carry_desc">Unused budget is added to next month automatically</string>
+    <string name="budget_carry_in">Carried from last month %1$s</string>
+    <string name="budget_used_portion">Used %1$s · %2$s</string>
+    <string name="budget_used_percent">Used %1$d%%</string>
+    <string name="budget_remaining_short">%1$s left</string>
+    <string name="budget_over">Over by %1$s</string>
+    <string name="delete_budget">Delete budget</string>
+    <string name="budget_saved">Budget saved</string>
+    <string name="budget_removed">Budget removed</string>
+    <string name="budget_total_with_carry">Budget (incl. %1$s)</string>
+
+    <!-- Record screen -->
+    <string name="select_account">Select account</string>
+    <string name="select_transfer_account">Select destination account</string>
+    <string name="transfer_from">From account</string>
+    <string name="transfer_to">To account</string>
+    <string name="tags">Tags</string>
+    <string name="note_hint">Note</string>
+    <string name="amount_invalid">Invalid expression</string>
+    <string name="enter_amount">Enter an amount</string>
+    <string name="select_category">Select a category</string>
+    <string name="select_account_first">Select an account</string>
+    <string name="select_transfer_accounts">Select both accounts</string>
+    <string name="transfer_same_account">From and to accounts must differ</string>
+    <string name="no_accounts">No accounts yet. Add one in Accounts first.</string>
+    <string name="parent_category_suffix">%1$s (parent)</string>
+    <string name="tag_chip_count">Tags %1$d</string>
+    <string name="date_chip_format">MMM d</string>
+    <string name="delete_tx_title">Delete this record?</string>
+
+    <!-- Analysis -->
+    <string name="scope_month">Month</string>
+    <string name="scope_year">Year</string>
+    <string name="scope_custom">Custom</string>
+    <string name="avg_per_day">Daily avg</string>
+    <string name="avg_per_month">Monthly avg</string>
+    <string name="avg">Average</string>
+    <string name="trend">Trend</string>
+    <string name="category_share">By category</string>
+    <string name="ranking">Ranking</string>
+    <string name="chart_no_data">No data yet</string>
+    <string name="chart_tap_hint">Tap a bar to see the amount</string>
+    <string name="chart_average">avg</string>
+    <string name="chart_donut_total">Total</string>
+    <string name="custom_range">Custom range</string>
+    <string name="income_expense_summary">Income %1$s  ·  Expense %2$s</string>
+
+    <!-- Me -->
+    <string name="section_ledger">Ledger</string>
+    <string name="section_features">Features</string>
+    <string name="section_about">About</string>
+    <string name="my_ledger">My ledger</string>
+    <string name="ledger_subtitle">Currency %1$s · month starts on day %2$d</string>
+    <string name="row_account_sub">Cash, bank cards, credit cards…</string>
+    <string name="row_data_sub">Backup, CSV import and export</string>
+    <string name="row_category_sub">Add, edit, reorder two-level categories</string>
+    <string name="row_tag_sub">Cross-category marks like “Trip” or “Reimburse”</string>
+    <string name="row_appearance_sub">Dark mode, font size, language</string>
+    <string name="about_title">About JsEasyCount</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="developer_name">Noname Jiang</string>
+    <string name="about_developer">Developer: %1$s</string>
+    <string name="about_license_name">MIT</string>
+    <string name="about_license">License: %1$s</string>
+    <string name="about_privacy">Privacy: entries, categories, tags and budgets are stored only on this device. Nothing is uploaded unless you actively use the AI features — and then only the text you send goes to the endpoint you configured yourself. No keys shipped, no analytics.</string>
+    <string name="about_message">A native Android bookkeeping app written in plain Java.\nRoom for storage, Material 3 for UI, hand-drawn charts.\nScope: journal, entry, quick entry, analysis, budget, AI assistant, backup/CSV, appearance.</string>
+
+    <!-- Categories -->
+    <string name="category_manage">Categories</string>
+    <string name="new_parent_category">New parent</string>
+    <string name="expense_categories">Expense</string>
+    <string name="income_categories">Income</string>
+    <string name="category_hint">Tap a parent to expand, tap ＋ to add a subcategory, long press to rename, reorder or delete</string>
+    <string name="category_hint_empty">No categories yet. Tap “New parent” to create one.</string>
+    <string name="edit_name_icon">Edit name and icon</string>
+    <string name="add_child">Add subcategory</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="delete_category">Delete category</string>
+    <string name="delete_category_named">Delete “%1$s”?</string>
+    <string name="delete_category_children">“%1$s” and its %2$d subcategories?</string>
+    <string name="delete_category_used">“%1$s” has %2$d records. Choose what to do with them first.</string>
+    <string name="delete_category_used_children">This category and its %1$d subcategories have %2$d records. Choose what to do with them first.</string>
+    <string name="mark_uncategorized">Mark as uncategorized</string>
+    <string name="migrate_to">Move to…</string>
+    <string name="migrate_title">Move records to</string>
+    <string name="no_other_category">No other category to move to</string>
+    <string name="category_deleted">Deleted “%1$s”</string>
+    <string name="new_category">New category</string>
+    <string name="new_subcategory">New subcategory</string>
+    <string name="edit_category">Edit category</string>
+    <string name="category_name_hint">Category name</string>
+    <string name="icon">Icon</string>
+    <string name="name_required">Enter a name</string>
+    <string name="duplicate_name">A category with that name already exists: %1$s</string>
+    <string name="parent_label">Parent:</string>
+    <string name="subcategory_count">%1$d subcategories</string>
+    <string name="subcategory_and_tx">%1$d subcategories · %2$d records</string>
+    <string name="tx_count">%1$d records</string>
+    <string name="no_subcategories">No subcategories</string>
+
+    <!-- Tags -->
+    <string name="tag_manage">Tags</string>
+    <string name="tag_empty">No tags yet. Tags mark cross-category records such as “Trip” or “Reimburse”.</string>
+    <string name="delete_tag_named">Delete tag “%1$s”?</string>
+    <string name="delete_tag_used">%1$d records use this tag. The records stay, they just lose the tag.</string>
+    <string name="delete_tag_unused">This tag is not used yet.</string>
+    <string name="view_records">View records</string>
+    <string name="edit_name_color">Edit name and color</string>
+    <string name="unused">Unused</string>
+    <string name="tag_detail_empty">No records with this tag yet</string>
+    <string name="tag_detail_count">%1$d records</string>
+    <string name="tag_detail_summary">%1$d records · expense %2$s · income %3$s</string>
+    <string name="tag_pick_empty">No tags yet. Create one such as “Trip” or “Reimburse”.</string>
+    <string name="tag_name_hint">Tag name</string>
+    <string name="new_tag">New tag</string>
+    <string name="edit_tag">Edit tag</string>
+    <string name="tag_color">Color</string>
+
+    <!-- Data -->
+    <string name="data_management">Data</string>
+    <string name="import_csv">Import CSV</string>
+    <string name="import_csv_sub">Match columns by header, create missing categories</string>
+    <string name="export_csv">Export CSV</string>
+    <string name="export_csv_sub">Export all records as UTF-8 CSV</string>
+    <string name="data_notes">Notes</string>
+    <string name="data_note_1">· The backup ZIP holds backup.json with every table plus all settings.</string>
+    <string name="data_note_2">· Full restore overwrites everything; CSV import only appends records.</string>
+    <string name="data_note_3">· A backup ZIP can be copied to another phone and restored as is.</string>
+    <string name="data_storage_info">Storage: Room · amounts in cents</string>
+    <string name="cannot_write">Cannot write the target file</string>
+    <string name="exported">Exported</string>
+    <string name="export_failed">Export failed</string>
+    <string name="import_parsing">Parsing…</string>
+    <string name="import_cannot_read">Cannot read the file</string>
+    <string name="import_parse_failed">Parse failed: %1$s</string>
+    <string name="import_ready">%1$d importable records</string>
+    <string name="import_skipped">, %1$d skipped</string>
+    <string name="import_breakdown">\nExpense %1$s · Income %2$s</string>
+    <string name="import_header_ok">Headers recognized</string>
+    <string name="import_header_default">Headers not recognized, using default column order</string>
+    <string name="import_default_account">Default account</string>
+    <string name="import_done">Imported %1$d records</string>
+    <string name="import_progress">Imported %1$d / %2$d</string>
+    <string name="import_reason_amount">Amount not recognized</string>
+    <string name="import_reason_date">Date not recognized</string>
+    <string name="import_map_hint">Categories to map (tap to choose a target)</string>
+    <string name="import_start">Start import</string>
+    <string name="import_title">Import bills</string>
+
+    <!-- Ledger -->
+    <string name="ledger_name">Ledger name</string>
+    <string name="month_start_hint">Month start day (1-28, default 1)</string>
+    <string name="currency_hint">Currency, e.g. CNY</string>
+    <string name="new_ledger">New ledger</string>
+    <string name="edit_ledger">Edit ledger</string>
+    <string name="ledger_name_required">Enter a ledger name</string>
+    <string name="delete_ledger_named">Delete ledger “%1$s”?</string>
+    <string name="delete_ledger_warning">All records in this ledger will be deleted. This cannot be undone.</string>
+    <string name="ledger_field_name">Name</string>
+    <string name="ledger_field_currency">Currency</string>
+    <string name="ledger_field_month_start">Month start day</string>
+    <string name="month_starts_on"> · starts on day %1$d</string>
+    <string name="switched_to">Switched to %1$s</string>
+
+    <!-- Accounts -->
+    <string name="account_name">Account name</string>
+    <string name="account_type">Account type</string>
+    <string name="type_prefix">Type: %1$s</string>
+    <string name="initial_balance">Initial balance</string>
+    <string name="current_balance_hint">Current balance (converted to initial balance)</string>
+    <string name="new_account">New account</string>
+    <string name="edit_account">Edit account</string>
+    <string name="account_name_required">Enter an account name</string>
+    <string name="delete_account_named">Delete account “%1$s”?</string>
+    <string name="delete_account_warning">Records are kept but lose their account.</string>
+    <string name="balance_prefix">Balance %1$s</string>
+    <string name="hidden_suffix"> · hidden</string>
+
+    <!-- Account types -->
+    <string name="acc_cash">Cash</string>
+    <string name="acc_bank_card">Bank card</string>
+    <string name="acc_credit_card">Credit card</string>
+    <string name="acc_alipay">Alipay</string>
+    <string name="acc_wechat">WeChat</string>
+    <string name="acc_real_estate">Property</string>
+    <string name="acc_vehicle">Vehicle</string>
+    <string name="acc_investment">Investment</string>
+    <string name="acc_insurance">Insurance</string>
+    <string name="acc_social_fund">Housing fund</string>
+    <string name="acc_loan">Loan</string>
+    <string name="acc_other">Other</string>
+
+    <!-- Seed data -->
+    <string name="seed_ledger">Daily ledger</string>
+    <string name="cat_dining">Dining</string>
+    <string name="cat_breakfast">Breakfast</string>
+    <string name="cat_lunch">Lunch</string>
+    <string name="cat_dinner">Dinner</string>
+    <string name="cat_fruit">Fruit</string>
+    <string name="cat_gathering">Eating out</string>
+    <string name="cat_drinks">Drinks</string>
+    <string name="cat_snacks">Snacks</string>
+    <string name="cat_shopping">Shopping</string>
+    <string name="cat_groceries">Groceries</string>
+    <string name="cat_clothing">Clothing</string>
+    <string name="cat_daily">Household</string>
+    <string name="cat_electronics">Electronics</string>
+    <string name="cat_furniture">Furniture</string>
+    <string name="cat_entertainment">Leisure</string>
+    <string name="cat_movie">Movies</string>
+    <string name="cat_ktv">KTV</string>
+    <string name="cat_games">Video games</string>
+    <string name="cat_massage">Massage</string>
+    <string name="cat_transport">Transport</string>
+    <string name="cat_metro">Metro</string>
+    <string name="cat_bus">Bus</string>
+    <string name="cat_taxi">Taxi</string>
+    <string name="cat_fuel">Fuel &amp; charging</string>
+    <string name="cat_traffic_fine">Tickets</string>
+    <string name="cat_other">Other</string>
+    <string name="cat_salary">Salary</string>
+    <string name="cat_bonus">Bonus</string>
+    <string name="cat_invest_income">Investment income</string>
+    <string name="cat_other_income">Other income</string>
+
+    <!-- Transaction detail -->
+    <string name="tx_detail">Record details</string>
+    <string name="field_type">Type</string>
+    <string name="field_category">Category</string>
+    <string name="field_account">Account</string>
+    <string name="field_to_account">To account</string>
+    <string name="field_time">Time</string>
+    <string name="field_note">Note</string>
+    <string name="field_counted">Counted in stats</string>
+    <string name="uncategorized">Uncategorized</string>
+
+    <!-- Search / filter -->
+    <string name="search_hint">Search note, category or account</string>
+    <string name="search_no_match">No matching records</string>
+    <string name="filter_title">Filter</string>
+    <string name="filter_reset">Reset</string>
+    <string name="filter_apply">Apply</string>
+
+    <!-- Appearance -->
+    <string name="appearance">Appearance</string>
+    <string name="dark_mode">Dark mode</string>
+    <string name="follow_system">Follow system</string>
+    <string name="light">Light</string>
+    <string name="dark">Dark</string>
+    <string name="font_size">Font size</string>
+    <string name="font_small">Small</string>
+    <string name="font_normal">Default</string>
+    <string name="font_large">Large</string>
+    <string name="font_xlarge">Extra large</string>
+    <string name="language">Language</string>
+    <string name="language_system">Follow system</string>
+    <string name="language_zh">简体中文</string>
+    <string name="language_en">English</string>
+    <!-- AI -->
+    <string name="ai_smart_record">Smart entry</string>
+    <string name="ai_smart_record_sub">Turn one sentence into an entry with your own AI endpoint</string>
+    <string name="ai_basic">Basic info</string>
+    <string name="ai_base_url">API base URL</string>
+    <string name="ai_base_url_hint">https://api.example.com/v1</string>
+    <string name="ai_api_key">API key</string>
+    <string name="ai_api_key_hint">Paste the key you got from your AI service</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_model_hint">Model name supported by your endpoint</string>
+    <string name="ai_temperature">Temperature</string>
+    <string name="ai_max_tokens">Max tokens</string>
+    <string name="ai_test">Test connection</string>
+    <string name="ai_testing">Testing…</string>
+    <string name="ai_test_ok">Connected. Model replied: %1$s</string>
+    <string name="ai_save">Save</string>
+    <string name="ai_saved">Saved</string>
+    <string name="ai_security_note">The key is kept in this app\'s private storage and is only sent to the base URL you configure.</string>
+    <string name="ai_not_configured">Set up the AI endpoint first</string>
+    <string name="ai_go_settings">Configure</string>
+
+    <string name="quick_record_hint">Spent 20 in cash on lunch today</string>
+    <string name="quick_record_parse">Parse</string>
+    <string name="quick_record_parsing">Parsing…</string>
+    <string name="quick_record_ledger">Ledger</string>
+    <string name="quick_record_category">Category</string>
+    <string name="quick_record_amount">Amount</string>
+    <string name="quick_record_date">Date</string>
+    <string name="quick_record_time">Time</string>
+    <string name="quick_record_edit_amount">Edit amount</string>
+    <string name="quick_record_edit_date">Edit date</string>
+    <string name="quick_record_edit_time">Edit time</string>
+    <string name="quick_record_confirm">Add entry</string>
+    <string name="quick_record_done">Entry added</string>
+    <string name="quick_record_failed">Couldn\'t understand that. Try rephrasing.</string>
+    <string name="quick_record_note">Your sentence is saved as the note.</string>
+    <string name="quick_record_ai_button">AI entry</string>
+    <string name="quick_record_pick_category">Pick category</string>
+    <string name="quick_record_pick_ledger">Pick ledger</string>
+
+    <!-- Launcher shortcuts (long-press app icon) -->
+    <string name="shortcut_record_short">New entry</string>
+    <string name="shortcut_record_long">New entry (manual)</string>
+    <string name="shortcut_ai_short">One-sentence entry</string>
+    <string name="shortcut_ai_long">One-sentence entry (parsed by AI)</string>
+
+    <string name="tab_ai">AI</string>
+    <string name="ai_assistant_title">AI assistant</string>
+    <string name="ai_assistant_empty">Ask about spending, budgets or categories — or just tell me to add an entry.</string>
+    <string name="ai_input_hint">Message…</string>
+    <string name="ai_send">Send</string>
+    <string name="ai_thinking">Thinking…</string>
+    <string name="ai_tool_running">Running %1$s…</string>
+    <string name="ai_clear">Clear chat</string>
+    <string name="ai_suggestion_1">How much did I spend this month?</string>
+    <string name="ai_suggestion_2">Add lunch 35 to Food</string>
+    <string name="ai_suggestion_3">How much budget is left?</string>
+    <string name="ai_tool_add_tx">entry added</string>
+    <string name="ai_tool_summary">summary</string>
+    <string name="ai_tool_list_tx">transactions</string>
+    <string name="ai_tool_categories">categories</string>
+    <string name="ai_tool_budget">budget</string>
+    <string name="ai_show_key">Show</string>
+    <string name="ai_hide_key">Hide</string>
+    <string name="ai_need_base_url">Fill in the base URL</string>
+    <string name="ai_need_key">Fill in the API key</string>
+    <string name="ai_need_model">Fill in the model name</string>
+
+    <!-- Transaction detail inline editing -->
+    <string name="field_date">Date</string>
+    <string name="add_note">Tap to add a note</string>
+    <string name="add_tags">Tap to add tags</string>
+    <string name="detail_row_hint">Tap any row to edit it, changes are saved right away.</string>
+
+    <!-- Data management: bills and backup -->
+    <string name="data_import_export">Bills import / export</string>
+    <string name="data_other">Other</string>
+    <string name="clear_data">Clear all data</string>
+    <string name="clear_data_sub">Delete every ledger, record, category and tag</string>
+    <string name="clear_data_confirm_title">Clear all data?</string>
+    <string name="clear_data_confirm_msg">This removes all ledgers, records, categories, tags, accounts and budgets, then rebuilds one default ledger with the default categories. The AI configuration (including the API key) and AI chat history are cleared too. Appearance, language and auto-backup settings are kept. It cannot be undone.</string>
+    <string name="clear_data_continue">Continue</string>
+    <string name="clear_data_final_title">Final confirmation</string>
+    <string name="clear_data_final_msg">Everything will be gone and cannot be recovered. Delete all data now?</string>
+    <string name="clear_data_btn">Clear</string>
+    <string name="clear_data_done">All data cleared</string>
+    <string name="clear_data_failed">Clear failed</string>
+    <string name="import_ledger_hint">Rows will go to %1$d ledgers from the "Ledger" column (missing ones are created).</string>
+    <string name="import_done_ledgers">, %1$d new ledgers</string>
+    <string name="data_backup">Backup</string>
+    <string name="backup_full">Full backup</string>
+    <string name="backup_full_sub">All ledgers, records and settings packed into a ZIP</string>
+    <string name="backup_restore">Full restore</string>
+    <string name="backup_restore_sub">Overwrite everything from a ZIP, settings included</string>
+    <string name="backup_periodic">Scheduled backup</string>
+    <string name="backup_periodic_off_sub">Off · back up automatically to a folder you choose</string>
+    <string name="backup_periodic_on_sub">Every %1$d days → %2$s</string>
+    <string name="backup_folder_label">Backup folder</string>
+    <string name="backup_folder_none">Not selected</string>
+    <string name="backup_folder_root">Device storage</string>
+    <string name="backup_cycle_label">Every</string>
+    <string name="backup_cycle_default">7 days</string>
+    <string name="backup_cycle_value">%1$d days</string>
+    <string name="backup_cycle_hint">Days between two backups</string>
+    <string name="backup_last">Last backup: %1$s</string>
+    <string name="backup_never">No backup yet</string>
+    <string name="backup_disable">Turn off scheduled backup</string>
+    <string name="backup_disabled">Scheduled backup turned off</string>
+    <string name="backup_saved">Scheduled backup saved</string>
+    <string name="backup_need_folder">Choose a backup folder first</string>
+    <string name="backup_restore_confirm_title">Restore from this backup?</string>
+    <string name="backup_restore_confirm_msg">All ledgers, records, budgets and settings will be replaced by this backup. This cannot be undone.</string>
+    <string name="backup_restore_btn">Restore</string>
+    <string name="backup_restore_done">Restore finished</string>
+    <string name="backup_restore_failed">Restore failed</string>
+    <string name="restart_now">Restart</string>
+    <plurals name="record_count_plural">
+        <item quantity="one">%1$d record</item>
+        <item quantity="other">%1$d records</item>
+    </plurals></resources>

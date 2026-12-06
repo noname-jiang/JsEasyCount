@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">姜易记账</string>
+
+    <!-- Tabs -->
+    <string name="tab_home">明细</string>
+    <string name="tab_insights">分析</string>
+    <string name="tab_mine">我的</string>
+
+    <!-- Common -->
+    <string name="record">记账</string>
+    <string name="search">搜索</string>
+    <string name="filter">筛选</string>
+    <string name="more">更多</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="confirm">确定</string>
+    <string name="delete">删除</string>
+    <string name="edit">编辑</string>
+    <string name="add">添加</string>
+    <string name="back">返回</string>
+    <string name="all">全部</string>
+    <string name="today">今天</string>
+    <string name="yes">是</string>
+    <string name="no">否</string>
+    <string name="none">无</string>
+    <string name="new_label">新建</string>
+    <string name="create">创建</string>
+
+    <!-- Types -->
+    <string name="type_expense">支出</string>
+    <string name="type_income">收入</string>
+    <string name="type_transfer">转账</string>
+    <string name="type_balance">结余</string>
+
+    <!-- Records (home) -->
+    <string name="empty_records">还没有记账</string>
+    <string name="empty_records_hint">点右下角的按钮记第一笔</string>
+    <string name="expense_label">支出</string>
+    <string name="income_label">收入</string>
+    <string name="balance_label">结余</string>
+    <string name="select_ledger">选择账本</string>
+    <string name="manage_ledgers">管理账本…</string>
+    <string name="ledger_manage">账本管理</string>
+    <string name="account_manage">账户管理</string>
+    <string name="batch_select">批量选择</string>
+    <string name="clear_filters">清除筛选</string>
+    <string name="show_amounts">显示金额</string>
+    <string name="hide_amounts">隐藏金额</string>
+    <string name="selected_count">已选 %1$d 笔</string>
+    <string name="delete_selected_title">删除 %1$d 笔记录？</string>
+    <string name="delete_irrecoverable">删除后无法恢复。</string>
+    <string name="today_prefix">今天 · %1$s</string>
+    <string name="day_expense_prefix">支出 %1$s</string>
+    <string name="day_income_prefix">收入 %1$s</string>
+    <string name="day_header_pattern">MM月dd日 EEEE</string>
+    <string name="day_header_year_pattern">yyyy年MM月dd日 EEEE</string>
+    <string name="no_records_in_month">该月没有记录</string>
+    <string name="category_hint_double_tap">二次点击分类后选择子分类</string>
+    <string name="period_year_pattern">yyyy年</string>
+    <string name="date_time_pattern">yyyy年M月d日 HH:mm</string>
+    <string name="time_pattern_seconds">HH:mm:ss</string>
+    <string name="month_picker_title">选择年份与月份</string>
+    <string name="month_option">%1$d月</string>
+
+    <!-- Budget -->
+    <string name="budget_settings">预算设置</string>
+    <string name="budget_monthly">每月预算</string>
+    <string name="budget_balance_label">预算结余</string>
+    <string name="budget_amount_hint">0.00</string>
+    <string name="budget_carry_title">结余结转到下月</string>
+    <string name="budget_carry_desc">本月用不完的预算自动加到下个月</string>
+    <string name="budget_carry_in">上月结转 %1$s</string>
+    <string name="budget_used_portion">已用 %1$s · %2$s</string>
+    <string name="budget_used_percent">已用 %1$d%%</string>
+    <string name="budget_remaining_short">剩余 %1$s</string>
+    <string name="budget_over">超支 %1$s</string>
+    <string name="delete_budget">删除预算</string>
+    <string name="budget_saved">预算已保存</string>
+    <string name="budget_removed">预算已删除</string>
+    <string name="budget_total_with_carry">预算（含结转 %1$s）</string>
+
+    <!-- Record screen -->
+    <string name="select_account">选择账户</string>
+    <string name="select_transfer_account">选择转入账户</string>
+    <string name="transfer_from">转出账户</string>
+    <string name="transfer_to">转入账户</string>
+    <string name="tags">标签</string>
+    <string name="note_hint">备注</string>
+    <string name="amount_invalid">表达式无效</string>
+    <string name="enter_amount">请输入金额</string>
+    <string name="select_category">请选择分类</string>
+    <string name="select_account_first">请选择账户</string>
+    <string name="select_transfer_accounts">请选择转出与转入账户</string>
+    <string name="transfer_same_account">转出与转入账户不能相同</string>
+    <string name="no_accounts">还没有账户，请先在账户管理里添加</string>
+    <string name="parent_category_suffix">%1$s（父分类）</string>
+    <string name="tag_chip_count">标签 %1$d</string>
+    <string name="date_chip_format">M月d日</string>
+    <string name="period_month_pattern">yyyy年M月</string>
+    <string name="delete_tx_title">删除这笔记录？</string>
+
+    <!-- Analysis -->
+    <string name="scope_month">月</string>
+    <string name="scope_year">年</string>
+    <string name="scope_custom">自定义</string>
+    <string name="avg_per_day">日均</string>
+    <string name="avg_per_month">月均</string>
+    <string name="avg">平均</string>
+    <string name="trend">趋势</string>
+    <string name="category_share">分类占比</string>
+    <string name="ranking">排行</string>
+    <string name="chart_no_data">还没有数据</string>
+    <string name="chart_tap_hint">点击柱子查看数值</string>
+    <string name="chart_average">均值</string>
+    <string name="chart_donut_total">合计</string>
+    <string name="custom_range">自定义区间</string>
+    <string name="income_expense_summary">收入 %1$s  ·  支出 %2$s</string>
+
+    <!-- Me -->
+    <string name="section_ledger">账本</string>
+    <string name="section_features">功能管理</string>
+    <string name="section_about">关于</string>
+    <string name="my_ledger">我的账本</string>
+    <string name="ledger_subtitle">本位币 %1$s · 月起于 %2$d 日</string>
+    <string name="row_account_sub">现金、银行卡、信用卡等</string>
+    <string name="row_data_sub">备份、CSV 导入导出</string>
+    <string name="row_category_sub">两级分类的增删改与排序</string>
+    <string name="row_tag_sub">跨分类标记「出差」「报销」</string>
+    <string name="row_appearance_sub">深色模式、字号、语言</string>
+    <string name="about_title">关于 姜易记账</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="developer_name">Noname Jiang</string>
+    <string name="about_developer">开发者：%1$s</string>
+    <string name="about_license_name">MIT</string>
+    <string name="about_license">许可证：%1$s</string>
+    <string name="about_privacy">隐私说明：账目、分类、标签、预算等数据只保存在本机；只有你主动使用 AI 功能时，相关文本才会发送到你自己配置的接口。应用不内置任何密钥，也不收集统计数据。</string>
+    <string name="about_message">一个纯 Java 原生 Android 记账应用。\n数据层 Room，界面 Material3，图表自绘。\n功能范围：明细、记账、一句话记账、分析、预算、AI 助手、数据管理（备份/CSV）、外观设置。</string>
+
+    <!-- Categories -->
+    <string name="category_manage">分类管理</string>
+    <string name="new_parent_category">新建父分类</string>
+    <string name="expense_categories">支出分类</string>
+    <string name="income_categories">收入分类</string>
+    <string name="category_hint">点父分类展开子分类，点 ＋ 直接加子分类，长按可改名、排序或删除</string>
+    <string name="category_hint_empty">还没有分类，点右上角「新建父分类」创建第一个</string>
+    <string name="edit_name_icon">编辑名称与图标</string>
+    <string name="add_child">添加子分类</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
+    <string name="delete_category">删除分类</string>
+    <string name="delete_category_named">删除「%1$s」？</string>
+    <string name="delete_category_children">删除「%1$s」及其 %2$d 个子分类？</string>
+    <string name="delete_category_used">「%1$s」下有 %2$d 笔流水，删除前需要处理这些流水。</string>
+    <string name="delete_category_used_children">该分类及 %1$d 个子分类下有 %2$d 笔流水，删除前需要处理这些流水。</string>
+    <string name="mark_uncategorized">标为未分类</string>
+    <string name="migrate_to">迁移到…</string>
+    <string name="migrate_title">把流水迁移到</string>
+    <string name="no_other_category">没有其他分类可迁移</string>
+    <string name="category_deleted">已删除「%1$s」</string>
+    <string name="new_category">新建分类</string>
+    <string name="new_subcategory">新建子分类</string>
+    <string name="edit_category">编辑分类</string>
+    <string name="category_name_hint">分类名称</string>
+    <string name="icon">图标</string>
+    <string name="name_required">请输入名称</string>
+    <string name="duplicate_name">已有同名分类：%1$s</string>
+    <string name="parent_label">父分类：</string>
+    <string name="subcategory_count">%1$d 个子分类</string>
+    <string name="subcategory_and_tx">%1$d 个子分类 · %2$d 笔</string>
+    <string name="tx_count">%1$d 笔流水</string>
+    <string name="no_subcategories">无子分类</string>
+
+    <!-- Tags -->
+    <string name="tag_manage">标签管理</string>
+    <string name="tag_empty">还没有标签。标签用来标记「出差」「报销」这类跨分类的账。</string>
+    <string name="delete_tag_named">删除标签「%1$s」？</string>
+    <string name="delete_tag_used">有 %1$d 笔流水用了这个标签，删除后这些流水本身不会消失，只是不再带该标签。</string>
+    <string name="delete_tag_unused">该标签还没有被使用。</string>
+    <string name="view_records">查看流水</string>
+    <string name="edit_name_color">编辑名称与颜色</string>
+    <string name="unused">未使用</string>
+    <string name="tag_detail_empty">这个标签下还没有流水</string>
+    <string name="tag_detail_count">%1$d 笔</string>
+    <string name="tag_detail_summary">%1$d 笔 · 支出 %2$s · 收入 %3$s</string>
+    <string name="tag_pick_empty">还没有标签，可以先新建一个，比如「出差」「报销」。</string>
+    <string name="tag_name_hint">标签名称，如「出差」「报销」</string>
+    <string name="new_tag">新建标签</string>
+    <string name="edit_tag">编辑标签</string>
+    <string name="tag_color">颜色</string>
+
+    <!-- Data -->
+    <string name="data_management">数据管理</string>
+    <string name="import_csv">导入 CSV</string>
+    <string name="import_csv_sub">按表头识别日期、类型、金额、分类、账户、备注</string>
+    <string name="export_csv">导出 CSV</string>
+    <string name="export_csv_sub">当前全部流水导出为 UTF-8 CSV</string>
+    <string name="data_notes">说明</string>
+    <string name="data_note_1">· 备份 ZIP 里的 backup.json 含全部数据表与设置。</string>
+    <string name="data_note_2">· 全量恢复会替换全部数据；CSV 导入只是追加流水。</string>
+    <string name="data_note_3">· 备份 ZIP 可拷到其它手机原样恢复。</string>
+    <string name="data_storage_info">数据层：Room · 金额单位：分</string>
+    <string name="cannot_write">无法写入目标文件</string>
+    <string name="exported">已导出</string>
+    <string name="export_failed">导出失败</string>
+    <string name="import_parsing">正在解析…</string>
+    <string name="import_cannot_read">无法读取文件</string>
+    <string name="import_parse_failed">解析失败：%1$s</string>
+    <string name="import_ready">共 %1$d 笔可导入</string>
+    <string name="import_skipped">，跳过 %1$d 笔</string>
+    <string name="import_breakdown">\n支出 %1$s · 收入 %2$s</string>
+    <string name="import_header_ok">已识别表头</string>
+    <string name="import_header_default">未识别表头，按默认列序读取</string>
+    <string name="import_default_account">默认账户</string>
+    <string name="import_done">已导入 %1$d 笔</string>
+    <string name="import_progress">已导入 %1$d / %2$d</string>
+    <string name="import_reason_amount">金额无法识别</string>
+    <string name="import_reason_date">日期无法识别</string>
+    <string name="import_map_hint">待映射分类（点击选择目标分类）</string>
+    <string name="import_start">开始导入</string>
+    <string name="import_title">导入账单</string>
+
+    <!-- Ledger -->
+    <string name="ledger_name">账本名称</string>
+    <string name="month_start_hint">每月起始日（1-28，默认 1）</string>
+    <string name="currency_hint">本位币，如 CNY</string>
+    <string name="new_ledger">新建账本</string>
+    <string name="edit_ledger">编辑账本</string>
+    <string name="ledger_name_required">请输入账本名称</string>
+    <string name="delete_ledger_named">删除账本「%1$s」？</string>
+    <string name="delete_ledger_warning">该账本下的所有流水会一并删除，无法恢复。</string>
+    <string name="ledger_field_name">名称</string>
+    <string name="ledger_field_currency">币种</string>
+    <string name="ledger_field_month_start">每月起始日</string>
+    <string name="month_starts_on"> · 月起于 %1$d 日</string>
+    <string name="switched_to">已切换到 %1$s</string>
+
+    <!-- Accounts -->
+    <string name="account_name">账户名称</string>
+    <string name="account_type">账户类型</string>
+    <string name="type_prefix">类型：%1$s</string>
+    <string name="initial_balance">初始余额</string>
+    <string name="current_balance_hint">当前余额（会转为初始余额）</string>
+    <string name="new_account">新建账户</string>
+    <string name="edit_account">编辑账户</string>
+    <string name="account_name_required">请输入账户名称</string>
+    <string name="delete_account_named">删除账户「%1$s」？</string>
+    <string name="delete_account_warning">已记账的流水不会被删除，但会失去账户归属。</string>
+    <string name="balance_prefix">余额 %1$s</string>
+    <string name="hidden_suffix"> · 已隐藏</string>
+
+    <!-- Account types -->
+    <string name="acc_cash">现金</string>
+    <string name="acc_bank_card">银行卡</string>
+    <string name="acc_credit_card">信用卡</string>
+    <string name="acc_alipay">支付宝</string>
+    <string name="acc_wechat">微信</string>
+    <string name="acc_real_estate">房产</string>
+    <string name="acc_vehicle">车辆</string>
+    <string name="acc_investment">投资</string>
+    <string name="acc_insurance">保险</string>
+    <string name="acc_social_fund">公积金</string>
+    <string name="acc_loan">贷款</string>
+    <string name="acc_other">其他</string>
+
+    <!-- Seed data -->
+    <string name="seed_ledger">日常账本</string>
+    <string name="cat_dining">餐饮</string>
+    <string name="cat_breakfast">早餐</string>
+    <string name="cat_lunch">午餐</string>
+    <string name="cat_dinner">晚餐</string>
+    <string name="cat_fruit">水果</string>
+    <string name="cat_gathering">聚餐</string>
+    <string name="cat_drinks">饮料</string>
+    <string name="cat_snacks">零食</string>
+    <string name="cat_shopping">购物</string>
+    <string name="cat_groceries">食材</string>
+    <string name="cat_clothing">衣服</string>
+    <string name="cat_daily">日用品</string>
+    <string name="cat_electronics">电子产品</string>
+    <string name="cat_furniture">家具</string>
+    <string name="cat_entertainment">娱乐</string>
+    <string name="cat_movie">电影</string>
+    <string name="cat_ktv">KTV</string>
+    <string name="cat_games">电子游戏</string>
+    <string name="cat_massage">按摩</string>
+    <string name="cat_transport">交通</string>
+    <string name="cat_metro">地铁</string>
+    <string name="cat_bus">公交</string>
+    <string name="cat_taxi">打车</string>
+    <string name="cat_fuel">车油电费</string>
+    <string name="cat_traffic_fine">违章</string>
+    <string name="cat_other">其他</string>
+    <string name="cat_salary">工资</string>
+    <string name="cat_bonus">奖金</string>
+    <string name="cat_invest_income">投资收益</string>
+    <string name="cat_other_income">其他收入</string>
+
+    <!-- Transaction detail -->
+    <string name="tx_detail">流水详情</string>
+    <string name="field_type">类型</string>
+    <string name="field_category">分类</string>
+    <string name="field_account">账户</string>
+    <string name="field_to_account">转入</string>
+    <string name="field_time">时间</string>
+    <string name="field_note">备注</string>
+    <string name="field_counted">计入统计</string>
+    <string name="uncategorized">未分类</string>
+
+    <!-- Search / filter -->
+    <string name="search_hint">搜索备注、分类、账户</string>
+    <string name="search_no_match">没有匹配的流水</string>
+    <string name="filter_title">筛选</string>
+    <string name="filter_reset">重置</string>
+    <string name="filter_apply">应用</string>
+
+    <!-- Appearance -->
+    <string name="appearance">外观设置</string>
+    <string name="dark_mode">深色模式</string>
+    <string name="follow_system">跟随系统</string>
+    <string name="light">浅色</string>
+    <string name="dark">深色</string>
+    <string name="font_size">字号</string>
+    <string name="font_small">小</string>
+    <string name="font_normal">标准</string>
+    <string name="font_large">大</string>
+    <string name="font_xlarge">特大</string>
+    <string name="language">语言</string>
+    <string name="language_system">跟随系统</string>
+    <string name="language_zh">简体中文</string>
+    <string name="language_en">English</string>
+    <!-- AI -->
+    <string name="ai_smart_record">智能记账</string>
+    <string name="ai_smart_record_sub">一句话生成流水；填入你自己的 AI 接口</string>
+    <string name="ai_basic">基本信息</string>
+    <string name="ai_base_url">接口地址（Base URL）</string>
+    <string name="ai_base_url_hint">https://api.example.com/v1</string>
+    <string name="ai_api_key">API Key</string>
+    <string name="ai_api_key_hint">粘贴你从服务方拿到的 Key</string>
+    <string name="ai_model">模型</string>
+    <string name="ai_model_hint">填写接口支持的模型名</string>
+    <string name="ai_temperature">采样温度</string>
+    <string name="ai_max_tokens">最大回复长度</string>
+    <string name="ai_test">测试连接</string>
+    <string name="ai_testing">正在测试…</string>
+    <string name="ai_test_ok">连接成功，模型回复：%1$s</string>
+    <string name="ai_save">保存</string>
+    <string name="ai_saved">已保存</string>
+    <string name="ai_security_note">Key 仅保存在本机应用私有目录，只会发送到你填写的接口地址。</string>
+    <string name="ai_not_configured">请先配置 AI 接口</string>
+    <string name="ai_go_settings">去配置</string>
+
+    <string name="quick_record_hint">今天午饭花了20现金</string>
+    <string name="quick_record_parse">解析</string>
+    <string name="quick_record_parsing">正在解析…</string>
+    <string name="quick_record_ledger">账本</string>
+    <string name="quick_record_category">分类</string>
+    <string name="quick_record_amount">金额</string>
+    <string name="quick_record_date">日期</string>
+    <string name="quick_record_time">时间</string>
+    <string name="quick_record_edit_amount">编辑金额</string>
+    <string name="quick_record_edit_date">编辑日期</string>
+    <string name="quick_record_edit_time">编辑时间</string>
+    <string name="quick_record_confirm">记账</string>
+    <string name="quick_record_done">已记账</string>
+    <string name="quick_record_failed">没听懂这句话，换个说法再试</string>
+    <string name="quick_record_note">原文会作为备注保存。</string>
+    <string name="quick_record_ai_button">AI 记账</string>
+    <string name="quick_record_pick_category">选择分类</string>
+    <string name="quick_record_pick_ledger">选择账本</string>
+
+    <!-- 桌面长按图标的快捷方式 -->
+    <string name="shortcut_record_short">普通记账</string>
+    <string name="shortcut_record_long">普通记账（手动输入）</string>
+    <string name="shortcut_ai_short">一句话记账</string>
+    <string name="shortcut_ai_long">一句话记账（AI 解析）</string>
+
+    <string name="tab_ai">AI</string>
+    <string name="ai_assistant_title">AI 助手</string>
+    <string name="ai_assistant_empty">可以问我花了多少、预算还剩多少，也可以直接让我记一笔。</string>
+    <string name="ai_input_hint">说点什么…</string>
+    <string name="ai_send">发送</string>
+    <string name="ai_thinking">正在思考…</string>
+    <string name="ai_tool_running">正在执行 %1$s…</string>
+    <string name="ai_clear">清空对话</string>
+    <string name="ai_suggestion_1">这个月花了多少？</string>
+    <string name="ai_suggestion_2">帮我把午饭 35 记在餐饮</string>
+    <string name="ai_suggestion_3">预算还剩多少？</string>
+    <string name="ai_tool_add_tx">记账</string>
+    <string name="ai_tool_summary">汇总</string>
+    <string name="ai_tool_list_tx">流水</string>
+    <string name="ai_tool_categories">分类</string>
+    <string name="ai_tool_budget">预算</string>
+    <string name="ai_show_key">显示</string>
+    <string name="ai_hide_key">隐藏</string>
+    <string name="ai_need_base_url">请填写接口地址</string>
+    <string name="ai_need_key">请填写 API Key</string>
+    <string name="ai_need_model">请填写模型名称</string>
+
+    <!-- 流水详情内联编辑 -->
+    <string name="field_date">日期</string>
+    <string name="add_note">点击添加备注</string>
+    <string name="add_tags">点击添加标签</string>
+    <string name="detail_row_hint">点击任意一行即可修改，改完自动保存。</string>
+
+    <!-- 数据管理：账单与备份 -->
+    <string name="data_import_export">账单导入 / 导出</string>
+    <string name="data_other">其他</string>
+    <string name="clear_data">清空数据</string>
+    <string name="clear_data_sub">删除全部账本、流水、分类、标签与预算</string>
+    <string name="clear_data_confirm_title">清空数据？</string>
+    <string name="clear_data_confirm_msg">会删除所有账本、流水、分类、标签、账户与预算，并重建一份默认账本和默认分类；AI 配置（含 API Key）与 AI 对话记录也会一并清空。外观、语言与定期备份设置会保留。此操作不可撤销。</string>
+    <string name="clear_data_continue">继续</string>
+    <string name="clear_data_final_title">最后确认</string>
+    <string name="clear_data_final_msg">清空后无法恢复，确定删除全部数据吗？</string>
+    <string name="clear_data_btn">清空</string>
+    <string name="clear_data_done">数据已清空</string>
+    <string name="clear_data_failed">清空失败</string>
+    <string name="import_ledger_hint">将按「账本」列写入 %1$d 个账本（缺少的自动新建）。</string>
+    <string name="import_done_ledgers">，新建账本 %1$d 个</string>
+    <string name="data_backup">备份</string>
+    <string name="backup_full">全量备份</string>
+    <string name="backup_full_sub">所有账本、流水、设置等数据打包成 ZIP</string>
+    <string name="backup_restore">全量恢复</string>
+    <string name="backup_restore_sub">从 ZIP 覆盖恢复全部数据，包含设置</string>
+    <string name="backup_periodic">定期备份</string>
+    <string name="backup_periodic_off_sub">未开启 · 按周期自动备份到指定文件夹</string>
+    <string name="backup_periodic_on_sub">每 %1$d 天 → %2$s</string>
+    <string name="backup_folder_label">备份位置</string>
+    <string name="backup_folder_none">未选择</string>
+    <string name="backup_folder_root">设备存储</string>
+    <string name="backup_cycle_label">备份周期</string>
+    <string name="backup_cycle_default">7 天</string>
+    <string name="backup_cycle_value">每 %1$d 天</string>
+    <string name="backup_cycle_hint">两次备份间隔的天数</string>
+    <string name="backup_last">上次备份：%1$s</string>
+    <string name="backup_never">还没有备份过</string>
+    <string name="backup_disable">关闭定期备份</string>
+    <string name="backup_disabled">已关闭定期备份</string>
+    <string name="backup_saved">定期备份已保存</string>
+    <string name="backup_need_folder">请先选择备份位置</string>
+    <string name="backup_restore_confirm_title">从这份备份恢复？</string>
+    <string name="backup_restore_confirm_msg">当前所有账本、流水、预算与设置都会被这份备份替换，且无法撤销。</string>
+    <string name="backup_restore_btn">恢复</string>
+    <string name="backup_restore_done">恢复完成</string>
+    <string name="backup_restore_failed">恢复失败</string>
+    <string name="restart_now">重启</string>
+    <plurals name="record_count_plural">
+        <item quantity="other">%1$d 笔</item>
+    </plurals></resources>

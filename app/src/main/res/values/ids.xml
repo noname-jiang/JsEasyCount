@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  胶囊导航的四个页面标识。PillNavBar 以这些 id 作为选中项与页面切换的契约，
+  与任何菜单资源无关，故集中在此声明。
+-->
+<resources>
+    <item name="nav_home" type="id" />
+    <item name="nav_insights" type="id" />
+    <item name="nav_ai" type="id" />
+    <item name="nav_mine" type="id" />
+</resources>

@@ -1,0 +1,255 @@
+/*
+ * 姜易记账 · JsEasyCount
+ * 开发者：Noname Jiang
+ * 许可：MIT License
+ */
+
+package com.jseasycount.util;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import androidx.appcompat.app.AppCompatDelegate;
+
+/**
+ * 本地偏好：当前账本、隐藏金额、夜间模式、字号、分类列数、默认账户。
+ */
+public final class Prefs {
+
+    private static final String NAME = "jseasy_prefs";
+
+    public static final String KEY_LEDGER = "ledger_id";
+    public static final String KEY_HIDE_AMOUNT = "hide_amount";
+    public static final String KEY_NIGHT_MODE = "night_mode";
+    public static final String KEY_FONT_SCALE = "font_scale";
+    public static final String KEY_CATEGORY_COLUMNS = "category_columns";
+    public static final String KEY_DEFAULT_ACCOUNT_EXPENSE = "default_account_expense";
+    public static final String KEY_DEFAULT_ACCOUNT_INCOME = "default_account_income";
+    public static final String KEY_LANGUAGE = "language";
+
+    public static final String KEY_AI_BASE_URL = "ai_base_url";
+    public static final String KEY_AI_API_KEY = "ai_api_key";
+    public static final String KEY_AI_MODEL = "ai_model";
+    public static final String KEY_AI_TEMPERATURE = "ai_temperature";
+    public static final String KEY_AI_MAX_TOKENS = "ai_max_tokens";
+    public static final String KEY_AI_CHAT_LOG = "ai_chat_log";
+
+    public static final String KEY_AUTO_BACKUP_ENABLED = "auto_backup_enabled";
+    public static final String KEY_AUTO_BACKUP_TREE = "auto_backup_tree";
+    public static final String KEY_AUTO_BACKUP_DAYS = "auto_backup_days";
+    public static final String KEY_AUTO_BACKUP_LAST = "auto_backup_last";
+
+    private final SharedPreferences sp;
+
+    private Prefs(Context context) {
+        sp = context.getSharedPreferences(NAME, Context.MODE_PRIVATE);
+        // 主题色已下线：清掉老版本残留的键，免得它继续被写进备份
+        if (sp.contains("theme_color")) {
+            sp.edit().remove("theme_color").apply();
+        }
+    }
+
+    public static Prefs get(Context context) {
+        return new Prefs(context.getApplicationContext());
+    }
+
+    public long ledgerId() {
+        return sp.getLong(KEY_LEDGER, 1L);
+    }
+
+    public void setLedgerId(long id) {
+        sp.edit().putLong(KEY_LEDGER, id).apply();
+    }
+
+    public boolean hideAmounts() {
+        return sp.getBoolean(KEY_HIDE_AMOUNT, false);
+    }
+
+    public void setHideAmounts(boolean hide) {
+        sp.edit().putBoolean(KEY_HIDE_AMOUNT, hide).apply();
+    }
+
+    public int nightMode() {
+        return sp.getInt(KEY_NIGHT_MODE, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+    }
+
+    public void setNightMode(int mode) {
+        sp.edit().putInt(KEY_NIGHT_MODE, mode).apply();
+    }
+
+    public float fontScale() {
+        return sp.getFloat(KEY_FONT_SCALE, 1f);
+    }
+
+    public void setFontScale(float scale) {
+        sp.edit().putFloat(KEY_FONT_SCALE, scale).apply();
+    }
+
+    public int categoryColumns() {
+        return sp.getInt(KEY_CATEGORY_COLUMNS, 4);
+    }
+
+    public void setCategoryColumns(int columns) {
+        sp.edit().putInt(KEY_CATEGORY_COLUMNS, columns).apply();
+    }
+
+    /** system / zh / en，默认跟随系统。 */
+    public String language() {
+        String value = sp.getString(KEY_LANGUAGE, L10n.SYSTEM);
+        return value == null ? L10n.SYSTEM : value;
+    }
+
+    public void setLanguage(String language) {
+        sp.edit().putString(KEY_LANGUAGE, language).apply();
+    }
+
+    public long defaultAccount(String kind) {
+        return sp.getLong("expense".equals(kind) ? KEY_DEFAULT_ACCOUNT_EXPENSE : KEY_DEFAULT_ACCOUNT_INCOME, -1L);
+    }
+
+    public void setDefaultAccount(String kind, long accountId) {
+        sp.edit().putLong("expense".equals(kind) ? KEY_DEFAULT_ACCOUNT_EXPENSE : KEY_DEFAULT_ACCOUNT_INCOME, accountId).apply();
+    }
+
+    // ---- AI 智能记账 / AI 助手配置 ----
+
+    /**
+     * 清空 AI 配置（地址、Key、模型、采样参数）与 AI 对话记录。
+     * 只用裸 key 删除，不碰外观、语言、定期备份等其它设置。
+     */
+    public void clearAiData() {
+        sp.edit()
+                .remove(KEY_AI_BASE_URL)
+                .remove(KEY_AI_API_KEY)
+                .remove(KEY_AI_MODEL)
+                .remove(KEY_AI_TEMPERATURE)
+                .remove(KEY_AI_MAX_TOKENS)
+                .remove(KEY_AI_CHAT_LOG)
+                // 旧版本留下的两个键，一并清掉
+                .remove("ai_provider")
+                .remove("ai_name")
+                .apply();
+    }
+
+    public String aiBaseUrl() {
+        String value = sp.getString(KEY_AI_BASE_URL, "");
+        return value == null ? "" : value;
+    }
+
+    public void setAiBaseUrl(String baseUrl) {
+        sp.edit().putString(KEY_AI_BASE_URL, baseUrl).apply();
+    }
+
+    public String aiApiKey() {
+        String value = sp.getString(KEY_AI_API_KEY, "");
+        return value == null ? "" : value;
+    }
+
+    public void setAiApiKey(String key) {
+        sp.edit().putString(KEY_AI_API_KEY, key).apply();
+    }
+
+    public String aiModel() {
+        String value = sp.getString(KEY_AI_MODEL, "");
+        return value == null ? "" : value;
+    }
+
+    public void setAiModel(String model) {
+        sp.edit().putString(KEY_AI_MODEL, model).apply();
+    }
+
+    public float aiTemperature() {
+        return sp.getFloat(KEY_AI_TEMPERATURE, 0.2f);
+    }
+
+    public void setAiTemperature(float value) {
+        sp.edit().putFloat(KEY_AI_TEMPERATURE, value).apply();
+    }
+
+    public int aiMaxTokens() {
+        return sp.getInt(KEY_AI_MAX_TOKENS, 800);
+    }
+
+    public void setAiMaxTokens(int value) {
+        sp.edit().putInt(KEY_AI_MAX_TOKENS, value).apply();
+    }
+
+    /** AI 助手的对话记录（JSON 数组字符串），随备份一起走 */
+    public String aiChatLog() {
+        String value = sp.getString(KEY_AI_CHAT_LOG, "");
+        return value == null ? "" : value;
+    }
+
+    public void setAiChatLog(String json) {
+        sp.edit().putString(KEY_AI_CHAT_LOG, json == null ? "" : json).apply();
+    }
+
+    public void clearAiChatLog() {
+        sp.edit().remove(KEY_AI_CHAT_LOG).apply();
+    }
+
+    // ---- 定期备份 ----
+
+    public boolean autoBackupEnabled() {
+        return sp.getBoolean(KEY_AUTO_BACKUP_ENABLED, false) && !autoBackupTree().isEmpty();
+    }
+
+    public void setAutoBackupEnabled(boolean enabled) {
+        sp.edit().putBoolean(KEY_AUTO_BACKUP_ENABLED, enabled).apply();
+    }
+
+    /** 用户选定的备份目录（SAF tree URI 字符串）。 */
+    public String autoBackupTree() {
+        String value = sp.getString(KEY_AUTO_BACKUP_TREE, "");
+        return value == null ? "" : value;
+    }
+
+    public void setAutoBackupTree(String treeUri) {
+        sp.edit().putString(KEY_AUTO_BACKUP_TREE, treeUri == null ? "" : treeUri).apply();
+    }
+
+    public int autoBackupDays() {
+        int days = sp.getInt(KEY_AUTO_BACKUP_DAYS, 7);
+        return days < 1 ? 7 : days;
+    }
+
+    public void setAutoBackupDays(int days) {
+        sp.edit().putInt(KEY_AUTO_BACKUP_DAYS, Math.max(1, days)).apply();
+    }
+
+    public long autoBackupLast() {
+        return sp.getLong(KEY_AUTO_BACKUP_LAST, 0L);
+    }
+
+    public void setAutoBackupLast(long time) {
+        sp.edit().putLong(KEY_AUTO_BACKUP_LAST, time).apply();
+    }
+
+    // ---- 全量备份 / 恢复用到的整份设置快照 ----
+
+    public java.util.Map<String, ?> all() {
+        return sp.getAll();
+    }
+
+    /** 全量恢复：清空后按备份写入，使用 commit 保证重启前已经落盘。 */
+    @android.annotation.SuppressLint("ApplySharedPref")
+    public void replaceAll(java.util.Map<String, Object> values) {
+        SharedPreferences.Editor editor = sp.edit().clear();
+        for (java.util.Map.Entry<String, Object> entry : values.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            if (value instanceof String) {
+                editor.putString(key, (String) value);
+            } else if (value instanceof Integer) {
+                editor.putInt(key, (Integer) value);
+            } else if (value instanceof Long) {
+                editor.putLong(key, (Long) value);
+            } else if (value instanceof Float) {
+                editor.putFloat(key, (Float) value);
+            } else if (value instanceof Boolean) {
+                editor.putBoolean(key, (Boolean) value);
+            }
+        }
+        editor.commit();
+    }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 更多菜单弹层底色：与快捷方式图标、明细页圆按钮同一灰 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/grey_surface" />
+    <corners android:radius="16dp" />
+    <padding
+        android:top="6dp"
+        android:bottom="6dp" />
+</shape>

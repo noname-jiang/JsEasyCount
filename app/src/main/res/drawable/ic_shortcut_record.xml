@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 普通记账快捷方式：灰底 + 主题金加号，图形范围 6~18，与一句话记账同一占比 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/grey_surface"
+        android:pathData="M12,12m-11.2,0a11.2,11.2 0,1 1,22.4 0a11.2,11.2 0,1 1,-22.4 0" />
+    <path
+        android:fillColor="@color/brand"
+        android:pathData="M11,6h2v5h5v2h-5v5h-2v-5h-5v-2h5z" />
+</vector>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- 画布与表面 -->
+    <color name="canvas">#FFFDF8EA</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="surface_alt">#FFF6F1E2</color>
+    <color name="divider">#1F1F2328</color>
+
+    <!-- 文字 -->
+    <color name="text_primary">#FF1F2328</color>
+    <color name="text_secondary">#FF6B7280</color>
+    <color name="text_hint">#FF9AA1AB</color>
+
+    <!-- 品牌色（琥珀金） -->
+    <color name="brand">#FFF8C91C</color>
+    <color name="brand_on">#FF262829</color>
+    <color name="brand_container">#FFFFF3C4</color>
+    <color name="accent">#FFEF6C00</color>
+
+    <!-- 金额 -->
+    <color name="expense">#FFD64545</color>
+    <color name="income">#FF2E9E6B</color>
+
+    <color name="nav_indicator">#33F8C91C</color>
+
+    <!-- 统一的灰面板：快捷方式图标、明细页两个圆形入口、更多菜单弹层 -->
+    <color name="grey_surface">#FF4B5058</color>
+
+</resources>

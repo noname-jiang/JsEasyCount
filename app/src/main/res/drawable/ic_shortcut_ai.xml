@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 一句话记账快捷方式：灰底 + 主题金星光，图形范围 6~18，与普通记账同一占比 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/grey_surface"
+        android:pathData="M12,12m-11.2,0a11.2,11.2 0,1 1,22.4 0a11.2,11.2 0,1 1,-22.4 0" />
+    <path
+        android:fillColor="@color/brand"
+        android:pathData="M12,5.2C12.65,9.1 14.9,11.35 18.8,12C14.9,12.65 12.65,14.9 12,18.8C11.35,14.9 9.1,12.65 5.2,12C9.1,11.35 11.35,9.1 12,5.2Z" />
+</vector>

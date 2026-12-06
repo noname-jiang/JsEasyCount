@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 启动图标底色：与 ic_launcher.webp / 自适应图标背景保持一致 -->
+    <color name="ic_launcher_bg">#FFF8C91C</color>
+</resources>
