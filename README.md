@@ -64,15 +64,15 @@ apksigner verify --print-certs app-release.apk
 
 | 明细 | 记账 | 一句话记账 | 分析 |
 | --- | --- | --- | --- |
-| ![明细](shots/v1/01_home.png) | ![记账](shots/v1/02_record.png) | ![一句话记账](shots/v1/06_quick.png) | ![分析](shots/v1/03_insights.png) |
+| ![明细](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1/01_home.png) | ![记账](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1/02_record.png) | ![一句话记账](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1/06_quick.png) | ![分析](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1/03_insights.png) |
 
 | AI 助手 | 分类管理 | 数据管理 | 流水详情 |
 | --- | --- | --- | --- |
-| ![AI 助手](shots/v1/04_ai.png) | ![分类管理](shots/v1/07_categories.png) | ![数据管理](shots/v1/08_data.png) | ![流水详情](shots/v1/10_detail.png) |
+| ![AI 助手](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1/04_ai.png) | ![分类管理](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1/07_categories.png) | ![数据管理](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1/08_data.png) | ![流水详情](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1/10_detail.png) |
 
 | 我的 | 外观设置 | 关于 |
 | --- | --- | --- |
-| ![我的](shots/v1/05_mine.png) | ![外观设置](shots/v1/09_appearance.png) | ![关于](shots/v1/11_about.png) |
+| ![我的](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1/05_mine.png) | ![外观设置](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1/09_appearance.png) | ![关于](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1/11_about.png) |
 
 流水详情页没有「编辑」按钮：点任意一行直接改（日期、时间拆成两行分别编辑，备注单独一行），改完自动保存，底部只有一个红色「删除」。
 
