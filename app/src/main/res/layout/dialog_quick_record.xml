@@ -14,7 +14,7 @@
     android:paddingEnd="20dp"
     android:paddingBottom="4dp">
 
-    <!-- 输入框与解析按钮同一行，弹窗收起高度只有两行，更紧凑 -->
+    <!-- 只有输入框：边输入边自动解析，不需要单独的解析按钮 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -23,9 +23,8 @@
 
         <EditText
             android:id="@+id/inputSentence"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:background="@drawable/bg_field"
             android:gravity="center_vertical|start"
             android:hint="@string/quick_record_hint"
@@ -41,21 +40,6 @@
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_hint"
             android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/btnParse"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_chip_selected"
-            android:paddingStart="16dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="12dp"
-            android:text="@string/quick_record_parse"
-            android:textColor="@color/text_primary"
-            android:textSize="13sp"
-            android:textStyle="bold" />
     </LinearLayout>
 
     <!-- 一行提示：默认说明原文会作为备注，解析失败时就地换成错误提示 -->

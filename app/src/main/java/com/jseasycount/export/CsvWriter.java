@@ -19,6 +19,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 
 /** CSV 生成：账户 / 分类 / 标签 / 流水，UTF-8 带 BOM 便于 Excel 直接打开。 */
 public final class CsvWriter {
@@ -89,8 +90,9 @@ public final class CsvWriter {
         StringBuilder sb = new StringBuilder(BOM);
         sb.append("日期,时间,类型,金额,分类,账户,转入账户,标签,备注,计入统计,账本\n");
         List<com.jseasycount.data.model.TxRow> rows = App.get().db().transactionDao().allRows();
-        SimpleDateFormat day = new SimpleDateFormat("yyyy-MM-dd", Locale.CHINA);
-        SimpleDateFormat time = new SimpleDateFormat("HH:mm", Locale.CHINA);
+        // 和 App 列表看到的完全一致：手机当前时区、24 小时制、精确到秒
+        SimpleDateFormat day = dateFormat("yyyy-MM-dd");
+        SimpleDateFormat time = dateFormat("HH:mm:ss");
         for (com.jseasycount.data.model.TxRow row : rows) {
             Date date = new Date(row.tx.happenedAt);
             sb.append(day.format(date)).append(',')
@@ -106,6 +108,16 @@ public final class CsvWriter {
                     .append(quote(ledgerName(row.tx.ledgerId))).append('\n');
         }
         return sb.toString();
+    }
+
+    /**
+     * 日期时间格式化：固定用手机当前时区、24 小时制，
+     * 不跟随 App 语言或系统区域的日历差异，保证导出值就是列表里的值。
+     */
+    private static SimpleDateFormat dateFormat(String pattern) {
+        SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.ROOT);
+        format.setTimeZone(TimeZone.getDefault());
+        return format;
     }
 
     private static String ledgerName(long ledgerId) {

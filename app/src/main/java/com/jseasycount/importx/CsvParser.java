@@ -292,36 +292,94 @@ public final class CsvParser {
             int year = Integer.parseInt(parts[0]);
             int month = Integer.parseInt(parts[1]);
             int day = Integer.parseInt(parts[2]);
-            int hour = 0;
-            int minute = 0;
+            // 两位年份（23-12-01 / 12/01/23 转写后）按 1970 起算，避免落到公元 23 年
+            if (year >= 0 && year < 100) {
+                year += year >= 70 ? 1900 : 2000;
+            }
+            int[] clock = {0, 0, 0};
             if (dateTime.length > 1) {
-                String[] time = dateTime[1].split(":");
-                if (time.length >= 2) {
-                    hour = Integer.parseInt(time[0]);
-                    minute = Integer.parseInt(time[1]);
+                StringBuilder rest = new StringBuilder();
+                for (int i = 1; i < dateTime.length; i++) {
+                    rest.append(dateTime[i]);
+                }
+                int[] parsed = parseClock(rest.toString());
+                if (parsed != null) {
+                    clock = parsed;
                 }
             }
-            // 自家导出与部分银行账单把日期、时间拆成两列，时间列单独给出时覆盖时分
-            String clock = timeRaw == null ? "" : timeRaw.trim();
-            if (!clock.isEmpty()) {
-                String[] clockParts = clock.split(":");
-                try {
-                    if (clockParts.length >= 1) {
-                        hour = Integer.parseInt(clockParts[0].trim());
-                    }
-                    if (clockParts.length >= 2) {
-                        minute = Integer.parseInt(clockParts[1].trim());
-                    }
-                } catch (NumberFormatException ignored) {
-                    // 时间列格式不认识就沿用日期列里的时分
-                }
+            // 自家导出与部分银行账单把日期、时间拆成两列，时间列单独给出时以它为准
+            int[] column = parseClock(timeRaw);
+            if (column != null) {
+                clock = column;
             }
             Calendar calendar = Calendar.getInstance();
             calendar.clear();
-            calendar.set(year, month - 1, day, hour, minute, 0);
+            calendar.set(year, month - 1, day, clock[0], clock[1], clock[2]);
             return calendar.getTimeInMillis();
         } catch (RuntimeException e) {
             return 0L;
+        }
+    }
+
+    /**
+     * 解析时间片段：24 小时制与带 上午/下午/AM/PM 的写法都能认，
+     * "14:05"、"14:05:37"、"14:05:37.0"、"下午2:05"、"2:05 PM" 均返回 {时, 分, 秒}；
+     * 认不出来返回 null，由调用方沿用已有时间。
+     */
+    private static int[] parseClock(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String value = raw.trim();
+        if (value.isEmpty()) {
+            return null;
+        }
+        String lower = value.toLowerCase(Locale.ROOT);
+        boolean pm = value.contains("下午") || value.contains("晚上") || lower.contains("pm");
+        boolean am = value.contains("上午") || value.contains("早上") || value.contains("凌晨")
+                || lower.contains("am");
+        value = value.replace("上午", "").replace("下午", "").replace("晚上", "")
+                .replace("早上", "").replace("凌晨", "").replace("中午", "")
+                .replaceAll("(?i)[ap]m", "").trim();
+        String[] parts = value.split(":");
+        if (parts.length < 2) {
+            return null;
+        }
+        int hour = leadingNumber(parts[0]);
+        int minute = leadingNumber(parts[1]);
+        int second = parts.length > 2 ? leadingNumber(parts[2]) : 0;
+        if (hour < 0 || minute < 0 || second < 0) {
+            return null;
+        }
+        if (pm && hour < 12) {
+            hour += 12;
+        }
+        if (am && hour == 12) {
+            hour = 0;
+        }
+        if (hour > 23 || minute > 59 || second > 59) {
+            return null;
+        }
+        return new int[]{hour, minute, second};
+    }
+
+    /** 取字符串里的第一段连续数字："37-0" → 37、"05" → 5，没有数字返回 -1。 */
+    private static int leadingNumber(String value) {
+        int index = 0;
+        while (index < value.length() && !Character.isDigit(value.charAt(index))) {
+            index++;
+        }
+        int start = index;
+        while (index < value.length() && Character.isDigit(value.charAt(index))) {
+            index++;
+        }
+        if (index == start) {
+            return -1;
+        }
+        try {
+            return Integer.parseInt(value.substring(start, index));
+        } catch (NumberFormatException e) {
+            return -1;
         }
     }
 

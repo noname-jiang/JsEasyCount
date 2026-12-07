@@ -351,7 +351,6 @@
     <string name="ai_go_settings">Configure</string>
 
     <string name="quick_record_hint">Spent 20 in cash on lunch today</string>
-    <string name="quick_record_parse">Parse</string>
     <string name="quick_record_parsing">Parsing…</string>
     <string name="quick_record_ledger">Ledger</string>
     <string name="quick_record_category">Category</string>
@@ -362,7 +361,11 @@
     <string name="quick_record_edit_date">Edit date</string>
     <string name="quick_record_edit_time">Edit time</string>
     <string name="quick_record_confirm">Add entry</string>
-    <string name="quick_record_done">Entry added</string>
+    <string name="quick_record_saving">Saving…</string>
+    <string name="quick_record_toast_done">Recorded: %1$s</string>
+    <string name="quick_record_empty">Type a sentence first</string>
+    <string name="quick_record_no_amount">No amount found — tap Amount to fill it in</string>
+    <string name="quick_record_save_failed">Couldn\'t save the entry. Try again.</string>
     <string name="quick_record_failed">Couldn\'t understand that. Try rephrasing.</string>
     <string name="quick_record_note">Your sentence is saved as the note.</string>
     <string name="quick_record_ai_button">AI entry</string>
