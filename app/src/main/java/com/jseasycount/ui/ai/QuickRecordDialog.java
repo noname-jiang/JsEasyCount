@@ -57,10 +57,22 @@ public final class QuickRecordDialog {
     }
 
     public static void show(Activity activity, Runnable onSaved) {
+        show(activity, onSaved, null);
+    }
+
+    /**
+     * @param onSaved  保存成功后的回调，可为 null
+     * @param onDismiss 弹窗收起时的回调（保存成功与取消都会走到），可为 null。
+     *                  独立入口的透明页靠它退出，用完不必再访问界面。
+     */
+    public static void show(Activity activity, Runnable onSaved, Runnable onDismiss) {
         if (!AiSettingsActivity.ensure(activity)) {
+            if (onDismiss != null) {
+                onDismiss.run();
+            }
             return;
         }
-        new Panel(activity, onSaved).show();
+        new Panel(activity, onSaved, onDismiss).show();
     }
 
     /** 一次弹窗的全部状态：输入监听、在途解析、保存进度都收在这里，避免回调里到处传变量。 */
@@ -75,6 +87,9 @@ public final class QuickRecordDialog {
         private final Activity activity;
 
         private final Runnable onSaved;
+
+        /** 弹窗收起后回调一次，供独立入口的透明页退出 */
+        private final Runnable onDismiss;
 
         private final QuickRecordService service;
 
@@ -118,6 +133,9 @@ public final class QuickRecordDialog {
 
         private boolean dismissed;
 
+        /** onDismiss 只回调一次：保存成功会先 dismiss 再走回调，取消也走同一处 */
+        private boolean dismissNotified;
+
         /** 防抖后的自动解析入口，输入变化时先 remove 再重新 post */
         private final Runnable autoParse = () -> {
             String sentence = sentence();
@@ -126,9 +144,10 @@ public final class QuickRecordDialog {
             }
         };
 
-        Panel(Activity activity, Runnable onSaved) {
+        Panel(Activity activity, Runnable onSaved, Runnable onDismiss) {
             this.activity = activity;
             this.onSaved = onSaved;
+            this.onDismiss = onDismiss;
             this.service = new QuickRecordService(activity);
         }
 
@@ -158,6 +177,12 @@ public final class QuickRecordDialog {
             dialog.setOnDismissListener(d -> {
                 dismissed = true;
                 handler.removeCallbacks(autoParse);
+                if (!dismissNotified) {
+                    dismissNotified = true;
+                    if (onDismiss != null) {
+                        onDismiss.run();
+                    }
+                }
             });
             dialog.show();
 
@@ -523,10 +548,11 @@ public final class QuickRecordDialog {
         }
 
         private void toast(String message) {
-            if (message == null || message.isEmpty() || activity.isFinishing()) {
+            if (message == null || message.isEmpty()) {
                 return;
             }
-            Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
+            // 用 Application 的 Context：独立入口保存完就退出，Activity 级 Toast 可能被一起取消
+            Toast.makeText(activity.getApplicationContext(), message, Toast.LENGTH_SHORT).show();
         }
 
         private void dismiss() {

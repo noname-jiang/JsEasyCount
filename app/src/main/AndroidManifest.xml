@@ -43,6 +43,16 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- 一句话记账的独立入口：桌面快捷方式直接弹窗，不进入主页。
+             独立任务（taskAffinity 空 + 不进最近任务），避免把后台的主页一起带到前台。 -->
+        <activity
+            android:name=".ui.ai.QuickRecordActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/Theme.JsEasyCount.Transparent" />
+
         <activity
             android:name=".ui.record.RecordActivity"
             android:windowSoftInputMode="adjustResize" />

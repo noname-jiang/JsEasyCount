@@ -23,6 +23,15 @@
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Js.Dialog</item>
     </style>
 
+    <!-- 一句话记账的独立入口：窗口全透明、无动画，屏幕上只剩弹窗本身 -->
+    <style name="Theme.JsEasyCount.Transparent" parent="Theme.JsEasyCount">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
     <!-- 统一弹窗外观：16dp 圆角，比 Material3 默认的 28dp 更贴近卡片，也更自然 -->
     <style name="ThemeOverlay.Js.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Js.Dialog</item>

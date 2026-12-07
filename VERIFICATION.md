@@ -805,3 +805,33 @@ App 里**没有**任何内置的地址、Key 或模型。全仓搜索 `sk-`、`a
 | 导出再导入 | 7 行全部识别，导入后 `09:05:37`、`14:56:12` 原样保留，秒不再归零 |
 
 > 注意：模拟器（`OPPO_Find_X9s_Pro_API_37.0`）时区为 GMT，在其上导出会比北京时间早 8 小时、凌晨的流水会退到前一天——这是设备时区导致，导出代码本身不再引入任何时区换算。
+
+## 30. 一句话记账的桌面快捷方式：直达弹窗，不进入主页
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `ui/ai/QuickRecordActivity`（新增） | 一句话记账的独立入口：窗口透明、无内容，只承载记账弹窗；弹窗收起（保存成功或取消）即 `finish()` 回到桌面；未配置 AI 接口时提示后直接跳设置页。`taskAffinity=""` + `excludeFromRecents="true"` 让它在自己的任务里运行，不会把后台的主页一起带到前台 |
+| `res/xml/shortcuts.xml` | 「智能记账」快捷方式改为指向 `QuickRecordActivity`；「普通记账」仍走 MainActivity |
+| `ui/ai/QuickRecordDialog` | 新增 `show(activity, onSaved, onDismiss)` 重载，`onDismiss` 只回调一次，供透明页退出；Toast 改用 Application Context，避免页面退出时提示被一起取消 |
+| `res/values/themes.xml` | 新增 `Theme.JsEasyCount.Transparent`：`windowIsTranslucent` + 透明 `windowBackground` + 无窗口动画 |
+
+### 核验（真机 OPPO 3B164B019DU00000，release 包原位升级）
+
+| 场景 | 结果 |
+| --- | --- |
+| 冷启动点快捷方式 | 只有 `QuickRecordActivity t18544` 被拉起，任务栈里没有 MainActivity；截图确认弹窗浮在桌面之上，背景可见壁纸与图标，没有主页 |
+| App 在后台时点快捷方式 | `topResumedActivity` 为 `QuickRecordActivity t18544`；MainActivity 仍在自己的后台任务 `t18543`，未被带到前台 |
+| 点「取消」 | 弹窗关闭后透明页即刻退出，前台回到 launcher |
+| 完整记一笔（输入 `coffee20`） | 自动解析出「饮料 -¥20.00 · 今日 23:52」→ 点「记账」→ Toast「已记账：-¥20.00 · 饮料 · 日常账本」显示在桌面上方，弹窗与透明页同时消失，前台回到 launcher；打开 App 该条已在明细首行。测试记录随后从明细长按删除，导出重算与升级前快照逐行一致（2968 条，0 增 0 减），月度支出回到 ¥205.00 |
+| 系统登记的快捷方式 | `dumpsys shortcut` 显示 `shortcut_ai` 的 intent 已是 `cmp=com.jseasycount/.ui.ai.QuickRecordActivity`，`shortcut_record` 仍指向 MainActivity |
+| 弹窗外观 | 与 App 内完全一致（卡片像素采样均值均为 39.6，实心无透底），圆角、按钮、键盘自动弹出都对 |
+| 既有入口 | 主页右下角 AI 按钮、旧版缓存快捷方式（仍指向 MainActivity）行为不变 |
+
+### 静态核验
+
+| 项 | 结果 |
+| --- | --- |
+| `assembleDebug` / `assembleRelease` | BUILD SUCCESSFUL |
+| `lintDebug` | 无新增问题，`QuickRecordActivity` / `QuickRecordDialog` 无告警 |
