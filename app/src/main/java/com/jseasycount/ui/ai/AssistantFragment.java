@@ -25,6 +25,8 @@ import com.jseasycount.R;
 import com.jseasycount.ai.AiAgent;
 import com.jseasycount.ai.AiChatStore;
 import com.jseasycount.ai.AiClient;
+import com.jseasycount.ai.LocalAgent;
+import com.jseasycount.ai.OnDeviceModel;
 import com.jseasycount.databinding.FragmentAssistantBinding;
 import com.jseasycount.ui.UiState;
 import com.jseasycount.util.AppExecutors;
@@ -84,7 +86,6 @@ public class AssistantFragment extends Fragment {
         binding.messages.setAdapter(adapter);
 
         binding.btnSend.setOnClickListener(v -> send());
-        binding.btnSettings.setOnClickListener(v -> openSettings());
         binding.btnClear.setOnClickListener(v -> {
             history.clear();
             adapter.clear();
@@ -94,8 +95,21 @@ public class AssistantFragment extends Fragment {
         binding.suggestion1.setOnClickListener(v -> submit(L10n.s(R.string.ai_suggestion_1)));
         binding.suggestion2.setOnClickListener(v -> submit(L10n.s(R.string.ai_suggestion_2)));
         binding.suggestion3.setOnClickListener(v -> submit(L10n.s(R.string.ai_suggestion_3)));
+        binding.btnMore.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), AiSettingsActivity.class)));
         restoreHistory();
         refreshEmpty();
+        refreshMode();
+    }
+
+    /** 标题旁的来源标识：端侧模型就绪时对话完全在本机跑，否则用配置的在线接口 */
+    private void refreshMode() {
+        if (binding == null) {
+            return;
+        }
+        boolean local = OnDeviceModel.ready(requireContext());
+        binding.modeTag.setText(local ? R.string.ai_mode_ondevice : R.string.ai_mode_online);
+        binding.modeTag.setVisibility(View.VISIBLE);
     }
 
     /** 打开时把上次的对话恢复出来（清空数据或点「清空对话」后为空） */
@@ -114,10 +128,6 @@ public class AssistantFragment extends Fragment {
         if (!history.isEmpty()) {
             scrollToBottom();
         }
-    }
-
-    private void openSettings() {
-        startActivity(new Intent(requireContext(), AiSettingsActivity.class));
     }
 
     private void send() {
@@ -141,18 +151,23 @@ public class AssistantFragment extends Fragment {
 
         running = true;
         setBusy(true);
+        // 端侧模型就绪时整轮对话都在本机跑，不产生网络请求；否则照旧走在线接口
+        final boolean local = OnDeviceModel.ready(requireContext());
+        final android.content.Context host = requireContext().getApplicationContext();
         AppExecutors.get().disk().execute(() -> {
             String answer;
             boolean failed = false;
             try {
-                answer = new AiAgent(requireContext()).run(history, tool ->
+                AiAgent.Listener listener = tool ->
                         AppExecutors.get().mainHandler().post(() -> {
                             if (binding == null || adapter.size() == 0) {
                                 return;
                             }
                             adapter.updateLast(new ChatAdapter.Item(false,
                                     L10n.fmt(R.string.ai_tool_running, AiToolsName.of(tool)), true));
-                        }));
+                        });
+                answer = local ? new LocalAgent(host).run(history, listener)
+                        : new AiAgent(host).run(history, listener);
             } catch (AiClient.AiException e) {
                 failed = true;
                 answer = "AI_NOT_CONFIGURED".equals(e.getMessage())
@@ -218,6 +233,7 @@ public class AssistantFragment extends Fragment {
             restoreHistory();
             refreshEmpty();
         }
+        refreshMode();
     }
 
     @Override

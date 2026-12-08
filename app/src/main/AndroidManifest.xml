@@ -29,9 +29,13 @@
             android:name="com.jseasycount.LICENSE"
             android:value="MIT License" />
 
+        <!-- 主壳：桌面图标、长按快捷方式、AI 跳转等多个入口都落在这里。
+             用 singleTask 保证整个进程只有一个实例：后来的入口走 onNewIntent，
+             不会再叠出一串 MainActivity，返回时一次就退出。 -->
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

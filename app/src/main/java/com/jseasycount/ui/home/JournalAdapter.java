@@ -55,6 +55,9 @@ public class JournalAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     private String currency = "CNY";
 
+    /** 今天 0 点：按天判断未来流水，当天（含当天所有时间）都算当前流水 */
+    private long todayStart = Period.dayStart(System.currentTimeMillis());
+
     private final Listener listener;
 
     public JournalAdapter(Listener listener) {
@@ -63,6 +66,7 @@ public class JournalAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     public void submit(List<TxRow> rows) {
         items.clear();
+        todayStart = Period.dayStart(System.currentTimeMillis());
         Map<Long, List<TxRow>> byDay = new LinkedHashMap<>();
         if (rows != null) {
             for (TxRow row : rows) {
@@ -192,6 +196,9 @@ public class JournalAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             label = L10n.fmt(R.string.today_prefix, label);
         }
         holder.dateLabel.setText(label);
+        // 未来日期（按天比较，当天不算）的日期头压暗，和已发生的流水区分开；点击等交互不受影响
+        holder.dateLabel.setTextColor(ContextCompat.getColor(context,
+                header.day > todayStart ? R.color.text_hint : R.color.text_secondary));
 
         long expense = 0;
         long income = 0;
@@ -256,6 +263,11 @@ public class JournalAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         holder.check.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
         holder.check.setChecked(selected.contains(row.tx.id));
 
+        // 未来流水整行压暗：只是视觉区分，点击、长按、批量选择都照常。
+        // 注意压在子 View 上而不是整行：RecyclerView 的增删改动画会把 itemView 的
+        // alpha 从 0 拉到 1，压整行会被动画覆盖掉（刚新增的未来流水就会恢复成全亮）。
+        dimChildren(holder.itemView, Period.dayStart(row.tx.happenedAt) > todayStart);
+
         holder.itemView.setOnClickListener(v -> {
             if (selectionMode) {
                 toggle(row.tx.id);
@@ -270,6 +282,19 @@ public class JournalAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             }
             return false;
         });
+    }
+
+    /** 整行压暗：只改子 View 的 alpha，躲开 RecyclerView 对 itemView 的动画 */
+    private void dimChildren(View itemView, boolean dim) {
+        // 清掉可能被动画留下的整行 alpha，避免叠加成双重变淡
+        itemView.setAlpha(1f);
+        if (!(itemView instanceof android.view.ViewGroup)) {
+            return;
+        }
+        android.view.ViewGroup group = (android.view.ViewGroup) itemView;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            group.getChildAt(i).setAlpha(dim ? 0.45f : 1f);
+        }
     }
 
     private static class DayHeader {

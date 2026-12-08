@@ -4,7 +4,7 @@
  * 许可：MIT License
  */
 
-package com.jseasycount.ui.mine;
+package com.jseasycount.ui.settings;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -19,31 +19,37 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.jseasycount.R;
-import com.jseasycount.util.L10n;
 import com.jseasycount.data.entity.Ledger;
 import com.jseasycount.data.repo.LedgerRepository;
-import com.jseasycount.databinding.FragmentMineBinding;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.jseasycount.databinding.FragmentSettingsBinding;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
 import com.jseasycount.ui.account.AccountManageActivity;
+import com.jseasycount.ui.ai.AiSettingsActivity;
 import com.jseasycount.ui.data.DataManagementActivity;
 import com.jseasycount.ui.ledger.LedgerManageActivity;
-import com.jseasycount.ui.settings.AppearanceActivity;
 import com.jseasycount.util.AppExecutors;
+import com.jseasycount.util.L10n;
 
-/** 我的：账本 / 数据管理 / 外观设置 / 账户 / 关于。 */
-public class MineFragment extends Fragment {
+/**
+ * 设置：账本 / 功能管理（智能记账、分类、标签、数据、外观）/ 关于。
+ * 只作为各项功能的入口，页头不再展示当前账本信息（账本名放在「账本管理」这一行的小字里）。
+ */
+public class SettingsFragment extends Fragment {
 
-    private FragmentMineBinding binding;
+    /** 分区标题与卡片左边缘对齐：卡片左外边距 16dp */
+    private static final int SECTION_START_DP = 16;
 
+    private FragmentSettingsBinding binding;
+
+    /** 当前账本，只用于「账本管理」这行的小字 */
     private Ledger ledger;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        binding = FragmentMineBinding.inflate(inflater, container, false);
+        binding = FragmentSettingsBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 
@@ -74,34 +80,30 @@ public class MineFragment extends Fragment {
         LinearLayout content = binding.content;
         content.removeAllViews();
 
-        content.addView(profileHeader());
+        content.addView(header());
 
-        content.addView(UiKit.sectionTitle(requireContext(), L10n.s(R.string.section_ledger)));
+        content.addView(sectionTitle(R.string.section_ledger));
         content.addView(card(ledgerRow(), accountRow()));
 
-        content.addView(UiKit.sectionTitle(requireContext(), L10n.s(R.string.section_features)));
+        content.addView(sectionTitle(R.string.section_features));
         content.addView(card(aiRow(), categoryRow(), tagRow(), dataRow(), appearanceRow()));
 
-        content.addView(UiKit.sectionTitle(requireContext(), L10n.s(R.string.section_about)));
+        content.addView(sectionTitle(R.string.section_about));
         content.addView(card(aboutRow()));
     }
 
-    private View profileHeader() {
-        LinearLayout box = UiKit.column(requireContext());
-        box.setPadding(UiKit.dp(requireContext(), 18), UiKit.dp(requireContext(), 10),
-                UiKit.dp(requireContext(), 18), UiKit.dp(requireContext(), 6));
+    private TextView sectionTitle(int textRes) {
+        return UiKit.sectionTitle(requireContext(), L10n.s(textRes), SECTION_START_DP);
+    }
 
-        TextView name = UiKit.body(requireContext(), ledger == null ? L10n.s(R.string.my_ledger) : ledger.name,
+    /** 页头只显示「设置」，不再带当前账本名与币种 */
+    private View header() {
+        TextView title = UiKit.body(requireContext(), L10n.s(R.string.tab_settings),
                 R.color.text_primary, 20f);
-        name.setTypeface(null, android.graphics.Typeface.BOLD);
-        box.addView(name);
-
-        TextView sub = UiKit.body(requireContext(),
-                ledger == null ? "" : L10n.fmt(R.string.ledger_subtitle, ledger.currency, ledger.monthStartDay),
-                R.color.text_hint, 12f);
-        sub.setPadding(0, UiKit.dp(requireContext(), 4), 0, 0);
-        box.addView(sub);
-        return box;
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setPadding(UiKit.dp(requireContext(), 18), UiKit.dp(requireContext(), 14),
+                UiKit.dp(requireContext(), 18), UiKit.dp(requireContext(), 6));
+        return title;
     }
 
     private View card(View... rows) {
@@ -150,11 +152,11 @@ public class MineFragment extends Fragment {
 
     private View aiRow() {
         return row(L10n.s(R.string.ai_smart_record), L10n.s(R.string.ai_smart_record_sub), v ->
-                startActivity(new Intent(requireContext(),
-                        com.jseasycount.ui.ai.AiSettingsActivity.class)));
+                startActivity(new Intent(requireContext(), AiSettingsActivity.class)));
     }
 
-    private View categoryRow() {        return row(L10n.s(R.string.category_manage), L10n.s(R.string.row_category_sub), v ->
+    private View categoryRow() {
+        return row(L10n.s(R.string.category_manage), L10n.s(R.string.row_category_sub), v ->
                 startActivity(new Intent(requireContext(),
                         com.jseasycount.ui.category.CategoryManageActivity.class)));
     }

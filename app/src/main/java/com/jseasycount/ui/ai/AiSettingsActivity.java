@@ -13,33 +13,47 @@ import android.text.InputType;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.EditText;
-import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.R;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.ai.AiClient;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.ai.AiConfig;
+import com.jseasycount.ui.UiKit;
+import com.jseasycount.ai.OnDeviceModel;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.databinding.ActivityAiSettingsBinding;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.BaseActivity;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.util.AppExecutors;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.util.L10n;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.util.Prefs;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 智能记账配置：基本信息（地址、密钥）、模型配置。
+ * 智能记账配置：端侧模型（第一分区）、基本信息（地址、密钥）、模型配置。
  * 不内置任何服务商预设，地址与模型全部由用户填写；
  * 所有字段保存在本机 SharedPreferences，不上传任何服务器。
+ *
+ * <p>端侧模型开关打开后，一句话记账完全在本机解析，下面的在线接口不再参与。</p>
  */
 public class AiSettingsActivity extends BaseActivity {
 
     private ActivityAiSettingsBinding binding;
 
     private boolean keyVisible;
+
+    private OnDeviceModelPanel devicePanel;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -53,7 +67,51 @@ public class AiSettingsActivity extends BaseActivity {
         binding.btnTest.setOnClickListener(v -> testConnection());
         binding.btnToggleKey.setOnClickListener(v -> toggleKey());
 
+        devicePanel = new OnDeviceModelPanel(this, binding.deviceSection, this::applyOnlineState);
+        devicePanel.render();
+
         load();
+        applyOnlineState();
+    }
+
+    /**
+     * 端侧模型开着的时候，下面「基本信息」「模型」两段是自定义在线接口的配置，
+     * 直接整段置灰并禁用输入，明确告诉用户当前不生效。
+     */
+    private void applyOnlineState() {
+        boolean onDevice = OnDeviceModel.isEnabled(this);
+        binding.onlineOffHint.setVisibility(onDevice ? View.VISIBLE : View.GONE);
+        setSectionEnabled(binding.basicSection, !onDevice);
+        setSectionEnabled(binding.modelSection, !onDevice);
+        setSectionEnabled(binding.actionRow, !onDevice);
+        if (onDevice) {
+            binding.testResult.setVisibility(View.GONE);
+        }
+    }
+
+    private void setSectionEnabled(View root, boolean enabled) {
+        root.setAlpha(enabled ? 1f : 0.42f);
+        setEnabledRecursive(root, enabled);
+    }
+
+    private void setEnabledRecursive(View view, boolean enabled) {
+        if (view instanceof TextView) {
+            view.setEnabled(enabled);
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                setEnabledRecursive(group.getChildAt(i), enabled);
+            }
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (devicePanel != null) {
+            devicePanel.release();
+        }
+        super.onDestroy();
     }
 
     private void load() {
@@ -165,12 +223,13 @@ public class AiSettingsActivity extends BaseActivity {
     }
 
     private void toast(int resId) {
-        Toast.makeText(this, L10n.s(resId), Toast.LENGTH_SHORT).show();
+        UiKit.toast(this, resId);
     }
 
     /** 已配置返回 true；未配置时弹窗引导到本页设置，调用方直接 return 即可 */
     public static boolean ensure(Activity activity) {
-        if (AiConfig.load(activity).configured()) {
+        // 端侧模型已就绪时用不到在线接口，不需要再拦用户去填 Key
+        if (OnDeviceModel.ready(activity) || AiConfig.load(activity).configured()) {
             return true;
         }
         new MaterialAlertDialogBuilder(activity)

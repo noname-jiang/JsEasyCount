@@ -7,6 +7,7 @@
 package com.jseasycount.ui;
 
 import android.content.Context;
+import android.os.Looper;
 
 import androidx.lifecycle.MutableLiveData;
 
@@ -43,9 +44,15 @@ public final class UiState {
         hideAmounts.setValue(hide);
     }
 
+    /** 写操作后自增，驱动列表刷新；工具调用跑在后台线程，所以这里按线程分派 */
     public static void bumpData() {
         Integer current = dataVersion.getValue();
-        dataVersion.setValue(current == null ? 1 : current + 1);
+        Integer next = current == null ? 1 : current + 1;
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            dataVersion.setValue(next);
+        } else {
+            dataVersion.postValue(next);
+        }
     }
 
     /** AI 助手通过工具请求切换页面 */

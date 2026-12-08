@@ -16,7 +16,6 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -35,6 +34,7 @@ import com.jseasycount.ui.BaseActivity;
 import com.jseasycount.ui.MainActivity;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
+import com.jseasycount.util.Dates;
 import com.jseasycount.util.AppExecutors;
 import com.jseasycount.util.L10n;
 import com.jseasycount.util.Prefs;
@@ -42,9 +42,6 @@ import com.jseasycount.util.Prefs;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 
 /**
  * 数据管理：上半是账单导入/导出（CSV），下半是备份（全量备份 / 全量恢复 / 定期备份）。
@@ -72,6 +69,8 @@ public class DataManagementActivity extends BaseActivity {
     private String pendingTree = "";
 
     private int pendingDays = 7;
+
+    private int pendingKeep = 5;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -197,7 +196,7 @@ public class DataManagementActivity extends BaseActivity {
             return L10n.s(R.string.backup_periodic_off_sub);
         }
         return L10n.fmt(R.string.backup_periodic_on_sub, prefs.autoBackupDays(),
-                folderLabel(prefs.autoBackupTree()));
+                folderLabel(prefs.autoBackupTree()), prefs.autoBackupKeep());
     }
 
     private String folderLabel(String treeUri) {
@@ -257,12 +256,12 @@ public class DataManagementActivity extends BaseActivity {
 
     private void startCreate(String kind) {
         pendingKind = kind;
-        String stamp = new SimpleDateFormat("yyyyMMdd-HHmm", Locale.CHINA).format(new Date());
+        String suffix = kind.equals("zip") ? PeriodicBackup.FILE_SUFFIX : ".csv";
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType(kind.equals("zip") ? "application/zip" : "text/csv");
         intent.putExtra(Intent.EXTRA_TITLE,
-                "jseasycount-" + stamp + (kind.equals("zip") ? ".zip" : ".csv"));
+                PeriodicBackup.FILE_PREFIX + Dates.stamp(System.currentTimeMillis()) + suffix);
         createDocLauncher.launch(intent);
     }
 
@@ -289,7 +288,7 @@ public class DataManagementActivity extends BaseActivity {
             final String message = error;
             AppExecutors.get().mainHandler().post(() -> {
                 if (message == null) {
-                    Toast.makeText(this, L10n.s(R.string.exported), Toast.LENGTH_SHORT).show();
+                    UiKit.toast(this, R.string.exported);
                 } else {
                     new MaterialAlertDialogBuilder(this)
                             .setTitle(L10n.s(R.string.export_failed))
@@ -348,7 +347,7 @@ public class DataManagementActivity extends BaseActivity {
                     UiState.setLedger(this, newLedger);
                 }
                 UiState.bumpData();
-                Toast.makeText(this, L10n.s(R.string.clear_data_done), Toast.LENGTH_SHORT).show();
+                UiKit.toast(this, R.string.clear_data_done);
             });
         });
     }
@@ -408,10 +407,12 @@ public class DataManagementActivity extends BaseActivity {
         Prefs prefs = Prefs.get(this);
         pendingTree = prefs.autoBackupTree();
         pendingDays = prefs.autoBackupDays();
+        pendingKeep = prefs.autoBackupKeep();
 
         periodicBinding = DialogPeriodicBackupBinding.inflate(getLayoutInflater());
         periodicBinding.folderValue.setText(folderLabel(pendingTree));
         periodicBinding.daysValue.setText(L10n.fmt(R.string.backup_cycle_value, pendingDays));
+        periodicBinding.keepValue.setText(L10n.fmt(R.string.backup_keep_value, pendingKeep));
         periodicBinding.lastValue.setText(prefs.autoBackupLast() <= 0
                 ? L10n.s(R.string.backup_never)
                 : L10n.fmt(R.string.backup_last,
@@ -426,6 +427,7 @@ public class DataManagementActivity extends BaseActivity {
             openTreeLauncher.launch(intent);
         });
         periodicBinding.pickDays.setOnClickListener(v -> askDays());
+        periodicBinding.pickKeep.setOnClickListener(v -> askKeep());
 
         periodicDialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(L10n.s(R.string.backup_periodic))
@@ -441,7 +443,7 @@ public class DataManagementActivity extends BaseActivity {
                 periodicDialog.dismiss();
             }
             buildContent();
-            Toast.makeText(this, L10n.s(R.string.backup_disabled), Toast.LENGTH_SHORT).show();
+            UiKit.toast(this, R.string.backup_disabled);
         });
     }
 
@@ -474,9 +476,39 @@ public class DataManagementActivity extends BaseActivity {
                 .show();
     }
 
+    private void askKeep() {
+        EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setText(String.valueOf(pendingKeep));
+        input.setSelection(input.getText().length());
+        input.setHint(R.string.backup_keep_hint);
+        int pad = UiKit.dp(this, 20);
+        input.setPadding(pad, pad / 2, pad, pad / 2);
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(L10n.s(R.string.backup_keep_label))
+                .setView(input)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.confirm, (dialog, which) -> {
+                    int keep;
+                    try {
+                        keep = Integer.parseInt(input.getText().toString().trim());
+                    } catch (NumberFormatException e) {
+                        keep = 5;
+                    }
+                    // 1～50 份：太少没有回退余地，太多把目录塞满
+                    pendingKeep = Math.max(1, Math.min(50, keep));
+                    if (periodicBinding != null) {
+                        periodicBinding.keepValue.setText(
+                                L10n.fmt(R.string.backup_keep_value, pendingKeep));
+                    }
+                })
+                .show();
+    }
+
     private void savePeriodic() {
         if (pendingTree == null || pendingTree.isEmpty()) {
-            Toast.makeText(this, L10n.s(R.string.backup_need_folder), Toast.LENGTH_SHORT).show();
+            UiKit.toast(this, R.string.backup_need_folder);
             if (periodicDialog != null) {
                 periodicDialog.show();
             }
@@ -485,12 +517,23 @@ public class DataManagementActivity extends BaseActivity {
         Prefs prefs = Prefs.get(this);
         prefs.setAutoBackupTree(pendingTree);
         prefs.setAutoBackupDays(pendingDays);
+        prefs.setAutoBackupKeep(pendingKeep);
         prefs.setAutoBackupEnabled(true);
         if (prefs.autoBackupLast() <= 0) {
             prefs.setAutoBackupLast(System.currentTimeMillis());
         }
         PeriodicBackup.schedule(this);
+        // 数量调小后立即生效：后台按新数量清一次旧包
+        AppExecutors.get().disk().execute(() -> {
+            int deleted = PeriodicBackup.prune(this);
+            AppExecutors.get().mainHandler().post(() -> {
+                if (isFinishing() || deleted <= 0) {
+                    return;
+                }
+                UiKit.toast(this, L10n.fmt(R.string.backup_keep_pruned, deleted));
+            });
+        });
         buildContent();
-        Toast.makeText(this, L10n.s(R.string.backup_saved), Toast.LENGTH_SHORT).show();
+        UiKit.toast(this, R.string.backup_saved);
     }
 }

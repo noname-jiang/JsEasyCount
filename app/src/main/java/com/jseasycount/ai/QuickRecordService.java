@@ -18,12 +18,12 @@ import com.jseasycount.data.repo.CategoryRepository;
 import com.jseasycount.data.repo.LedgerRepository;
 import com.jseasycount.data.repo.TransactionRepository;
 import com.jseasycount.domain.Period;
+import com.jseasycount.util.Dates;
 import com.jseasycount.util.Prefs;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -76,8 +76,16 @@ public final class QuickRecordService {
         this.context = context.getApplicationContext();
     }
 
-    /** 供测试替换模型输出：把解析放到独立方法，网络请求在外面 */
+    /**
+     * 一句话 → 结构化流水。
+     *
+     * <p>启用了端侧模型（且模型已下载完整）时走 {@link LocalQuickParser}：整段解析留在本机，
+     * 不产生任何网络请求；否则走用户自己配置的在线接口。</p>
+     */
     public Draft parse(String sentence) throws AiClient.AiException {
+        if (OnDeviceModel.ready(context)) {
+            return fromJson(LocalQuickParser.parse(context, sentence), sentence);
+        }
         AiConfig config = AiConfig.load(context);
         List<JSONObject> messages = new ArrayList<>();
         messages.add(AiClient.message("system", buildSystemPrompt()));
@@ -325,26 +333,22 @@ public final class QuickRecordService {
     }
 
     private String dateString(long time) {
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(time));
+        return Dates.day(time);
     }
 
     private long parseDate(String text) {
         if (text != null) {
             String value = text.trim();
             if (value.length() >= 10) {
-                try {
-                    Date date = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(value.substring(0, 10));
-                    if (date != null) {
-                        Calendar calendar = Calendar.getInstance();
-                        calendar.setTime(date);
-                        Calendar now = Calendar.getInstance();
-                        calendar.set(Calendar.HOUR_OF_DAY, now.get(Calendar.HOUR_OF_DAY));
-                        calendar.set(Calendar.MINUTE, now.get(Calendar.MINUTE));
-                        calendar.set(Calendar.SECOND, now.get(Calendar.SECOND));
-                        return calendar.getTimeInMillis();
-                    }
-                } catch (Exception ignored) {
-                    // 解析失败按今天处理
+                long day = Dates.parseDay(value.substring(0, 10));
+                if (day >= 0) {
+                    Calendar calendar = Calendar.getInstance();
+                    calendar.setTimeInMillis(day);
+                    Calendar now = Calendar.getInstance();
+                    calendar.set(Calendar.HOUR_OF_DAY, now.get(Calendar.HOUR_OF_DAY));
+                    calendar.set(Calendar.MINUTE, now.get(Calendar.MINUTE));
+                    calendar.set(Calendar.SECOND, now.get(Calendar.SECOND));
+                    return calendar.getTimeInMillis();
                 }
             }
         }

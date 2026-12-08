@@ -14,7 +14,6 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -125,7 +124,7 @@ public class AccountManageActivity extends BaseActivity {
                 .setPositiveButton(R.string.save, (dialog, which) -> {
                     String accountName = name.getText().toString().trim();
                     if (accountName.isEmpty()) {
-                        Toast.makeText(this, L10n.s(R.string.account_name_required), Toast.LENGTH_SHORT).show();
+                        UiKit.toast(this, R.string.account_name_required);
                         return;
                     }
                     long cents = Money.parse(balance.getText().toString());

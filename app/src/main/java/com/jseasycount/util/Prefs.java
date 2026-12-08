@@ -34,9 +34,13 @@ public final class Prefs {
     public static final String KEY_AI_MAX_TOKENS = "ai_max_tokens";
     public static final String KEY_AI_CHAT_LOG = "ai_chat_log";
 
+    /** 端侧模型开关：开着且模型已下载时，一句话记账走本机解析，不发任何网络请求 */
+    public static final String KEY_ON_DEVICE_ENABLED = "ondevice_enabled";
+
     public static final String KEY_AUTO_BACKUP_ENABLED = "auto_backup_enabled";
     public static final String KEY_AUTO_BACKUP_TREE = "auto_backup_tree";
     public static final String KEY_AUTO_BACKUP_DAYS = "auto_backup_days";
+    public static final String KEY_AUTO_BACKUP_KEEP = "auto_backup_keep";
     public static final String KEY_AUTO_BACKUP_LAST = "auto_backup_last";
 
     private final SharedPreferences sp;
@@ -188,6 +192,16 @@ public final class Prefs {
         sp.edit().remove(KEY_AI_CHAT_LOG).apply();
     }
 
+    // ---- 端侧模型 ----
+
+    public boolean onDeviceEnabled() {
+        return sp.getBoolean(KEY_ON_DEVICE_ENABLED, false);
+    }
+
+    public void setOnDeviceEnabled(boolean enabled) {
+        sp.edit().putBoolean(KEY_ON_DEVICE_ENABLED, enabled).apply();
+    }
+
     // ---- 定期备份 ----
 
     public boolean autoBackupEnabled() {
@@ -223,6 +237,16 @@ public final class Prefs {
 
     public void setAutoBackupLast(long time) {
         sp.edit().putLong(KEY_AUTO_BACKUP_LAST, time).apply();
+    }
+
+    /** 备份位置里最多保留几个备份包，默认 5 个；超出后删最旧的。 */
+    public int autoBackupKeep() {
+        int keep = sp.getInt(KEY_AUTO_BACKUP_KEEP, 5);
+        return keep < 1 ? 5 : keep;
+    }
+
+    public void setAutoBackupKeep(int keep) {
+        sp.edit().putInt(KEY_AUTO_BACKUP_KEEP, Math.max(1, keep)).apply();
     }
 
     // ---- 全量备份 / 恢复用到的整份设置快照 ----

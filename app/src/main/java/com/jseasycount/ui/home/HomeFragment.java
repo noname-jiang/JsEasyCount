@@ -19,7 +19,6 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.NumberPicker;
 import android.widget.PopupMenu;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -49,7 +48,6 @@ import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
 import com.jseasycount.ui.detail.TransactionDetailActivity;
 import com.jseasycount.ui.ledger.LedgerManageActivity;
-import com.jseasycount.ui.account.AccountManageActivity;
 import com.jseasycount.ui.search.SearchActivity;
 import com.jseasycount.util.AppExecutors;
 
@@ -57,7 +55,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
-import java.util.Locale;
 
 /** 明细页：按月展示流水，含汇总、筛选、批量删除。 */
 public class HomeFragment extends Fragment implements JournalAdapter.Listener {
@@ -416,7 +413,7 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
             lm.scrollToPositionWithOffset(pos, 0);
         }
         if (!hasData) {
-            Toast.makeText(requireContext(), R.string.no_records_in_month, Toast.LENGTH_SHORT).show();
+            UiKit.toast(requireContext(), R.string.no_records_in_month);
         }
         // 该月没有数据时，标题最终以屏幕上实际显示的月份为准
         binding.list.post(this::syncMonthFromList);
@@ -451,33 +448,14 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
     private void showMoreMenu(View anchor) {
         PopupMenu menu = new PopupMenu(requireContext(), anchor, Gravity.END, 0,
                 R.style.Widget_Js_PopupMenu);
+        // 智能记账的入口在 AI 助手页右上角，明细页这里只留预算与金额显示两项
         menu.getMenu().add(0, 6, 0, L10n.s(R.string.budget_settings));
-        menu.getMenu().add(0, 1, 1, L10n.s(R.string.ledger_manage));
-        menu.getMenu().add(0, 2, 2, L10n.s(R.string.account_manage));
-        menu.getMenu().add(0, 3, 3, L10n.s(R.string.batch_select));
-        menu.getMenu().add(0, 4, 4, L10n.s(R.string.clear_filters));
-        menu.getMenu().add(0, 5, 5, Boolean.TRUE.equals(UiState.hideAmounts.getValue())
+        menu.getMenu().add(0, 5, 1, Boolean.TRUE.equals(UiState.hideAmounts.getValue())
                 ? L10n.s(R.string.show_amounts) : L10n.s(R.string.hide_amounts));
         menu.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 6:
                     openBudgetDialog();
-                    return true;
-                case 1:
-                    startActivity(new Intent(requireContext(), LedgerManageActivity.class));
-                    return true;
-                case 2:
-                    startActivity(new Intent(requireContext(), AccountManageActivity.class));
-                    return true;
-                case 3:
-                    enterSelectionMode();
-                    return true;
-                case 4:
-                    filterType = null;
-                    filterAccountId = null;
-                    filterCategoryId = null;
-                    filterTagId = null;
-                    query();
                     return true;
                 case 5:
                     UiState.setHideAmounts(requireContext(),
@@ -695,8 +673,7 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
                     AppExecutors.get().disk().execute(() -> {
                         repo.delete(ledgerId, current[0], current[1]);
                         AppExecutors.get().mainHandler().post(() -> {
-                            Toast.makeText(context, L10n.s(R.string.budget_removed),
-                                    Toast.LENGTH_SHORT).show();
+                            UiKit.toast(context, R.string.budget_removed);
                             UiState.bumpData();
                             if (onSaved != null) {
                                 onSaved.run();
@@ -710,9 +687,7 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
                 AppExecutors.get().disk().execute(() -> {
                     repo.save(ledgerId, current[0], current[1], amount, carry);
                     AppExecutors.get().mainHandler().post(() -> {
-                        Toast.makeText(context,
-                                L10n.s(amount > 0 ? R.string.budget_saved : R.string.budget_removed),
-                                Toast.LENGTH_SHORT).show();
+                        UiKit.toast(context, amount > 0 ? R.string.budget_saved : R.string.budget_removed);
                         UiState.bumpData();
                         if (onSaved != null) {
                             onSaved.run();

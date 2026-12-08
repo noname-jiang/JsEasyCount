@@ -835,3 +835,51 @@ App 里**没有**任何内置的地址、Key 或模型。全仓搜索 `sk-`、`a
 | --- | --- |
 | `assembleDebug` / `assembleRelease` | BUILD SUCCESSFUL |
 | `lintDebug` | 无新增问题，`QuickRecordActivity` / `QuickRecordDialog` 无告警 |
+
+---
+
+# V1.1（versionName 1.1.0 / versionCode 2）
+
+## 一、需求批次：端侧模型 + 页面整理
+
+### 改动
+| 文件 | 改动 |
+| --- | --- |
+| `ai/OnDeviceModel`（新增） | 端侧模型元数据与状态：`mnn-pocket-0.3b`、173 MB、目录 `filesDir/ondevice/mnn-pocket-0.3b`、完成标记 `install.json`；`ready(ctx)` = 开关开且已下载完整 |
+| `ai/OnDeviceDownloader`（新增） | 进程级单例下载器：Range 断点续传、`.part` 临时文件、写完落 `install.json`、弱引用回调，离开设置页仍在后台继续下载 |
+| `ui/ai/OnDeviceModelPanel`（新增） | 智能记账页第一分区：总开关 + 模型行（名称 / 大小 / 下载·卸载）+ 说明小字；开关未下载完成时不可打开 |
+| `ui/ai/AiSettingsActivity` + `activity_ai_settings.xml` | 「端侧模型」作为第一分区置顶；启用后「基本信息」「模型」两段整体置灰且不参与保存 |
+| `ai/LocalQuickParser`（新增） | 一句话记账的离线规则解析：日期/金额/分类/账户/账本/备注，全部本机完成 |
+| `ai/LocalAgent`（新增） | AI 助手对话的离线规则引擎：意图映射到 `AiTools`，自带四则运算解析器与中英双语回复；后台线程写 `UiState` 时按 `Looper` 分派 `setValue/postValue` |
+| `ui/ai/AssistantFragment` | 端侧就绪时走 `LocalAgent`，标题栏 `modeTag` 显示「端侧模式 / 在线模型」 |
+| `ui/MineFragment` → `ui/settings/SettingsFragment` | 「我的」改名「设置」，页头只显示「设置」，分区标题增加左内边距 |
+| `res/drawable/ic_tab_settings.xml` | 8 齿描边齿轮 → 圆润实心齿轮（8 圆齿 + evenOdd 中心挖空） |
+| `res/drawable/ic_tab_ai.xml` | 补 `fillType="evenOdd"`，气泡内的星形由「被填充吃掉」变为真正镂空 |
+| `export/PeriodicBackup` + `Prefs` | 新增备份数量 `auto_backup_keep`（默认 5）：写完新包按时间戳倒序保留 keep 个，其余删除 |
+| `ui/home/JournalAdapter` | 未来流水逐子 View 压暗（`dimChildren`），不用 `alpha`，避免 RecyclerView 动画把透明度拉回 1 |
+| `ui/ai/QuickRecordActivity` + `themes.xml` | 透明主题补 `windowShowWallpaper`；新增静态 `live` 单实例守卫，连点不叠窗 |
+| `ui/MainActivity` | 四个主页面改为同一实例 `hide/show` 复用，修掉多入口重复创建后的返回栈堆叠 |
+
+### 核验（真机 OPPO PME110 / Android 16，release 覆盖安装，数据无损）
+| 场景 | 结果 |
+| --- | --- |
+| 端侧模型下载 / 卸载 | 下载过程可离开页面，返回仍有进度；中断后重进续传；完成后行内显示「已下载」 |
+| 开关联动 | 模型未下完时开关置灰；开启后「基本信息」「模型」整段灰显，保存不覆盖在线配置 |
+| 飞行模式一句话记账 | `1+1→2`、`8*7→56`、`spent9` 全部在本机解析并成功落库 |
+| 飞行模式 AI 对话 | 汇总、四则运算、记账指令均正常应答，标题显示「端侧模式」 |
+| 设置页 | 标题「设置」、分区左缩进生效、底部齿轮选中态正常 |
+| 明细三点菜单 | 只剩「预算设置」「隐藏金额」两项 |
+| AI 页三点 | 单击直达「设置 → 智能记账」，返回键回到 AI 助手页 |
+| 未来流水 | 12 月 9 日、16 日两条整行压暗，当天流水正常亮度，点击编辑删除照常 |
+| 快捷方式透明背景 | 从桌面卡片真实点击，弹窗底下是壁纸与图标，不再是纯黑（冷启动首帧仍受系统启动动画影响） |
+| 多入口返回 | 明细 / 分析 / AI / 设置反复交叉进入后，返回键一次退出到桌面 |
+
+## 二、V1.1 代码整理
+
+| 项 | 改动 |
+| --- | --- |
+| Toast | 新增 `UiKit.toast(context, resId/text)` 与 `toastLong`，30 处 `Toast.makeText(...).show()` 全部收敛，统一走 ApplicationContext |
+| 日期 | 新增 `util/Dates`（`DAY` / `STAMP` / `day()` / `stamp()` / `parseDay()`），替换 6 处重复 `new SimpleDateFormat("yyyy-MM-dd")` 与备份时间戳拼接 |
+| 备份命名 | `DataManagementActivity` 的导出文件名改用 `PeriodicBackup.FILE_PREFIX` / `FILE_SUFFIX` + `Dates.stamp()`，不再重复字面量 |
+| 资源 | 删除随菜单精简而失效的 `batch_select`、`clear_filters`、`ai_smart_record_settings` 三条中英字符串 |
+| import | 清理改动后失效的 `Toast` / `SimpleDateFormat` / `Date` / `Locale` 导入 |

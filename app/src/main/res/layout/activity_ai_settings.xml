@@ -69,6 +69,40 @@
                 android:paddingStart="4dp"
                 android:paddingTop="4dp"
                 android:paddingBottom="8dp"
+                android:text="@string/ondevice_section"
+                android:textColor="@color/text_hint"
+                android:textSize="12sp" />
+
+            <!-- 端侧模型分区：开关 + 模型列表 + 说明，内容由 Activity 按下载状态动态生成 -->
+            <LinearLayout
+                android:id="@+id/deviceSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/onlineOffHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="4dp"
+                android:paddingTop="10dp"
+                android:text="@string/ondevice_online_off"
+                android:textColor="@color/text_hint"
+                android:textSize="11sp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/basicSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="4dp"
+                android:paddingTop="18dp"
+                android:paddingBottom="8dp"
                 android:text="@string/ai_basic"
                 android:textColor="@color/text_hint"
                 android:textSize="12sp" />
@@ -154,6 +188,14 @@
                 </LinearLayout>
             </LinearLayout>
 
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/modelSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -165,6 +207,7 @@
                 android:textSize="12sp" />
 
             <LinearLayout
+                android:id="@+id/modelCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_card"
@@ -257,6 +300,8 @@
                 </LinearLayout>
             </LinearLayout>
 
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/testResult"
                 android:layout_width="match_parent"
@@ -269,6 +314,7 @@
                 android:visibility="gone" />
 
             <LinearLayout
+                android:id="@+id/actionRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"

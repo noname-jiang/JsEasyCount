@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 底部导航「设置」：圆润实心齿轮（8 个圆齿 + 中心挖空），与「分析」「AI」两个实心图标同源 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- 齿轮本体：实心圆盘，中心按 evenOdd 挖空 -->
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M12,4.8 A7.2,7.2 0 1,1 12,19.2 A7.2,7.2 0 1,1 12,4.8 Z M12,8.95 A3.05,3.05 0 1,1 12,15.05 A3.05,3.05 0 1,1 12,8.95 Z" />
+
+    <!-- 8 个圆齿（每 45° 一个），与本体叠加成圆角齿廓 -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M12,2.8 A1.85,1.85 0 1,1 12,6.5 A1.85,1.85 0 1,1 12,2.8 Z M17.2,4.95 A1.85,1.85 0 1,1 17.2,8.65 A1.85,1.85 0 1,1 17.2,4.95 Z M19.35,10.15 A1.85,1.85 0 1,1 19.35,13.85 A1.85,1.85 0 1,1 19.35,10.15 Z M17.2,15.35 A1.85,1.85 0 1,1 17.2,19.05 A1.85,1.85 0 1,1 17.2,15.35 Z M12,17.5 A1.85,1.85 0 1,1 12,21.2 A1.85,1.85 0 1,1 12,17.5 Z M6.8,15.35 A1.85,1.85 0 1,1 6.8,19.05 A1.85,1.85 0 1,1 6.8,15.35 Z M4.65,10.15 A1.85,1.85 0 1,1 4.65,13.85 A1.85,1.85 0 1,1 4.65,10.15 Z M6.8,4.95 A1.85,1.85 0 1,1 6.8,8.65 A1.85,1.85 0 1,1 6.8,4.95 Z" />
+</vector>

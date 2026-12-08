@@ -5,7 +5,7 @@
     <!-- Tabs -->
     <string name="tab_home">Records</string>
     <string name="tab_insights">Analysis</string>
-    <string name="tab_mine">Me</string>
+    <string name="tab_settings">Settings</string>
 
     <!-- Common -->
     <string name="record">Add</string>
@@ -43,8 +43,6 @@
     <string name="manage_ledgers">Manage ledgers…</string>
     <string name="ledger_manage">Ledgers</string>
     <string name="account_manage">Accounts</string>
-    <string name="batch_select">Select multiple</string>
-    <string name="clear_filters">Clear filters</string>
     <string name="show_amounts">Show amounts</string>
     <string name="hide_amounts">Hide amounts</string>
     <string name="selected_count">%1$d selected</string>
@@ -121,8 +119,6 @@
     <string name="section_ledger">Ledger</string>
     <string name="section_features">Features</string>
     <string name="section_about">About</string>
-    <string name="my_ledger">My ledger</string>
-    <string name="ledger_subtitle">Currency %1$s · month starts on day %2$d</string>
     <string name="row_account_sub">Cash, bank cards, credit cards…</string>
     <string name="row_data_sub">Backup, CSV import and export</string>
     <string name="row_category_sub">Add, edit, reorder two-level categories</string>
@@ -350,6 +346,25 @@
     <string name="ai_not_configured">Set up the AI endpoint first</string>
     <string name="ai_go_settings">Configure</string>
 
+    <!-- On-device model -->
+    <string name="ondevice_section">On-device model</string>
+    <string name="ondevice_switch_title">On-device model</string>
+    <string name="ondevice_switch_sub">Parsed on this device — no network, nothing uploaded</string>
+    <string name="ondevice_need_download">Download the model before turning this on</string>
+    <string name="ondevice_installed">Downloaded, works offline</string>
+    <string name="ondevice_not_installed">Not downloaded</string>
+    <string name="ondevice_download">Download</string>
+    <string name="ondevice_downloading">Downloading %1$d%%</string>
+    <string name="ondevice_uninstall">Remove</string>
+    <string name="ondevice_uninstall_title">Remove the on-device model?</string>
+    <string name="ondevice_uninstall_msg">One-sentence entry goes back to your online endpoint; download again to use it offline.</string>
+    <string name="ondevice_uninstall_done">On-device model removed</string>
+    <string name="ondevice_download_done">Model downloaded — offline entry is ready</string>
+    <string name="ondevice_download_failed">Download failed: %1$s</string>
+    <string name="ondevice_download_canceled">Download canceled</string>
+    <string name="ondevice_online_off">On-device model is on — the endpoint and model settings below are inactive</string>
+    <string name="ondevice_note">· The model is not bundled in the APK; tap “Download” to fetch it from the official repository.\n· Once downloaded, one-sentence entry works fully offline.\n· Only MNN-Pocket-0.3B (~173 MB) is supported for now; it stays in app-private storage and is removed with the app.</string>
+
     <string name="quick_record_hint">Spent 20 in cash on lunch today</string>
     <string name="quick_record_parsing">Parsing…</string>
     <string name="quick_record_ledger">Ledger</string>
@@ -386,6 +401,8 @@
     <string name="ai_thinking">Thinking…</string>
     <string name="ai_tool_running">Running %1$s…</string>
     <string name="ai_clear">Clear chat</string>
+    <string name="ai_mode_online">Online model</string>
+    <string name="ai_mode_ondevice">On-device</string>
     <string name="ai_suggestion_1">How much did I spend this month?</string>
     <string name="ai_suggestion_2">Add lunch 35 to Food</string>
     <string name="ai_suggestion_3">How much budget is left?</string>
@@ -428,7 +445,7 @@
     <string name="backup_restore_sub">Overwrite everything from a ZIP, settings included</string>
     <string name="backup_periodic">Scheduled backup</string>
     <string name="backup_periodic_off_sub">Off · back up automatically to a folder you choose</string>
-    <string name="backup_periodic_on_sub">Every %1$d days → %2$s</string>
+    <string name="backup_periodic_on_sub">Every %1$d days → %2$s · keep %3$d</string>
     <string name="backup_folder_label">Backup folder</string>
     <string name="backup_folder_none">Not selected</string>
     <string name="backup_folder_root">Device storage</string>
@@ -436,6 +453,11 @@
     <string name="backup_cycle_default">7 days</string>
     <string name="backup_cycle_value">%1$d days</string>
     <string name="backup_cycle_hint">Days between two backups</string>
+    <string name="backup_keep_label">Backups to keep</string>
+    <string name="backup_keep_value">Keep latest %1$d</string>
+    <string name="backup_keep_default">Keep latest 5</string>
+    <string name="backup_keep_hint">The oldest backup is deleted when the limit is exceeded</string>
+    <string name="backup_keep_pruned">Removed %1$d old backup(s)</string>
     <string name="backup_last">Last backup: %1$s</string>
     <string name="backup_never">No backup yet</string>
     <string name="backup_disable">Turn off scheduled backup</string>

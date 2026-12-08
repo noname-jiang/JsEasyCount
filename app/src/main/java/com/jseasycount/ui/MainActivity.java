@@ -22,10 +22,10 @@ import com.jseasycount.ui.ai.AssistantFragment;
 import com.jseasycount.ui.ai.QuickRecordDialog;
 import com.jseasycount.ui.home.HomeFragment;
 import com.jseasycount.ui.insights.InsightsFragment;
-import com.jseasycount.ui.mine.MineFragment;
 import com.jseasycount.ui.record.RecordActivity;
+import com.jseasycount.ui.settings.SettingsFragment;
 
-/** 主壳：明细 / 分析 / AI 助手 / 我的 四个 Tab，右下角记账与 AI 一句话记账。 */
+/** 主壳：明细 / 分析 / AI 助手 / 设置 四个 Tab，右下角记账与 AI 一句话记账。 */
 public class MainActivity extends BaseActivity {
 
     /** 桌面长按图标 →「普通记账」 */
@@ -40,7 +40,7 @@ public class MainActivity extends BaseActivity {
 
     private static final String TAG_ASSISTANT = "tab-assistant";
 
-    private static final String TAG_MINE = "tab-mine";
+    private static final String TAG_SETTINGS = "tab-settings";
 
     private ActivityMainBinding binding;
 
@@ -59,11 +59,11 @@ public class MainActivity extends BaseActivity {
         binding.fabAi.setOnClickListener(v -> QuickRecordDialog.show(this, this::refreshData));
 
         binding.bottomNav.setItems(
-                new int[]{R.id.nav_home, R.id.nav_insights, R.id.nav_ai, R.id.nav_mine},
+                new int[]{R.id.nav_home, R.id.nav_insights, R.id.nav_ai, R.id.nav_settings},
                 new int[]{R.drawable.ic_tab_home, R.drawable.ic_tab_insights,
-                        R.drawable.ic_tab_ai, R.drawable.ic_tab_mine},
+                        R.drawable.ic_tab_ai, R.drawable.ic_tab_settings},
                 new int[]{R.string.tab_home, R.string.tab_insights,
-                        R.string.tab_ai, R.string.tab_mine});
+                        R.string.tab_ai, R.string.tab_settings});
         binding.bottomNav.setOnItemSelectedListener(id -> {
             if (id == R.id.nav_home) {
                 show(home());
@@ -71,8 +71,8 @@ public class MainActivity extends BaseActivity {
                 show(insights());
             } else if (id == R.id.nav_ai) {
                 show(assistant());
-            } else if (id == R.id.nav_mine) {
-                show(mine());
+            } else if (id == R.id.nav_settings) {
+                show(settings());
             }
             // 记账按钮只在明细页出现，避免遮挡其它页正文
             binding.fabRecord.setVisibility(id == R.id.nav_home ? View.VISIBLE : View.GONE);
@@ -144,7 +144,8 @@ public class MainActivity extends BaseActivity {
                 binding.bottomNav.setSelectedItemId(R.id.nav_ai);
                 break;
             case "me":
-                binding.bottomNav.setSelectedItemId(R.id.nav_mine);
+            case "settings":
+                binding.bottomNav.setSelectedItemId(R.id.nav_settings);
                 break;
             case "budget":
                 binding.bottomNav.setSelectedItemId(R.id.nav_home);
@@ -228,7 +229,7 @@ public class MainActivity extends BaseActivity {
         Fragment home = manager.findFragmentByTag(TAG_HOME);
         Fragment insights = manager.findFragmentByTag(TAG_INSIGHTS);
         Fragment assistant = manager.findFragmentByTag(TAG_ASSISTANT);
-        Fragment mine = manager.findFragmentByTag(TAG_MINE);
+        Fragment settings = manager.findFragmentByTag(TAG_SETTINGS);
         current = null;
         if (home != null && !home.isHidden()) {
             current = home;
@@ -236,11 +237,11 @@ public class MainActivity extends BaseActivity {
             current = insights;
         } else if (assistant != null && !assistant.isHidden()) {
             current = assistant;
-        } else if (mine != null && !mine.isHidden()) {
-            current = mine;
+        } else if (settings != null && !settings.isHidden()) {
+            current = settings;
         }
         if (current == null) {
-            current = home != null ? home : insights != null ? insights : mine;
+            current = home != null ? home : insights != null ? insights : settings;
             if (current != null) {
                 FragmentTransaction transaction = manager.beginTransaction();
                 transaction.show(current);
@@ -252,7 +253,7 @@ public class MainActivity extends BaseActivity {
         binding.fabAi.setVisibility(homeVisible ? View.VISIBLE : View.GONE);
         binding.bottomNav.syncSelection(current == home ? R.id.nav_home
                 : current == insights ? R.id.nav_insights
-                : current == assistant ? R.id.nav_ai : R.id.nav_mine);
+                : current == assistant ? R.id.nav_ai : R.id.nav_settings);
         binding.container.post(this::updateBottomSpacing);
     }
 
@@ -271,9 +272,9 @@ public class MainActivity extends BaseActivity {
         return existing != null ? existing : new AssistantFragment();
     }
 
-    private Fragment mine() {
-        Fragment existing = getSupportFragmentManager().findFragmentByTag(TAG_MINE);
-        return existing != null ? existing : new MineFragment();
+    private Fragment settings() {
+        Fragment existing = getSupportFragmentManager().findFragmentByTag(TAG_SETTINGS);
+        return existing != null ? existing : new SettingsFragment();
     }
 
     private String tagOf(Fragment fragment) {
@@ -286,7 +287,7 @@ public class MainActivity extends BaseActivity {
         if (fragment instanceof AssistantFragment) {
             return TAG_ASSISTANT;
         }
-        return TAG_MINE;
+        return TAG_SETTINGS;
     }
 
     private void show(Fragment target) {

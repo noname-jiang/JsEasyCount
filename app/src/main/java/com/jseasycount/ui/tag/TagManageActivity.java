@@ -16,7 +16,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -227,7 +226,7 @@ public class TagManageActivity extends BaseActivity {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String name = binding.nameInput.getText().toString().trim();
             if (name.isEmpty()) {
-                Toast.makeText(context, L10n.s(R.string.name_required), Toast.LENGTH_SHORT).show();
+                UiKit.toast(context, R.string.name_required);
                 return;
             }
             AppExecutors.get().disk().execute(() -> {

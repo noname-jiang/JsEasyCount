@@ -15,7 +15,6 @@ import android.view.View;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -324,7 +323,7 @@ public class CategoryManageActivity extends BaseActivity implements CategoryAdap
             labels.add(candidate.isParent() ? candidate.name : "    " + candidate.name);
         }
         if (candidates.isEmpty()) {
-            Toast.makeText(this, L10n.s(R.string.no_other_category), Toast.LENGTH_SHORT).show();
+            UiKit.toast(this, R.string.no_other_category);
             return;
         }
         new MaterialAlertDialogBuilder(this)
@@ -340,8 +339,7 @@ public class CategoryManageActivity extends BaseActivity implements CategoryAdap
             AppExecutors.get().mainHandler().post(() -> {
                 expanded.remove(category.id);
                 UiState.bumpData();
-                Toast.makeText(this, L10n.fmt(R.string.category_deleted, category.name),
-                        Toast.LENGTH_SHORT).show();
+                UiKit.toast(this, L10n.fmt(R.string.category_deleted, category.name));
             });
         });
     }
@@ -411,15 +409,14 @@ public class CategoryManageActivity extends BaseActivity implements CategoryAdap
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String name = binding.nameInput.getText().toString().trim();
             if (name.isEmpty()) {
-                Toast.makeText(context, L10n.s(R.string.name_required), Toast.LENGTH_SHORT).show();
+                UiKit.toast(context, R.string.name_required);
                 return;
             }
             AppExecutors.get().disk().execute(() -> {
                 Category same = categoryRepo.findByName(name, kind);
                 if (same != null && (existing == null || same.id != existing.id)) {
                     AppExecutors.get().mainHandler().post(() ->
-                            Toast.makeText(context, L10n.fmt(R.string.duplicate_name, name),
-                                    Toast.LENGTH_SHORT).show());
+                            UiKit.toast(context, L10n.fmt(R.string.duplicate_name, name)));
                     return;
                 }
                 if (existing == null) {

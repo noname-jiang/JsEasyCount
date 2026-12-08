@@ -13,10 +13,13 @@ import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
 import com.jseasycount.R;
+import com.jseasycount.util.L10n;
 
 /** 轻量 UI 工具：dp、圆形/圆角背景、分类色、动态 chip。 */
 public final class UiKit {
@@ -26,6 +29,27 @@ public final class UiKit {
 
     public static int dp(Context context, float value) {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
+    }
+
+    /** 统一的轻提示：内部用 ApplicationContext，页面正在关闭时也不会漏弹。 */
+    public static void toast(Context context, @StringRes int resId) {
+        toast(context, L10n.s(resId));
+    }
+
+    public static void toast(Context context, CharSequence text) {
+        show(context, text, Toast.LENGTH_SHORT);
+    }
+
+    public static void toastLong(Context context, CharSequence text) {
+        show(context, text, Toast.LENGTH_LONG);
+    }
+
+    public static void toastLong(Context context, @StringRes int resId) {
+        toastLong(context, L10n.s(resId));
+    }
+
+    private static void show(Context context, CharSequence text, int duration) {
+        Toast.makeText(context.getApplicationContext(), text, duration).show();
     }
 
     public static GradientDrawable rounded(int color, float radiusDp, Context context) {
@@ -78,11 +102,17 @@ public final class UiKit {
     }
 
     public static TextView sectionTitle(Context context, String text) {
+        return sectionTitle(context, text, 4);
+    }
+
+    /** 指定左缩进（dp）：页面里的分区标题要和下方卡片的左边缘对齐时用 */
+    public static TextView sectionTitle(Context context, String text, int startDp) {
         TextView view = new TextView(context);
         view.setText(text);
         view.setTextSize(12f);
         view.setTextColor(ContextCompat.getColor(context, R.color.text_hint));
-        view.setPadding(dp(context, 4), dp(context, 18), dp(context, 4), dp(context, 8));
+        view.setPadding(dp(context, startDp), dp(context, 18),
+                dp(context, Math.max(startDp, 4)), dp(context, 8));
         return view;
     }
 

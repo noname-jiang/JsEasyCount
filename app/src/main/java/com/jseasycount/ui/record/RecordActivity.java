@@ -14,7 +14,6 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -257,7 +256,7 @@ public class RecordActivity extends BaseActivity {
 
     private void pickAccount(boolean primary) {
         if (accounts.isEmpty()) {
-            Toast.makeText(this, L10n.s(R.string.no_accounts), Toast.LENGTH_SHORT).show();
+            UiKit.toast(this, R.string.no_accounts);
             return;
         }
         String[] names = new String[accounts.size()];
@@ -596,25 +595,25 @@ public class RecordActivity extends BaseActivity {
     private void save() {
         Long cents = AmountExpression.evalToCents(expression.toString());
         if (cents == null || cents <= 0) {
-            Toast.makeText(this, L10n.s(R.string.enter_amount), Toast.LENGTH_SHORT).show();
+            UiKit.toast(this, R.string.enter_amount);
             return;
         }
         if (!"transfer".equals(type) && categoryId == null) {
-            Toast.makeText(this, L10n.s(R.string.select_category), Toast.LENGTH_SHORT).show();
+            UiKit.toast(this, R.string.select_category);
             return;
         }
         if ("transfer".equals(type)) {
             if (accountId == null || toAccountId == null) {
-                Toast.makeText(this, L10n.s(R.string.select_transfer_accounts), Toast.LENGTH_SHORT).show();
+                UiKit.toast(this, R.string.select_transfer_accounts);
                 return;
             }
             if (accountId.equals(toAccountId)) {
-                Toast.makeText(this, L10n.s(R.string.transfer_same_account), Toast.LENGTH_SHORT).show();
+                UiKit.toast(this, R.string.transfer_same_account);
                 return;
             }
         }
         if (accountId == null) {
-            Toast.makeText(this, L10n.s(R.string.select_account_first), Toast.LENGTH_SHORT).show();
+            UiKit.toast(this, R.string.select_account_first);
             return;
         }
 

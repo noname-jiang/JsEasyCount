@@ -7,5 +7,5 @@
     <item name="nav_home" type="id" />
     <item name="nav_insights" type="id" />
     <item name="nav_ai" type="id" />
-    <item name="nav_mine" type="id" />
+    <item name="nav_settings" type="id" />
 </resources>

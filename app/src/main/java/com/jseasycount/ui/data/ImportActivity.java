@@ -9,7 +9,6 @@ package com.jseasycount.ui.data;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
@@ -35,6 +34,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.jseasycount.ui.UiKit;
 
 /** CSV 导入：解析 → 预览 → 按名称匹配分类/账户（缺失自动建）→ 写入。 */
 public class ImportActivity extends BaseActivity {
@@ -270,7 +270,7 @@ public class ImportActivity extends BaseActivity {
                 if (addedLedgers > 0) {
                     message = message + L10n.fmt(R.string.import_done_ledgers, addedLedgers);
                 }
-                Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                UiKit.toastLong(this, message);
                 finish();
             });
         });

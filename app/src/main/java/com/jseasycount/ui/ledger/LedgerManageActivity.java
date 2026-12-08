@@ -14,7 +14,6 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -23,14 +22,23 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.R;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.util.L10n;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.data.entity.Ledger;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.data.repo.LedgerRepository;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.databinding.ActivityLedgerManageBinding;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.databinding.DialogLedgerEditBinding;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.BaseActivity;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.util.AppExecutors;
 
 import java.util.ArrayList;
@@ -84,7 +92,7 @@ public class LedgerManageActivity extends BaseActivity {
                 .setPositiveButton(R.string.save, (dialog, which) -> {
                     String ledgerName = name.getText().toString().trim();
                     if (ledgerName.isEmpty()) {
-                        Toast.makeText(this, L10n.s(R.string.ledger_name_required), Toast.LENGTH_SHORT).show();
+                        UiKit.toast(this, R.string.ledger_name_required);
                         return;
                     }
                     int day = 1;
@@ -158,8 +166,7 @@ public class LedgerManageActivity extends BaseActivity {
             holder.subtitle.setText(ledger.currency + L10n.fmt(R.string.month_starts_on, ledger.monthStartDay));
             holder.itemView.setOnClickListener(v -> {
                 UiState.setLedger(LedgerManageActivity.this, ledger.id);
-                Toast.makeText(LedgerManageActivity.this, L10n.fmt(R.string.switched_to, ledger.name),
-                        Toast.LENGTH_SHORT).show();
+                UiKit.toast(LedgerManageActivity.this, L10n.fmt(R.string.switched_to, ledger.name));
                 notifyDataSetChanged();
             });
             holder.itemView.setOnLongClickListener(v -> {

@@ -5,7 +5,7 @@
     <!-- Tabs -->
     <string name="tab_home">明细</string>
     <string name="tab_insights">分析</string>
-    <string name="tab_mine">我的</string>
+    <string name="tab_settings">设置</string>
 
     <!-- Common -->
     <string name="record">记账</string>
@@ -43,8 +43,6 @@
     <string name="manage_ledgers">管理账本…</string>
     <string name="ledger_manage">账本管理</string>
     <string name="account_manage">账户管理</string>
-    <string name="batch_select">批量选择</string>
-    <string name="clear_filters">清除筛选</string>
     <string name="show_amounts">显示金额</string>
     <string name="hide_amounts">隐藏金额</string>
     <string name="selected_count">已选 %1$d 笔</string>
@@ -121,8 +119,6 @@
     <string name="section_ledger">账本</string>
     <string name="section_features">功能管理</string>
     <string name="section_about">关于</string>
-    <string name="my_ledger">我的账本</string>
-    <string name="ledger_subtitle">本位币 %1$s · 月起于 %2$d 日</string>
     <string name="row_account_sub">现金、银行卡、信用卡等</string>
     <string name="row_data_sub">备份、CSV 导入导出</string>
     <string name="row_category_sub">两级分类的增删改与排序</string>
@@ -350,6 +346,25 @@
     <string name="ai_not_configured">请先配置 AI 接口</string>
     <string name="ai_go_settings">去配置</string>
 
+    <!-- 端侧模型 -->
+    <string name="ondevice_section">端侧模型</string>
+    <string name="ondevice_switch_title">端侧模型</string>
+    <string name="ondevice_switch_sub">完全在本机解析，不联网、不上传</string>
+    <string name="ondevice_need_download">请先下载模型再启用</string>
+    <string name="ondevice_installed">已下载，可离线使用</string>
+    <string name="ondevice_not_installed">未下载</string>
+    <string name="ondevice_download">下载</string>
+    <string name="ondevice_downloading">下载中 %1$d%%</string>
+    <string name="ondevice_uninstall">卸载</string>
+    <string name="ondevice_uninstall_title">卸载端侧模型？</string>
+    <string name="ondevice_uninstall_msg">卸载后一句话记账会回到在线接口，想离线使用需要重新下载模型。</string>
+    <string name="ondevice_uninstall_done">已卸载端侧模型</string>
+    <string name="ondevice_download_done">模型已下载完成，可以离线使用</string>
+    <string name="ondevice_download_failed">下载失败：%1$s</string>
+    <string name="ondevice_download_canceled">已取消下载</string>
+    <string name="ondevice_online_off">已启用端侧模型，下面的在线接口与模型配置暂不生效</string>
+    <string name="ondevice_note">· 模型资源不随安装包提供，点「下载」从官方仓库获取。\n· 下载完成后即可离线记账，不再需要联网。\n· 目前只支持 MNN-Pocket-0.3B（约 173 MB），保存在应用私有目录，卸载应用时一并删除。</string>
+
     <string name="quick_record_hint">今天午饭花了20现金</string>
     <string name="quick_record_parsing">正在解析…</string>
     <string name="quick_record_ledger">账本</string>
@@ -386,6 +401,8 @@
     <string name="ai_thinking">正在思考…</string>
     <string name="ai_tool_running">正在执行 %1$s…</string>
     <string name="ai_clear">清空对话</string>
+    <string name="ai_mode_online">在线模型</string>
+    <string name="ai_mode_ondevice">端侧模式</string>
     <string name="ai_suggestion_1">这个月花了多少？</string>
     <string name="ai_suggestion_2">帮我把午饭 35 记在餐饮</string>
     <string name="ai_suggestion_3">预算还剩多少？</string>
@@ -428,7 +445,7 @@
     <string name="backup_restore_sub">从 ZIP 覆盖恢复全部数据，包含设置</string>
     <string name="backup_periodic">定期备份</string>
     <string name="backup_periodic_off_sub">未开启 · 按周期自动备份到指定文件夹</string>
-    <string name="backup_periodic_on_sub">每 %1$d 天 → %2$s</string>
+    <string name="backup_periodic_on_sub">每 %1$d 天 → %2$s · 保留 %3$d 份</string>
     <string name="backup_folder_label">备份位置</string>
     <string name="backup_folder_none">未选择</string>
     <string name="backup_folder_root">设备存储</string>
@@ -436,6 +453,11 @@
     <string name="backup_cycle_default">7 天</string>
     <string name="backup_cycle_value">每 %1$d 天</string>
     <string name="backup_cycle_hint">两次备份间隔的天数</string>
+    <string name="backup_keep_label">备份数量</string>
+    <string name="backup_keep_value">最多保留 %1$d 份</string>
+    <string name="backup_keep_default">最多保留 5 份</string>
+    <string name="backup_keep_hint">超出后自动删除最旧的备份包</string>
+    <string name="backup_keep_pruned">已清理 %1$d 个旧备份</string>
     <string name="backup_last">上次备份：%1$s</string>
     <string name="backup_never">还没有备份过</string>
     <string name="backup_disable">关闭定期备份</string>

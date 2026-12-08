@@ -169,8 +169,8 @@ public final class L10n {
         String value = raw.trim();
         try {
             if (value.matches("\\d{4}-\\d{2}-\\d{2}")) {
-                java.util.Date date = new SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(value);
-                return date == null ? value : format(com.jseasycount.R.string.date_chip_format, date.getTime());
+                long day = Dates.parseDay(value);
+                return day < 0 ? value : format(com.jseasycount.R.string.date_chip_format, day);
             }
             if (value.matches("\\d{4}-\\d{2}")) {
                 String[] parts = value.split("-");

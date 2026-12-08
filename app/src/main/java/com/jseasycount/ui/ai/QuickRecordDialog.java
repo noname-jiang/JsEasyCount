@@ -18,7 +18,6 @@ import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -174,6 +173,11 @@ public final class QuickRecordDialog {
                     .setNegativeButton(R.string.cancel, null)
                     .setPositiveButton(R.string.quick_record_confirm, null)
                     .create();
+            if (activity instanceof QuickRecordActivity) {
+                // 独立入口后面就是桌面：再去压一层 60% 的黑色 dim，看起来就变成黑底了
+                dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                dialog.getWindow().setDimAmount(0f);
+            }
             dialog.setOnDismissListener(d -> {
                 dismissed = true;
                 handler.removeCallbacks(autoParse);
@@ -551,8 +555,7 @@ public final class QuickRecordDialog {
             if (message == null || message.isEmpty()) {
                 return;
             }
-            // 用 Application 的 Context：独立入口保存完就退出，Activity 级 Toast 可能被一起取消
-            Toast.makeText(activity.getApplicationContext(), message, Toast.LENGTH_SHORT).show();
+            UiKit.toast(activity, message);
         }
 
         private void dismiss() {
