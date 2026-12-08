@@ -109,8 +109,11 @@ apksigner verify --print-certs app-release.apk
 「记账」按钮任何时候都能按：还没解析完就等后台解析回来再落库；成功、解析失败、保存失败各有一条 Toast 回报。桌面快捷方式走的是独立透明窗口，弹窗直接浮在桌面上而不是黑底，关掉即回桌面，连点也不会叠出第二个。
 
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/03_quick.png"
+       width="320" alt="一句话记账">
+</p>
 
-![一句话记账](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/03_quick.png)
 
 ### AI 对话
 
@@ -119,20 +122,27 @@ apksigner verify --print-certs app-release.apk
 开启端侧模型后同一页切换为「端侧模式」：标题栏标签跟着变，请求不出设备，断网可用。飞行模式下问「这个月花了多少」「预算还剩多少」、说一句「午饭 35 记在餐饮」都能正常应答并落库。右上角三点按钮直达「设置 → 智能记账」，返回键回到对话页。
 
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/05_ai.png"
+       width="320" alt="AI 助手">
+</p>
 
-![AI 助手](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/05_ai.png)
+
 
 ### 端侧模型 MNN-Pocket-0.3B
 
 智能记账页的第一分区就是它：一个总开关加一行模型（左名称与大小，右「下载」/「卸载」）。**模型资源不进 APK**，点下载才从官方仓库拉取（约 173 MB），支持断点续传与取消；没下完开关打不开。开关打开后，「基本信息」「模型」两段在线配置整段置灰 —— 既然不用在线模型，就不该还能改它。
 
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/06_ondevice.png"
+       width="320" alt="智能记账 · 端侧模型">
+</p>
 
-![智能记账 · 端侧模型](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/06_ondevice.png)
 
 ## 截图
 
-全部取自真机（OPPO PME110 / Android 16），浅色模式、标准字号、简体中文，已裁掉系统状态栏。
+全部取自真机（OPPO Find x9spro / Android 16），浅色模式、标准字号、简体中文，已裁掉系统状态栏。
 
 
 
@@ -274,4 +284,4 @@ V1.1：`assembleRelease` 通过（R8 全量压缩），签名 release 包以覆�
 
 * [LICENSE](LICENSE) —— MIT 许可全文
 
-* `shots/v1/` —— V1.0 真机截图（历史留档）；`shots/v1.1/` —— V1.1 真机截图，统一浅色、已裁掉状态栏
+  
