@@ -8,7 +8,6 @@ package com.jseasycount.ui.ai;
 
 import android.app.Activity;
 import android.app.DatePickerDialog;
-import android.app.TimePickerDialog;
 import android.os.Handler;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -16,24 +15,28 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.EditText;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import androidx.core.content.ContextCompat;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jseasycount.R;
 import com.jseasycount.ai.AiClient;
 import com.jseasycount.ai.QuickRecordService;
-import com.jseasycount.data.entity.Category;
 import com.jseasycount.data.entity.Ledger;
-import com.jseasycount.data.repo.CategoryRepository;
 import com.jseasycount.data.repo.LedgerRepository;
+import com.jseasycount.databinding.DialogQuickAmountBinding;
+import com.jseasycount.domain.Currencies;
 import com.jseasycount.domain.Money;
 import com.jseasycount.domain.Period;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
+import com.jseasycount.ui.currency.CurrencyPickerDialog;
+import com.jseasycount.ui.record.CategoryPickerDialog;
+import com.jseasycount.ui.record.TagPickerDialog;
 import com.jseasycount.ui.widget.MaxHeightScrollView;
+import com.jseasycount.ui.widget.TimeSecondPickerDialog;
 import com.jseasycount.util.AppExecutors;
 import com.jseasycount.util.L10n;
 
@@ -42,7 +45,7 @@ import java.util.Calendar;
 import java.util.List;
 
 /**
- * 一句话记账弹窗：边输入边自动解析，结果卡随时可改，随时点「记账」。
+ * 一句话记账弹窗：边输入边自动解析，结果用一排可点的胶囊展示，随时点「记账」。
  *
  * <p>输入停顿一小会儿就把这句话送去后台解析，不需要手动点解析；
  * 「记账」按钮任何时候都能点：已经解析好的直接落库，还没解析完的就等这一轮解析回来再落库，
@@ -98,27 +101,45 @@ public final class QuickRecordDialog {
 
         private TextView status;
 
-        private LinearLayout resultCard;
+        private TextView chipAmount;
 
-        private TextView valueLedger;
+        private TextView chipLedger;
 
-        private TextView valueCategory;
+        private TextView chipCategory;
 
-        private TextView valueAmount;
+        private TextView chipTag;
 
-        private TextView valueDate;
+        private TextView chipDate;
 
-        private TextView valueTime;
+        private TextView chipTime;
 
         private MaxHeightScrollView scroll;
 
         private AlertDialog dialog;
 
-        /** 当前解析结果；null 表示这句话还没解析出东西 */
+        /** 当前展示的数据；没有解析结果时也保留一份默认值，保证胶囊位置和数量固定 */
         private QuickRecordService.Draft draft;
 
-        /** 结果对应的原文，输入一改就作废，避免拿旧结果入账 */
+        /** 结果对应的原文，输入一改就作废，避免拿旧结果入账；空串表示当前只是默认占位 */
         private String draftFor = "";
+
+        /** 弹窗打开时的时间，用作还没解析出日期/时间时的占位 */
+        private final long fallbackHappenedAt = System.currentTimeMillis();
+
+        /** 默认账本，打开时先按它展示；解析出账本后以解析结果为准 */
+        private long defaultLedgerId;
+
+        private String defaultLedgerName = "";
+
+        private String defaultCurrency = "CNY";
+
+        /** AI 解析出的标签；用户手动改过标签后，解析结果不再覆盖 */
+        private final List<Long> tagIds = new ArrayList<>();
+
+        private final List<String> tagNames = new ArrayList<>();
+
+        /** 用户手动改过标签后，解析结果不再覆盖标签 */
+        private boolean tagsTouched;
 
         /** 每发起一轮解析 +1，回来的旧结果凭 token 丢弃 */
         private long parseToken;
@@ -154,15 +175,15 @@ public final class QuickRecordDialog {
             View content = LayoutInflater.from(activity).inflate(R.layout.dialog_quick_record, null);
             input = content.findViewById(R.id.inputSentence);
             status = content.findViewById(R.id.statusText);
-            resultCard = content.findViewById(R.id.resultCard);
-            valueLedger = content.findViewById(R.id.valueLedger);
-            valueCategory = content.findViewById(R.id.valueCategory);
-            valueAmount = content.findViewById(R.id.valueAmount);
-            valueDate = content.findViewById(R.id.valueDate);
-            valueTime = content.findViewById(R.id.valueTime);
+            chipAmount = content.findViewById(R.id.chipAmount);
+            chipLedger = content.findViewById(R.id.chipLedger);
+            chipCategory = content.findViewById(R.id.chipCategory);
+            chipTag = content.findViewById(R.id.chipTag);
+            chipDate = content.findViewById(R.id.chipDate);
+            chipTime = content.findViewById(R.id.chipTime);
             scroll = content.findViewById(R.id.dialogScroll);
 
-            // 内容最多占屏幕高度的 45%，超出就在弹窗内部滚动，输入法弹出时也不会把结果卡挤掉
+            // 内容最多占屏幕高度的 45%，超出就在弹窗内部滚动，输入法弹出时也不会把结果挤掉
             int maxHeight = (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.45f);
             if (scroll != null) {
                 scroll.setMaxHeightPx(maxHeight);
@@ -224,12 +245,20 @@ public final class QuickRecordDialog {
                 }
             });
 
-            bindRows(content);
-
             // 「记账」按钮不再等解析，任何时候点了都能走
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> commit());
 
+            // 胶囊始终显示，点哪一项都能就地修改
+            chipAmount.setOnClickListener(v -> editAmount());
+            chipLedger.setOnClickListener(v -> pickLedger());
+            chipCategory.setOnClickListener(v -> pickCategory());
+            chipTag.setOnClickListener(v -> pickTags());
+            chipDate.setOnClickListener(v -> pickDate());
+            chipTime.setOnClickListener(v -> pickTime());
+
+            resetDraft();
             render();
+            loadDefaultLedger();
         }
 
         // ---- 主流程 ----
@@ -276,6 +305,12 @@ public final class QuickRecordDialog {
             }
             draft = result;
             draftFor = sentence;
+            if (!tagsTouched) {
+                tagIds.clear();
+                tagIds.addAll(result.tagIds);
+                tagNames.clear();
+                tagNames.addAll(result.tagNames);
+            }
             setStatus(L10n.s(commitPending ? R.string.quick_record_saving
                     : R.string.quick_record_note), false);
             render();
@@ -329,7 +364,7 @@ public final class QuickRecordDialog {
             AppExecutors.get().disk().execute(() -> {
                 boolean ok = true;
                 try {
-                    service.save(saved, new ArrayList<>());
+                    service.save(saved, tagIds);
                 } catch (Exception e) {
                     ok = false;
                 }
@@ -367,161 +402,245 @@ public final class QuickRecordDialog {
         // ---- 展示 ----
 
         private void render() {
-            if (draft == null) {
-                resultCard.setVisibility(View.GONE);
+            if (chipAmount == null) {
                 return;
             }
-            boolean wasHidden = resultCard.getVisibility() != View.VISIBLE;
-            resultCard.setVisibility(View.VISIBLE);
-            valueLedger.setText(draft.ledgerName.isEmpty() ? "—" : draft.ledgerName);
-            valueCategory.setText(draft.categoryName.isEmpty() ? "—" : draft.categoryName);
-            valueAmount.setText(Money.signed(draft.amountCents, draft.currency, draft.type));
-            valueAmount.setTextColor(activity.getColor("income".equals(draft.type)
-                    ? R.color.income : R.color.expense));
-            valueDate.setText(L10n.monthDay(draft.happenedAt));
-            valueTime.setText(L10n.timeWithSeconds(draft.happenedAt));
-            if (wasHidden && scroll != null) {
-                scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
-            }
+            QuickRecordService.Draft shown = draft;
+            String type = shown == null ? "expense" : shown.type;
+            String currency = shown == null || shown.currency == null || shown.currency.isEmpty()
+                    ? defaultCurrency : shown.currency;
+
+            // 默认金额不带负号，避免空状态看起来像一笔负支出；有真实金额后恢复收支符号
+            boolean hasAmount = shown != null && shown.amountCents > 0;
+            chipAmount.setText(hasAmount
+                    ? Money.signed(shown.amountCents, currency, type)
+                    : Money.format(0, currency));
+            chipAmount.setTextColor(UiKit.amountColor(activity, type));
+
+            String ledger = shown != null && !shown.ledgerName.isEmpty()
+                    ? shown.ledgerName
+                    : (defaultLedgerName.isEmpty()
+                    ? L10n.s(R.string.quick_record_pick_ledger) : defaultLedgerName);
+            chipLedger.setText(ledger);
+
+            chipCategory.setText(shown != null && !shown.categoryName.isEmpty()
+                    ? shown.categoryName : L10n.s(R.string.quick_record_category_placeholder));
+            chipTag.setText(tagNames.isEmpty()
+                    ? L10n.s(R.string.tags) : String.join("、", tagNames));
+
+            long when = shown == null ? fallbackHappenedAt : shown.happenedAt;
+            chipDate.setText(Period.dayStart(when) == Period.dayStart(System.currentTimeMillis())
+                    ? L10n.s(R.string.today) : L10n.monthDay(when));
+            chipTime.setText(L10n.timeWithSeconds(when));
+        }
+
+        /** 回到默认占位：金额 0、默认账本、空分类、当前时间，标签选择保留 */
+        private void resetDraft() {
+            QuickRecordService.Draft next = new QuickRecordService.Draft();
+            next.ledgerId = defaultLedgerId;
+            next.ledgerName = defaultLedgerName;
+            next.currency = defaultCurrency;
+            next.happenedAt = fallbackHappenedAt;
+            draft = next;
+            draftFor = "";
+        }
+
+        /** 默认账本异步查一次，查到后只补齐还没被解析结果覆盖的占位 */
+        private void loadDefaultLedger() {
+            AppExecutors.get().query().execute(() -> {
+                Ledger ledger = service.resolveLedger("");
+                handler.post(() -> {
+                    if (dismissed) {
+                        return;
+                    }
+                    if (ledger != null) {
+                        defaultLedgerId = ledger.id;
+                        defaultLedgerName = ledger.name;
+                        defaultCurrency = ledger.currency == null || ledger.currency.isEmpty()
+                                ? "CNY" : ledger.currency;
+                    }
+                    if (draft != null && draft.ledgerName.isEmpty()) {
+                        draft.ledgerId = defaultLedgerId;
+                        draft.ledgerName = defaultLedgerName;
+                        draft.currency = defaultCurrency;
+                    }
+                    render();
+                });
+            });
         }
 
         private void invalidateDraft() {
-            draft = null;
             draftFor = "";
             parsing = false;
             parseToken++;
+            if (!tagsTouched) {
+                tagIds.clear();
+                tagNames.clear();
+            }
+            resetDraft();
             render();
-        }
-
-        private void bindRows(View content) {
-            content.findViewById(R.id.rowLedger).setOnClickListener(v -> {
-                QuickRecordService.Draft current = currentDraft();
-                if (current == null) {
-                    return;
-                }
-                AppExecutors.get().query().execute(() -> {
-                    List<Ledger> ledgers = new LedgerRepository().all();
-                    AppExecutors.get().mainHandler().post(() -> {
-                        if (dismissed || ledgers.isEmpty()) {
-                            return;
-                        }
-                        String[] names = new String[ledgers.size()];
-                        for (int i = 0; i < ledgers.size(); i++) {
-                            names[i] = ledgers.get(i).name;
-                        }
-                        new MaterialAlertDialogBuilder(activity)
-                                .setTitle(L10n.s(R.string.quick_record_pick_ledger))
-                                .setItems(names, (d, which) -> {
-                                    Ledger picked = ledgers.get(which);
-                                    current.ledgerId = picked.id;
-                                    current.ledgerName = picked.name;
-                                    current.currency = picked.currency;
-                                    render();
-                                })
-                                .show();
-                    });
-                });
-            });
-
-            content.findViewById(R.id.rowCategory).setOnClickListener(v -> {
-                QuickRecordService.Draft current = currentDraft();
-                if (current == null) {
-                    return;
-                }
-                AppExecutors.get().query().execute(() -> {
-                    CategoryRepository repo = new CategoryRepository();
-                    List<Category> all = repo.byKind(current.type);
-                    List<String> labels = new ArrayList<>();
-                    List<Category> items = new ArrayList<>();
-                    String parent = "";
-                    for (Category category : all) {
-                        if (category.parentId == null) {
-                            parent = category.name;
-                            labels.add(category.name);
-                        } else {
-                            labels.add("    " + parent + " / " + category.name);
-                        }
-                        items.add(category);
-                    }
-                    AppExecutors.get().mainHandler().post(() -> new MaterialAlertDialogBuilder(activity)
-                            .setTitle(L10n.s(R.string.quick_record_pick_category))
-                            .setItems(labels.toArray(new String[0]), (d, which) -> {
-                                Category picked = items.get(which);
-                                current.categoryId = picked.id;
-                                current.categoryName = picked.name;
-                                render();
-                            })
-                            .show());
-                });
-            });
-
-            // 金额、日期、时间三行都能直接点开改，改完立刻回填
-            content.findViewById(R.id.rowAmount).setOnClickListener(v -> {
-                QuickRecordService.Draft current = currentDraft();
-                if (current == null) {
-                    return;
-                }
-                EditText edit = new EditText(activity);
-                edit.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
-                        | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
-                edit.setText(Money.plain(current.amountCents));
-                edit.setSelection(edit.getText().length());
-                edit.setPadding(UiKit.dp(activity, 8), UiKit.dp(activity, 8),
-                        UiKit.dp(activity, 8), UiKit.dp(activity, 8));
-                new MaterialAlertDialogBuilder(activity)
-                        .setTitle(L10n.s(R.string.quick_record_edit_amount))
-                        .setView(edit)
-                        .setNegativeButton(R.string.cancel, null)
-                        .setPositiveButton(R.string.confirm, (d, which) -> {
-                            long cents = Money.parse(edit.getText().toString());
-                            if (cents > 0) {
-                                current.amountCents = cents;
-                                render();
-                            }
-                        })
-                        .show();
-            });
-
-            content.findViewById(R.id.rowDate).setOnClickListener(v -> {
-                QuickRecordService.Draft current = currentDraft();
-                if (current == null) {
-                    return;
-                }
-                Calendar base = Calendar.getInstance();
-                base.setTimeInMillis(current.happenedAt);
-                new DatePickerDialog(activity, (picker, year, month, day) -> {
-                    Calendar next = Calendar.getInstance();
-                    next.setTimeInMillis(current.happenedAt);
-                    next.set(Calendar.YEAR, year);
-                    next.set(Calendar.MONTH, month);
-                    next.set(Calendar.DAY_OF_MONTH, day);
-                    current.happenedAt = next.getTimeInMillis();
-                    render();
-                }, base.get(Calendar.YEAR), base.get(Calendar.MONTH),
-                        base.get(Calendar.DAY_OF_MONTH)).show();
-            });
-
-            content.findViewById(R.id.rowTime).setOnClickListener(v -> {
-                QuickRecordService.Draft current = currentDraft();
-                if (current == null) {
-                    return;
-                }
-                Calendar base = Calendar.getInstance();
-                base.setTimeInMillis(current.happenedAt);
-                new TimePickerDialog(activity, (picker, hour, minute) -> {
-                    Calendar next = Calendar.getInstance();
-                    next.setTimeInMillis(current.happenedAt);
-                    next.set(Calendar.HOUR_OF_DAY, hour);
-                    next.set(Calendar.MINUTE, minute);
-                    current.happenedAt = next.getTimeInMillis();
-                    render();
-                }, base.get(Calendar.HOUR_OF_DAY), base.get(Calendar.MINUTE),
-                        android.text.format.DateFormat.is24HourFormat(activity)).show();
-            });
         }
 
         private QuickRecordService.Draft currentDraft() {
             return saving ? null : draft;
+        }
+
+        // ---- 各个胶囊的编辑弹窗 ----
+
+        private void pickLedger() {
+            QuickRecordService.Draft current = currentDraft();
+            if (current == null) {
+                return;
+            }
+            AppExecutors.get().query().execute(() -> {
+                List<Ledger> ledgers = new LedgerRepository().all();
+                AppExecutors.get().mainHandler().post(() -> {
+                    if (dismissed || ledgers.isEmpty()) {
+                        return;
+                    }
+                    String[] names = new String[ledgers.size()];
+                    for (int i = 0; i < ledgers.size(); i++) {
+                        Ledger item = ledgers.get(i);
+                        names[i] = item.name + " · " + Currencies.label(item.currency);
+                    }
+                    new MaterialAlertDialogBuilder(activity)
+                            .setTitle(L10n.s(R.string.quick_record_pick_ledger))
+                            .setItems(names, (d, which) -> {
+                                Ledger picked = ledgers.get(which);
+                                current.ledgerId = picked.id;
+                                current.ledgerName = picked.name;
+                                current.currency = picked.currency;
+                                render();
+                            })
+                            .show();
+                });
+            });
+        }
+
+        private void pickCategory() {
+            QuickRecordService.Draft current = currentDraft();
+            if (current == null) {
+                return;
+            }
+            CategoryPickerDialog.show(activity, current.type, current.categoryId, picked -> {
+                current.categoryId = picked.id;
+                current.categoryName = picked.name;
+                render();
+            });
+        }
+
+        private void pickTags() {
+            if (currentDraft() == null) {
+                return;
+            }
+            TagPickerDialog.show(activity, tagIds, (ids, names) -> {
+                tagsTouched = true;
+                tagIds.clear();
+                tagIds.addAll(ids);
+                tagNames.clear();
+                tagNames.addAll(names);
+                render();
+            });
+        }
+
+        private void editAmount() {
+            QuickRecordService.Draft current = currentDraft();
+            if (current == null) {
+                return;
+            }
+            DialogQuickAmountBinding binding = DialogQuickAmountBinding.inflate(
+                    LayoutInflater.from(activity));
+            String[] type = {current.type};
+            String[] currency = {current.currency};
+
+            binding.amountSymbol.setText(Currencies.symbol(currency[0]));
+            binding.currencyChip.setText(Currencies.label(currency[0]));
+            styleAmountType(binding, type[0]);
+            binding.amountInput.setText(Money.plain(current.amountCents));
+            binding.amountInput.setSelection(binding.amountInput.getText().length());
+
+            binding.typeExpense.setOnClickListener(v -> {
+                type[0] = "expense";
+                styleAmountType(binding, type[0]);
+            });
+            binding.typeIncome.setOnClickListener(v -> {
+                type[0] = "income";
+                styleAmountType(binding, type[0]);
+            });
+            binding.currencyChip.setOnClickListener(v ->
+                    CurrencyPickerDialog.show(activity, currency[0], info -> {
+                        currency[0] = info.code;
+                        binding.amountSymbol.setText(Currencies.symbol(info.code));
+                        binding.currencyChip.setText(info.label());
+                    }));
+
+            new MaterialAlertDialogBuilder(activity)
+                    .setTitle(L10n.s(R.string.quick_record_edit_amount))
+                    .setView(binding.getRoot())
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.confirm, (d, which) -> {
+                        long cents = Money.parse(binding.amountInput.getText().toString());
+                        if (cents <= 0) {
+                            return;
+                        }
+                        if (!type[0].equals(current.type)) {
+                            // 收支类型换了，原分类属于另一侧，清掉避免记到错误的分类
+                            current.categoryId = null;
+                            current.categoryName = "";
+                        }
+                        current.type = type[0];
+                        current.amountCents = cents;
+                        current.currency = currency[0];
+                        render();
+                    })
+                    .show();
+        }
+
+        private void styleAmountType(DialogQuickAmountBinding binding, String type) {
+            boolean expense = !"income".equals(type);
+            binding.typeExpense.setBackgroundResource(expense
+                    ? R.drawable.bg_chip_selected : R.drawable.bg_chip);
+            binding.typeExpense.setTextColor(ContextCompat.getColor(activity,
+                    expense ? R.color.expense : R.color.text_secondary));
+            binding.typeExpense.setTypeface(null, expense
+                    ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+
+            binding.typeIncome.setBackgroundResource(expense
+                    ? R.drawable.bg_chip : R.drawable.bg_chip_selected);
+            binding.typeIncome.setTextColor(ContextCompat.getColor(activity,
+                    expense ? R.color.text_secondary : R.color.income));
+            binding.typeIncome.setTypeface(null, expense
+                    ? android.graphics.Typeface.NORMAL : android.graphics.Typeface.BOLD);
+        }
+
+        private void pickDate() {
+            QuickRecordService.Draft current = currentDraft();
+            if (current == null) {
+                return;
+            }
+            Calendar base = Calendar.getInstance();
+            base.setTimeInMillis(current.happenedAt);
+            new DatePickerDialog(activity, (picker, year, month, day) -> {
+                Calendar next = Calendar.getInstance();
+                next.setTimeInMillis(current.happenedAt);
+                next.set(Calendar.YEAR, year);
+                next.set(Calendar.MONTH, month);
+                next.set(Calendar.DAY_OF_MONTH, day);
+                current.happenedAt = next.getTimeInMillis();
+                render();
+            }, base.get(Calendar.YEAR), base.get(Calendar.MONTH),
+                    base.get(Calendar.DAY_OF_MONTH)).show();
+        }
+
+        private void pickTime() {
+            QuickRecordService.Draft current = currentDraft();
+            if (current == null) {
+                return;
+            }
+            TimeSecondPickerDialog.show(activity, current.happenedAt, picked -> {
+                current.happenedAt = picked;
+                render();
+            });
         }
 
         // ---- 小工具 ----

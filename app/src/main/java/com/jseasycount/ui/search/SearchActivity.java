@@ -21,7 +21,7 @@ import com.jseasycount.data.repo.TransactionRepository;
 import com.jseasycount.databinding.ActivitySearchBinding;
 import com.jseasycount.ui.BaseActivity;
 import com.jseasycount.ui.UiState;
-import com.jseasycount.ui.detail.TransactionDetailActivity;
+import com.jseasycount.ui.record.RecordActivity;
 import com.jseasycount.ui.home.JournalAdapter;
 import com.jseasycount.util.AppExecutors;
 
@@ -103,7 +103,7 @@ public class SearchActivity extends BaseActivity implements JournalAdapter.Liste
 
     @Override
     public void onTxClick(TxRow row) {
-        Intent intent = new Intent(this, TransactionDetailActivity.class);
+        Intent intent = new Intent(this, RecordActivity.class);
         intent.putExtra("id", row.tx.id);
         startActivity(intent);
     }

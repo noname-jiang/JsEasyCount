@@ -122,8 +122,8 @@
     <string name="income_expense_summary">Income %1$s  ·  Expense %2$s</string>
 
     <!-- Me -->
-    <string name="section_ledger">Ledger</string>
-    <string name="section_features">Features</string>
+    <string name="section_ledger">Records</string>
+    <string name="section_features">Other</string>
     <string name="section_about">About</string>
     <string name="row_account_sub">Cash, bank cards, credit cards…</string>
     <string name="row_data_sub">Backup, CSV import and export</string>
@@ -131,6 +131,13 @@
     <string name="row_tag_sub">Cross-category marks like “Trip” or “Reimburse”</string>
     <string name="row_appearance_sub">Dark mode, font size, language</string>
     <string name="about_title">About JsEasyCount</string>
+    <string name="support_me">Support me</string>
+    <string name="support_sub">GitHub · Star the project</string>
+    <string name="support_message">JsEasyCount is a fully open-source, ad-free ledger app, and your data never leaves this phone.\n\nIf it helps you keep your books in order, please give it a Star on GitHub, or share it with a friend who needs it. Every Star keeps this project going.</string>
+    <string name="support_github">Star on GitHub</string>
+    <string name="support_later">Maybe later</string>
+    <string name="support_no_browser">No browser available</string>
+    <string name="about_github_url" translatable="false">https://github.com/noname-jiang/JsEasyCount</string>
     <string name="about_version">Version %1$s</string>
     <string name="developer_name">Noname Jiang</string>
     <string name="about_developer">Developer: %1$s</string>
@@ -325,15 +332,10 @@
     <string name="cat_invest_income">Investment income</string>
     <string name="cat_other_income">Other income</string>
 
-    <!-- Transaction detail -->
-    <string name="tx_detail">Record details</string>
+    <!-- Search / filter labels -->
     <string name="field_type">Type</string>
     <string name="field_category">Category</string>
     <string name="field_account">Account</string>
-    <string name="field_to_account">To account</string>
-    <string name="field_time">Time</string>
-    <string name="field_note">Note</string>
-    <string name="field_counted">Counted in stats</string>
     <string name="uncategorized">Uncategorized</string>
 
     <!-- Search / filter -->
@@ -398,13 +400,15 @@
     <string name="ondevice_online_off">On-device model is on — the endpoint and model settings below are inactive</string>
     <string name="ondevice_note">· The model is not bundled in the APK; tap “Download” to fetch it from the official repository.\n· Once downloaded, one-sentence entry works fully offline.\n· Only MNN-Pocket-0.3B (~173 MB) is supported for now; it stays in app-private storage and is removed with the app.</string>
 
+    <string name="time_picker_title">Edit time</string>
+    <string name="time_unit_hour">Hour</string>
+    <string name="time_unit_minute">Min</string>
+    <string name="time_unit_second">Sec</string>
+    <string name="quick_record_currency">Currency</string>
+    <string name="category_parent_self">Use \"%1$s\"</string>
+    <string name="no_category">No categories yet. Add one in Category management.</string>
     <string name="quick_record_hint">Spent 20 in cash on lunch today</string>
     <string name="quick_record_parsing">Parsing…</string>
-    <string name="quick_record_ledger">Ledger</string>
-    <string name="quick_record_category">Category</string>
-    <string name="quick_record_amount">Amount</string>
-    <string name="quick_record_date">Date</string>
-    <string name="quick_record_time">Time</string>
     <string name="quick_record_edit_amount">Edit amount</string>
     <string name="quick_record_edit_date">Edit date</string>
     <string name="quick_record_edit_time">Edit time</string>
@@ -418,7 +422,9 @@
     <string name="quick_record_note">Your sentence is saved as the note.</string>
     <string name="quick_record_ai_button">AI entry</string>
     <string name="quick_record_pick_category">Pick category</string>
+    <string name="quick_record_category_placeholder">Category</string>
     <string name="quick_record_pick_ledger">Pick ledger</string>
+    <string name="quick_record_amount_placeholder">¥0.00</string>
 
     <!-- Launcher shortcuts (long-press app icon) -->
     <string name="shortcut_record_short">New entry</string>
@@ -449,12 +455,6 @@
     <string name="ai_need_base_url">Fill in the base URL</string>
     <string name="ai_need_key">Fill in the API key</string>
     <string name="ai_need_model">Fill in the model name</string>
-
-    <!-- Transaction detail inline editing -->
-    <string name="field_date">Date</string>
-    <string name="add_note">Tap to add a note</string>
-    <string name="add_tags">Tap to add tags</string>
-    <string name="detail_row_hint">Tap any row to edit it, changes are saved right away.</string>
 
     <!-- Data management: bills and backup -->
     <string name="data_import_export">Bills import / export</string>

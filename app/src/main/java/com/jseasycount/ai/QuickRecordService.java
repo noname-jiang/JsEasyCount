@@ -8,27 +8,34 @@ package com.jseasycount.ai;
 
 import android.content.Context;
 
-import com.jseasycount.App;
 import com.jseasycount.data.entity.Account;
 import com.jseasycount.data.entity.Category;
+import com.jseasycount.data.entity.Currency;
 import com.jseasycount.data.entity.Ledger;
+import com.jseasycount.data.entity.Tag;
 import com.jseasycount.data.entity.TransactionEntity;
 import com.jseasycount.data.repo.AccountRepository;
 import com.jseasycount.data.repo.CategoryRepository;
+import com.jseasycount.data.repo.CurrencyRepository;
 import com.jseasycount.data.repo.LedgerRepository;
+import com.jseasycount.data.repo.TagRepository;
 import com.jseasycount.data.repo.TransactionRepository;
-import com.jseasycount.domain.Period;
+import com.jseasycount.domain.Currencies;
 import com.jseasycount.util.Dates;
 import com.jseasycount.util.Prefs;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 一句话记账：把自然语言交给模型，解析成结构化流水；名称到 id 的匹配在本机完成，
@@ -43,6 +50,10 @@ public final class QuickRecordService {
     private final LedgerRepository ledgerRepo = new LedgerRepository();
 
     private final AccountRepository accountRepo = new AccountRepository();
+
+    private final TagRepository tagRepo = new TagRepository();
+
+    private final CurrencyRepository currencyRepo = new CurrencyRepository();
 
     private final TransactionRepository txRepo = new TransactionRepository();
 
@@ -70,6 +81,11 @@ public final class QuickRecordService {
         public long happenedAt = System.currentTimeMillis();
 
         public String note = "";
+
+        /** 模型识别到的标签（只接受已存在的标签） */
+        public List<Long> tagIds = new ArrayList<>();
+
+        public List<String> tagNames = new ArrayList<>();
     }
 
     public QuickRecordService(Context context) {
@@ -114,12 +130,15 @@ public final class QuickRecordService {
         if (draft.note == null || draft.note.trim().isEmpty()) {
             draft.note = sentence;
         }
-        draft.happenedAt = parseDate(object.optString("date", ""));
+        draft.happenedAt = parseDateTime(object.optString("date", ""),
+                object.optString("time", ""));
 
         Ledger ledger = resolveLedger(object.optString("ledger", ""));
         draft.ledgerId = ledger == null ? Prefs.get(context).ledgerId() : ledger.id;
         draft.ledgerName = ledger == null ? "" : ledger.name;
-        draft.currency = ledger == null ? "CNY" : ledger.currency;
+        String ledgerCurrency = ledger == null || ledger.currency == null || ledger.currency.isEmpty()
+                ? "CNY" : ledger.currency;
+        draft.currency = resolveCurrency(object.optString("currency", ""), ledgerCurrency);
 
         Category category = resolveCategory(draft.type, object.optString("category", ""));
         if (category != null) {
@@ -132,6 +151,7 @@ public final class QuickRecordService {
             draft.accountId = account.id;
             draft.accountName = account.name;
         }
+        resolveTags(draft, object.opt("tags"));
         return draft;
     }
 
@@ -240,6 +260,92 @@ public final class QuickRecordService {
         return ledgers.get(0);
     }
 
+    /** 币种名 / ISO 代码 / 英文名 → 币种代码；认不出来时回落到账本币种。 */
+    public String resolveCurrency(String query, String fallback) {
+        String defaultCode = fallback == null || fallback.isEmpty() ? "CNY" : fallback;
+        String target = normalize(query);
+        if (target.isEmpty()) {
+            return defaultCode;
+        }
+        List<Currency> currencies = currencyRepo.all();
+        for (Currency currency : currencies) {
+            if (target.equals(normalize(currency.code))
+                    || target.equals(normalize(currency.name))
+                    || target.equals(normalize(currency.englishName))
+                    || target.equals(normalize(Currencies.symbol(currency.code)))) {
+                return currency.code;
+            }
+        }
+        for (Currency currency : currencies) {
+            String name = normalize(currency.name);
+            String english = normalize(currency.englishName);
+            if ((!name.isEmpty() && target.contains(name))
+                    || (!english.isEmpty() && target.contains(english))) {
+                return currency.code;
+            }
+        }
+        // 个别模型会直接给 "$" / "¥" 这类符号，按常见含义兜底；有歧义时优先美元/人民币
+        if ("$".equals(target) || "us$".equals(target)) {
+            return "USD";
+        }
+        if ("¥".equals(target) || "￥".equals(target)) {
+            return "CNY";
+        }
+        return defaultCode;
+    }
+
+    /** 把模型返回的标签名解析成已有标签；不存在的标签不自动创建，避免误建。 */
+    private void resolveTags(Draft draft, Object rawTags) {
+        List<String> wanted = tagNames(rawTags);
+        if (wanted.isEmpty()) {
+            return;
+        }
+        List<Tag> all = tagRepo.all();
+        for (String wantedName : wanted) {
+            String target = normalize(wantedName);
+            if (target.isEmpty()) {
+                continue;
+            }
+            for (Tag tag : all) {
+                if (target.equals(normalize(tag.name))) {
+                    if (!draft.tagIds.contains(tag.id)) {
+                        draft.tagIds.add(tag.id);
+                        draft.tagNames.add(tag.name);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    private static List<String> tagNames(Object raw) {
+        List<String> result = new ArrayList<>();
+        if (raw == null) {
+            return result;
+        }
+        if (raw instanceof JSONArray) {
+            JSONArray array = (JSONArray) raw;
+            for (int i = 0; i < array.length(); i++) {
+                String value = array.optString(i, "").trim();
+                if (!value.isEmpty() && !result.contains(value)) {
+                    result.add(value);
+                }
+            }
+            return result;
+        }
+        String text = String.valueOf(raw).trim();
+        if (text.isEmpty() || "null".equals(text)) {
+            return result;
+        }
+        for (String part : text.split("[,，、#]+")) {
+            String value = part.trim();
+            if (!value.isEmpty() && !result.contains(value)) {
+                result.add(value);
+            }
+        }
+        return result;
+    }
+
     public Account resolveAccount(String query) {
         List<Account> accounts = accountRepo.visible();
         if (accounts.isEmpty()) {
@@ -272,29 +378,59 @@ public final class QuickRecordService {
     private String buildSystemPrompt() {
         StringBuilder builder = new StringBuilder();
         builder.append("You convert one sentence of a user's daily spending/income into a single ledger entry.\n");
-        builder.append("Today is ").append(dateString(System.currentTimeMillis())).append(".\n");
+        builder.append("Today is ").append(dateString(System.currentTimeMillis()))
+                .append(' ').append(clockString(System.currentTimeMillis())).append(".\n");
         builder.append("Ledgers: ").append(joinNames(ledgerNames())).append(".\n");
+        builder.append("Currencies: ").append(joinNames(currencyNames())).append(".\n");
+        builder.append("Tags: ").append(joinNames(existingTagNames())).append(".\n");
         builder.append("Expense categories (parent/child): ").append(joinNames(categoryPaths("expense"))).append(".\n");
         builder.append("Income categories (parent/child): ").append(joinNames(categoryPaths("income"))).append(".\n");
         builder.append("Accounts: ").append(joinNames(accountNames())).append(".\n");
         builder.append("Rules:\n");
         builder.append("1. type is \"expense\" unless the sentence clearly describes income (salary, refund, received money).\n");
-        builder.append("2. amount is a number in yuan, always positive. If no amount is mentioned, use 0.\n");
+        builder.append("2. amount is a positive number in the units of the chosen currency. If no amount is mentioned, use 0.\n");
         builder.append("3. category must be one of the listed paths, written exactly as listed (use the child when it fits).\n");
         builder.append("4. date must be resolved from relative words (today/yesterday/the day before/前天/上周五) and formatted yyyy-MM-dd; default today.\n");
-        builder.append("5. note is the user's sentence, copied verbatim.\n");
-        builder.append("6. ledger and account must be chosen from the lists; if unsure, use your best match.\n");
+        builder.append("5. time must be 24-hour HH:mm:ss. Resolve 上午/下午/晚上/中午/点半 and clock times; default to the current time when not mentioned.\n");
+        builder.append("6. currency must be an ISO code from the Currencies list. Use the currency explicitly mentioned (美元/欧元/日元/港元/澳元/人民币 etc.); otherwise use the chosen ledger's currency.\n");
+        builder.append("7. tags must be an array of existing tag names from the Tags list; use [] when none is mentioned or no listed tag matches.\n");
+        builder.append("8. ledger and account must be chosen from the lists; if unsure, use your best match.\n");
+        builder.append("9. note is the user's sentence, copied verbatim.\n");
         builder.append("Reply with ONLY a JSON object, no markdown:\n");
-        builder.append("{\"type\":\"expense\",\"amount\":35.5,\"category\":\"餐饮/午餐\",\"ledger\":\"日常账本\",\"account\":\"现金\",\"date\":\"2026-12-06\",\"note\":\"今天午饭花了35\"}");
+        builder.append("{\"type\":\"expense\",\"amount\":35.5,\"category\":\"餐饮/午餐\",\"ledger\":\"日常账本\","
+                + "\"account\":\"现金\",\"currency\":\"CNY\",\"date\":\"2026-12-06\",\"time\":\"18:25:00\","
+                + "\"tags\":[\"出差\"],\"note\":\"今天晚上6点25分午饭花了35\"}");
         return builder.toString();
     }
 
     private List<String> ledgerNames() {
         List<String> names = new ArrayList<>();
         for (Ledger ledger : ledgerRepo.all()) {
-            names.add(ledger.name);
+            String code = ledger.currency == null || ledger.currency.isEmpty()
+                    ? "CNY" : ledger.currency;
+            names.add(ledger.name + " (" + code + ")");
         }
         return names;
+    }
+
+    private List<String> currencyNames() {
+        List<String> names = new ArrayList<>();
+        for (Currency currency : currencyRepo.all()) {
+            names.add(currency.name + " (" + currency.code + ")");
+        }
+        return names;
+    }
+
+    private List<String> existingTagNames() {
+        List<String> names = new ArrayList<>();
+        for (Tag tag : tagRepo.all()) {
+            names.add(tag.name);
+        }
+        return names;
+    }
+
+    private String clockString(long time) {
+        return new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date(time));
     }
 
     private List<String> accountNames() {
@@ -338,23 +474,54 @@ public final class QuickRecordService {
         return Dates.day(time);
     }
 
-    private long parseDate(String text) {
-        if (text != null) {
-            String value = text.trim();
-            if (value.length() >= 10) {
-                long day = Dates.parseDay(value.substring(0, 10));
-                if (day >= 0) {
-                    Calendar calendar = Calendar.getInstance();
-                    calendar.setTimeInMillis(day);
-                    Calendar now = Calendar.getInstance();
-                    calendar.set(Calendar.HOUR_OF_DAY, now.get(Calendar.HOUR_OF_DAY));
-                    calendar.set(Calendar.MINUTE, now.get(Calendar.MINUTE));
-                    calendar.set(Calendar.SECOND, now.get(Calendar.SECOND));
-                    return calendar.getTimeInMillis();
-                }
+    /** 把日期和可选的时间拼成时间戳；没给时间时沿用当前时分秒。 */
+    private long parseDateTime(String dateText, String timeText) {
+        Calendar calendar = Calendar.getInstance();
+        String date = dateText == null ? "" : dateText.trim();
+        String time = timeText == null ? "" : timeText.trim();
+        long day = -1;
+        if (date.length() >= 10) {
+            day = Dates.parseDay(date.substring(0, 10));
+            if (day >= 0) {
+                calendar.setTimeInMillis(day);
+            }
+            if (time.isEmpty() && date.length() > 10) {
+                time = date.substring(10).trim();
             }
         }
-        return Math.max(System.currentTimeMillis(), Period.dayStart(System.currentTimeMillis()));
+        int[] clock = parseClock(time);
+        if (clock != null) {
+            calendar.set(Calendar.HOUR_OF_DAY, clock[0]);
+            calendar.set(Calendar.MINUTE, clock[1]);
+            calendar.set(Calendar.SECOND, clock[2]);
+            calendar.set(Calendar.MILLISECOND, 0);
+        } else if (day >= 0) {
+            // 只改了日期：保留当前的时分秒，和系统日期选择器的习惯一致
+            Calendar now = Calendar.getInstance();
+            calendar.set(Calendar.HOUR_OF_DAY, now.get(Calendar.HOUR_OF_DAY));
+            calendar.set(Calendar.MINUTE, now.get(Calendar.MINUTE));
+            calendar.set(Calendar.SECOND, now.get(Calendar.SECOND));
+        }
+        return calendar.getTimeInMillis();
+    }
+
+    /** HH:mm / HH:mm:ss → [时, 分, 秒]，格式不对返回 null */
+    private static int[] parseClock(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return null;
+        }
+        Matcher matcher = Pattern.compile("(\\d{1,2}):(\\d{1,2})(?::(\\d{1,2}))?")
+                .matcher(text);
+        if (!matcher.find()) {
+            return null;
+        }
+        int hour = Integer.parseInt(matcher.group(1));
+        int minute = Integer.parseInt(matcher.group(2));
+        int second = matcher.group(3) == null ? 0 : Integer.parseInt(matcher.group(3));
+        if (hour > 23 || minute > 59 || second > 59) {
+            return null;
+        }
+        return new int[]{hour, minute, second};
     }
 
     /** 模型偶尔会包一层 ```json，这里只取第一个 { 到最后一个 } */
@@ -377,9 +544,10 @@ public final class QuickRecordService {
         return value.trim().toLowerCase(Locale.ROOT).replace(" ", "");
     }
 
-    /** 供 AI 工具复用：按名字记一笔 */
+    /** 供 AI 工具复用：按名字记一笔，支持币种、时间与标签 */
     public long addByNames(String type, long amountCents, String categoryName, String ledgerName,
-                           String accountName, String date, String note) {
+                           String accountName, String date, String time, String currency,
+                           String tags, String note) {
         Draft draft = new Draft();
         draft.type = "income".equals(type) ? "income" : "expense";
         draft.amountCents = amountCents;
@@ -391,14 +559,17 @@ public final class QuickRecordService {
         Ledger ledger = resolveLedger(ledgerName);
         draft.ledgerId = ledger == null ? Prefs.get(context).ledgerId() : ledger.id;
         draft.ledgerName = ledger == null ? "" : ledger.name;
-        draft.currency = ledger == null ? "CNY" : ledger.currency;
+        String ledgerCurrency = ledger == null || ledger.currency == null || ledger.currency.isEmpty()
+                ? "CNY" : ledger.currency;
+        draft.currency = resolveCurrency(currency, ledgerCurrency);
         Account account = resolveAccount(accountName);
         if (account != null) {
             draft.accountId = account.id;
             draft.accountName = account.name;
         }
-        draft.happenedAt = parseDate(date);
+        draft.happenedAt = parseDateTime(date, time);
         draft.note = note == null ? "" : note;
-        return save(draft, new ArrayList<>());
+        resolveTags(draft, tags);
+        return save(draft, draft.tagIds);
     }
 }

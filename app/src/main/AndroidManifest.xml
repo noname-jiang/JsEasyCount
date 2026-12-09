@@ -61,8 +61,6 @@
             android:name=".ui.record.RecordActivity"
             android:windowSoftInputMode="adjustResize" />
 
-        <activity android:name=".ui.detail.TransactionDetailActivity" />
-
         <activity
             android:name=".ui.search.SearchActivity"
             android:windowSoftInputMode="adjustResize" />

@@ -11,6 +11,7 @@ import android.content.Context;
 import com.jseasycount.App;
 import com.jseasycount.data.entity.Account;
 import com.jseasycount.data.entity.Category;
+import com.jseasycount.data.entity.Currency;
 import com.jseasycount.data.entity.Ledger;
 import com.jseasycount.data.entity.Tag;
 import com.jseasycount.data.model.BudgetState;
@@ -19,6 +20,7 @@ import com.jseasycount.data.model.TxRow;
 import com.jseasycount.data.repo.AccountRepository;
 import com.jseasycount.data.repo.BudgetRepository;
 import com.jseasycount.data.repo.CategoryRepository;
+import com.jseasycount.data.repo.CurrencyRepository;
 import com.jseasycount.data.repo.LedgerRepository;
 import com.jseasycount.data.repo.TagRepository;
 import com.jseasycount.domain.Currencies;
@@ -103,13 +105,16 @@ public final class AiTools {
                             "limit", "integer", "最多返回条数，默认 20，上限 50")));
 
             tools.put(function("add_transaction",
-                    "记一笔支出或收入。分类、账户、账本都用名称，本机会做匹配。",
+                    "记一笔支出或收入。分类、账户、账本、币种都用名称或代码，本机会做匹配；支持时间与已有标签。",
                     params(new String[]{"amount", "category"},
-                            "amount", "number", "金额，单位元，正数",
+                            "amount", "number", "金额，正数；单位与 currency 一致",
                             "type", "string", "expense 或 income，默认 expense",
                             "category", "string", "分类名或「父/子」路径，如 餐饮/午餐",
                             "note", "string", "备注，默认空",
                             "date", "string", "日期 yyyy-MM-dd，默认今天",
+                            "time", "string", "时间 HH:mm 或 HH:mm:ss，默认当前时间",
+                            "currency", "string", "币种代码或名称，如 USD / 美元；默认账本币种",
+                            "tags", "string", "标签名称，多个用逗号分隔；只接受已有标签",
                             "ledger", "string", "账本名称，默认当前账本",
                             "account", "string", "账户名称，默认上次使用的账户")));
 
@@ -119,6 +124,9 @@ public final class AiTools {
                             "kind", "string", "expense 或 income，默认 expense")));
 
             tools.put(function("list_ledgers", "列出所有账本及其币种。",
+                    params(new String[]{})));
+
+            tools.put(function("list_currencies", "列出所有币种、符号以及折算人民币的汇率。",
                     params(new String[]{})));
 
             tools.put(function("list_accounts", "列出所有账户与余额。",
@@ -190,6 +198,8 @@ public final class AiTools {
                     return categories(args);
                 case "list_ledgers":
                     return ledgers();
+                case "list_currencies":
+                    return currencies();
                 case "list_accounts":
                     return accounts();
                 case "list_tags":
@@ -292,13 +302,17 @@ public final class AiTools {
         long cents = Math.round(amount * 100);
         long id = records.addByNames(args.optString("type", "expense"), cents, category,
                 args.optString("ledger", ""), args.optString("account", ""),
-                args.optString("date", ""), args.optString("note", ""));
+                args.optString("date", ""), args.optString("time", ""),
+                args.optString("currency", ""), args.optString("tags", ""),
+                args.optString("note", ""));
         UiState.bumpData();
         JSONObject result = new JSONObject();
         result.put("ok", true);
         result.put("id", id);
         result.put("amount", Money.plain(cents));
         result.put("category", category);
+        result.put("currency", args.optString("currency", ""));
+        result.put("tags", args.optString("tags", ""));
         result.put("message", "已记账，界面会自动刷新");
         return result.toString();
     }
@@ -335,6 +349,23 @@ public final class AiTools {
             list.put(item);
         }
         JSONObject result = new JSONObject();
+        result.put("items", list);
+        return result.toString();
+    }
+
+    private String currencies() throws JSONException {
+        JSONArray list = new JSONArray();
+        for (Currency currency : new CurrencyRepository().all()) {
+            JSONObject item = new JSONObject();
+            item.put("code", currency.code);
+            item.put("name", currency.name);
+            item.put("symbol", Currencies.symbol(currency.code));
+            item.put("rate_to_cny", currency.rateToCny);
+            item.put("preset", currency.preset);
+            list.put(item);
+        }
+        JSONObject result = new JSONObject();
+        result.put("base", "CNY");
         result.put("items", list);
         return result.toString();
     }

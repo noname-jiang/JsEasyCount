@@ -40,6 +40,7 @@ import com.jseasycount.ui.BaseActivity;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
 import com.jseasycount.ui.currency.CurrencyPickerDialog;
+import com.jseasycount.ui.widget.TimeSecondPickerDialog;
 import com.jseasycount.util.AppExecutors;
 import com.jseasycount.util.Prefs;
 
@@ -77,6 +78,9 @@ public class RecordActivity extends BaseActivity {
 
     private long happenedAt = System.currentTimeMillis();
 
+    /** 用户已经手动改过日期/时间，异步加载旧流水时不要把它覆盖回去 */
+    private boolean timeEdited;
+
     private final List<Long> tagIds = new ArrayList<>();
 
     /** 是否不计入收支统计：默认记入，转账恒为不记入。 */
@@ -94,8 +98,6 @@ public class RecordActivity extends BaseActivity {
     private Ledger ledger;
 
     private List<Category> parents = new ArrayList<>();
-
-    private Long parentBrowsing;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -120,12 +122,14 @@ public class RecordActivity extends BaseActivity {
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnMore.setOnClickListener(v -> showMore());
 
-        loadLedger();
-        loadAccounts();
-        loadCategories();
         if (editingId > 0) {
+            // 编辑已有流水：先读回流水（含它所属的账本），再按流水的账本/类型加载分类、账户，
+            // 避免先按当前账本加载一轮又被覆盖，跨账本编辑时出现短暂错位。
             loadTransaction();
         } else {
+            loadLedger();
+            loadAccounts();
+            loadCategories();
             Long defaultAccount = Prefs.get(this).defaultAccount(type);
             if (defaultAccount > 0) {
                 accountId = defaultAccount;
@@ -186,9 +190,7 @@ public class RecordActivity extends BaseActivity {
             List<Category> loaded = categoryRepo.parents(type);
             AppExecutors.get().mainHandler().post(() -> {
                 parents = loaded;
-                if (parentBrowsing == null) {
-                    adapter.submit(loaded);
-                }
+                adapter.submit(loaded);
             });
         });
     }
@@ -207,7 +209,9 @@ public class RecordActivity extends BaseActivity {
                 categoryId = tx.categoryId;
                 accountId = tx.accountId;
                 toAccountId = tx.toAccountId;
-                happenedAt = tx.happenedAt;
+                if (!timeEdited) {
+                    happenedAt = tx.happenedAt;
+                }
                 txCurrency = tx.currency == null || tx.currency.isEmpty() ? "CNY" : tx.currency;
                 // 转账本身不计入统计，回到支出/收入时按“记入”处理，避免状态串味
                 excludeFromStats = tx.excludeFromStats && !"transfer".equals(tx.type);
@@ -244,7 +248,6 @@ public class RecordActivity extends BaseActivity {
         binding.categoryGrid.setVisibility(transfer ? View.GONE : View.VISIBLE);
         binding.categoryHint.setVisibility(transfer ? View.GONE : View.VISIBLE);
         binding.transferSection.setVisibility(transfer ? View.VISIBLE : View.GONE);
-        parentBrowsing = null;
         loadCategories();
         updateChipLabels();
     }
@@ -307,18 +310,11 @@ public class RecordActivity extends BaseActivity {
     }
 
     private void pickTime() {
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(happenedAt);
-        new android.app.TimePickerDialog(this, (view, hour, minute) -> {
-            Calendar picked = Calendar.getInstance();
-            picked.setTimeInMillis(happenedAt);
-            picked.set(Calendar.HOUR_OF_DAY, hour);
-            picked.set(Calendar.MINUTE, minute);
-            picked.set(Calendar.SECOND, 0);
-            picked.set(Calendar.MILLISECOND, 0);
-            happenedAt = picked.getTimeInMillis();
+        TimeSecondPickerDialog.show(this, happenedAt, picked -> {
+            timeEdited = true;
+            happenedAt = picked;
             updateChipLabels();
-        }, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE), true).show();
+        });
     }
 
     private void pickDate() {
@@ -328,6 +324,7 @@ public class RecordActivity extends BaseActivity {
             Calendar picked = Calendar.getInstance();
             picked.setTimeInMillis(happenedAt);
             picked.set(y, m, d);
+            timeEdited = true;
             happenedAt = picked.getTimeInMillis();
             updateChipLabels();
         }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH),
@@ -394,12 +391,11 @@ public class RecordActivity extends BaseActivity {
         Calendar calendar = Calendar.getInstance();
         calendar.setTimeInMillis(happenedAt);
         String label = L10n.monthDay(happenedAt);
-        if (happenedAt >= Period.dayStart(System.currentTimeMillis())) {
+        if (Period.dayStart(happenedAt) == Period.dayStart(System.currentTimeMillis())) {
             label = L10n.s(R.string.today);
         }
         binding.chipDate.setText(label);
-        binding.chipTime.setText(new java.text.SimpleDateFormat("HH:mm",
-                java.util.Locale.getDefault()).format(new java.util.Date(happenedAt)));
+        binding.chipTime.setText(L10n.timeWithSeconds(happenedAt));
 
         if (tagNames != null && !tagNames.isEmpty()) {
             binding.chipTag.setText(tagNames.size() == 1 ? tagNames.get(0)
@@ -419,16 +415,14 @@ public class RecordActivity extends BaseActivity {
     }
 
     private void onCategoryPicked(Category category) {
-        boolean secondTap = parentBrowsing != null && parentBrowsing == category.id;
-        // 第一次点击：直接选中父分类
+        // 已经是当前选中的父分类时，再点一次直接进子分类选择；
+        // 取消子分类弹窗后 categoryId 仍指向该父分类，所以下次点击也能一次打开。
+        boolean alreadySelected = categoryId != null && categoryId == category.id;
         categoryId = category.id;
         adapter.setSelected(category.id);
-        if (!secondTap) {
-            parentBrowsing = category.id;
+        if (!alreadySelected) {
             return;
         }
-        // 第二次点击同一个父分类：弹窗选择子分类
-        parentBrowsing = null;
         AppExecutors.get().query().execute(() -> {
             List<Category> children = categoryRepo.children(category.id);
             AppExecutors.get().mainHandler().post(() -> {

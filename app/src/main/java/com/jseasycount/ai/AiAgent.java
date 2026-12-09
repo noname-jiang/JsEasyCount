@@ -90,7 +90,7 @@ public final class AiAgent {
 
     private JSONObject systemMessage() {
         Ledger ledger = new LedgerRepository().first();
-        String today = new SimpleDateFormat("yyyy-MM-dd EEEE", Locale.US).format(new Date());
+        String today = new SimpleDateFormat("yyyy-MM-dd EEEE HH:mm:ss", Locale.US).format(new Date());
         boolean chinese = "zh".equals(L10n.locale().getLanguage());
         StringBuilder builder = new StringBuilder();
         builder.append("You are the built-in assistant of JsEasyCount, a personal finance app.\n");
@@ -100,11 +100,14 @@ public final class AiAgent {
                     .append(ledger.currency).append(").\n");
         }
         builder.append("You can call tools to read or modify the app's data: summaries, transactions, categories, ")
-                .append("accounts, tags, budgets, and you can navigate the UI with open_screen.\n");
+                .append("accounts, tags, budgets, currencies, and you can navigate the UI with open_screen.\n");
         builder.append("Guidelines:\n");
         builder.append("1. Always use tools to get real numbers; never invent data.\n");
-        builder.append("2. Amounts are in yuan; format money like 1,234.50 with the currency symbol.\n");
-        builder.append("3. When the user asks to record something, call add_transaction directly.\n");
+        builder.append("2. Ledger totals use the ledger's currency, but a transaction may use a different one. ")
+                .append("When the user mentions a currency (USD/美元, EUR/欧元, JPY/日元, HKD/港元, AUD/澳元...), ")
+                .append("pass it as currency; otherwise the ledger currency applies. Format money with its symbol.\n");
+        builder.append("3. When the user asks to record something, call add_transaction directly and resolve ")
+                .append("date/time from relative words (昨天, 上周五, 上午/下午/晚上, 点半) and tags from existing tags.\n");
         builder.append("4. Keep answers short and concrete; list at most 5 rows unless asked for more.\n");
         builder.append("5. If a tool returns an error, explain it briefly and suggest what to fix.\n");
         builder.append("6. Reply in ").append(chinese ? "Simplified Chinese" : "English").append(".\n");

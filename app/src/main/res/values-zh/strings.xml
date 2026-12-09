@@ -122,8 +122,8 @@
     <string name="income_expense_summary">收入 %1$s  ·  支出 %2$s</string>
 
     <!-- Me -->
-    <string name="section_ledger">账本</string>
-    <string name="section_features">功能管理</string>
+    <string name="section_ledger">记账</string>
+    <string name="section_features">其他</string>
     <string name="section_about">关于</string>
     <string name="row_account_sub">现金、银行卡、信用卡等</string>
     <string name="row_data_sub">备份、CSV 导入导出</string>
@@ -131,6 +131,13 @@
     <string name="row_tag_sub">跨分类标记「出差」「报销」</string>
     <string name="row_appearance_sub">深色模式、字号、语言</string>
     <string name="about_title">关于 姜易记账</string>
+    <string name="support_me">支持我</string>
+    <string name="support_sub">GitHub · 给个项目点个 Star</string>
+    <string name="support_message">姜易记账是一个完全开源、无广告、数据只留在这台手机上的记账应用。\n\n如果它帮你把账记清楚了，欢迎到 GitHub 给项目点一个 Star，或把它推荐给需要的朋友。你的每一个 Star，都是继续更新下去的动力。</string>
+    <string name="support_github">去 GitHub 点 Star</string>
+    <string name="support_later">以后再说</string>
+    <string name="support_no_browser">没有找到可用的浏览器</string>
+    <string name="about_github_url" translatable="false">https://github.com/noname-jiang/JsEasyCount</string>
     <string name="about_version">版本 %1$s</string>
     <string name="developer_name">Noname Jiang</string>
     <string name="about_developer">开发者：%1$s</string>
@@ -325,15 +332,10 @@
     <string name="cat_invest_income">投资收益</string>
     <string name="cat_other_income">其他收入</string>
 
-    <!-- Transaction detail -->
-    <string name="tx_detail">流水详情</string>
+    <!-- 搜索 / 筛选字段名 -->
     <string name="field_type">类型</string>
     <string name="field_category">分类</string>
     <string name="field_account">账户</string>
-    <string name="field_to_account">转入</string>
-    <string name="field_time">时间</string>
-    <string name="field_note">备注</string>
-    <string name="field_counted">计入统计</string>
     <string name="uncategorized">未分类</string>
 
     <!-- Search / filter -->
@@ -398,13 +400,15 @@
     <string name="ondevice_online_off">已启用端侧模型，下面的在线接口与模型配置暂不生效</string>
     <string name="ondevice_note">· 模型资源不随安装包提供，点「下载」从官方仓库获取。\n· 下载完成后即可离线记账，不再需要联网。\n· 目前只支持 MNN-Pocket-0.3B（约 173 MB），保存在应用私有目录，卸载应用时一并删除。</string>
 
+    <string name="time_picker_title">修改时间</string>
+    <string name="time_unit_hour">时</string>
+    <string name="time_unit_minute">分</string>
+    <string name="time_unit_second">秒</string>
+    <string name="quick_record_currency">币种</string>
+    <string name="category_parent_self">直接记在「%1$s」</string>
+    <string name="no_category">还没有分类，先去「分类管理」添加</string>
     <string name="quick_record_hint">今天午饭花了20现金</string>
     <string name="quick_record_parsing">正在解析…</string>
-    <string name="quick_record_ledger">账本</string>
-    <string name="quick_record_category">分类</string>
-    <string name="quick_record_amount">金额</string>
-    <string name="quick_record_date">日期</string>
-    <string name="quick_record_time">时间</string>
     <string name="quick_record_edit_amount">编辑金额</string>
     <string name="quick_record_edit_date">编辑日期</string>
     <string name="quick_record_edit_time">编辑时间</string>
@@ -418,7 +422,9 @@
     <string name="quick_record_note">原文会作为备注保存。</string>
     <string name="quick_record_ai_button">AI 记账</string>
     <string name="quick_record_pick_category">选择分类</string>
+    <string name="quick_record_category_placeholder">分类</string>
     <string name="quick_record_pick_ledger">选择账本</string>
+    <string name="quick_record_amount_placeholder">¥0.00</string>
 
     <!-- 桌面长按图标的快捷方式 -->
     <string name="shortcut_record_short">普通记账</string>
@@ -449,12 +455,6 @@
     <string name="ai_need_base_url">请填写接口地址</string>
     <string name="ai_need_key">请填写 API Key</string>
     <string name="ai_need_model">请填写模型名称</string>
-
-    <!-- 流水详情内联编辑 -->
-    <string name="field_date">日期</string>
-    <string name="add_note">点击添加备注</string>
-    <string name="add_tags">点击添加标签</string>
-    <string name="detail_row_hint">点击任意一行即可修改，改完自动保存。</string>
 
     <!-- 数据管理：账单与备份 -->
     <string name="data_import_export">账单导入 / 导出</string>

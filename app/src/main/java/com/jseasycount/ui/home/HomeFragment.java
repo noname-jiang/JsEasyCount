@@ -46,8 +46,8 @@ import com.jseasycount.domain.Money;
 import com.jseasycount.domain.Period;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
-import com.jseasycount.ui.detail.TransactionDetailActivity;
 import com.jseasycount.ui.ledger.LedgerManageActivity;
+import com.jseasycount.ui.record.RecordActivity;
 import com.jseasycount.ui.search.SearchActivity;
 import com.jseasycount.util.AppExecutors;
 
@@ -460,7 +460,7 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
 
     @Override
     public void onTxClick(TxRow row) {
-        Intent intent = new Intent(requireContext(), TransactionDetailActivity.class);
+        Intent intent = new Intent(requireContext(), RecordActivity.class);
         intent.putExtra("id", row.tx.id);
         startActivity(intent);
     }
@@ -619,19 +619,13 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
         AlertDialog dialog = new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.budget_settings)
                 .setView(binding.getRoot())
-                .setNegativeButton(R.string.cancel, null)
-                .setNeutralButton(R.string.delete_budget, null)
-                .setPositiveButton(R.string.save, null)
                 .create();
 
         final Runnable reload = () -> AppExecutors.get().query().execute(() -> {
             BudgetState loaded = repo.state(ledgerId, current[0], current[1], monthStartDay);
             AppExecutors.get().mainHandler().post(() -> {
                 bindBudget(binding, loaded, currency);
-                if (dialog.getButton(AlertDialog.BUTTON_NEUTRAL) != null) {
-                    dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
-                            .setVisibility(loaded.base > 0 ? View.VISIBLE : View.GONE);
-                }
+                binding.btnDeleteBudget.setVisibility(loaded.base > 0 ? View.VISIBLE : View.GONE);
             });
         });
 
@@ -645,7 +639,8 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
 
         dialog.setOnShowListener(d -> {
             reload.run();
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v ->
+            binding.btnCancelBudget.setOnClickListener(v -> dialog.dismiss());
+            binding.btnDeleteBudget.setOnClickListener(v ->
                     AppExecutors.get().disk().execute(() -> {
                         repo.delete(ledgerId, current[0], current[1]);
                         AppExecutors.get().mainHandler().post(() -> {
@@ -657,7 +652,7 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
                             dialog.dismiss();
                         });
                     }));
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            binding.btnSaveBudget.setOnClickListener(v -> {
                 long amount = Money.parse(binding.amountInput.getText().toString());
                 boolean carry = binding.carrySwitch.isChecked();
                 AppExecutors.get().disk().execute(() -> {

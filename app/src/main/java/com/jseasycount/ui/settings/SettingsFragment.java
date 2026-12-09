@@ -6,7 +6,9 @@
 
 package com.jseasycount.ui.settings;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -26,15 +28,17 @@ import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
 import com.jseasycount.ui.account.AccountManageActivity;
 import com.jseasycount.ui.ai.AiSettingsActivity;
+import com.jseasycount.ui.category.CategoryManageActivity;
 import com.jseasycount.ui.currency.CurrencyManageActivity;
 import com.jseasycount.ui.data.DataManagementActivity;
 import com.jseasycount.ui.ledger.LedgerManageActivity;
+import com.jseasycount.ui.tag.TagManageActivity;
 import com.jseasycount.util.AppExecutors;
 import com.jseasycount.util.L10n;
 
 /**
- * 设置：账本 / 功能管理（智能记账、分类、标签、数据、外观）/ 关于。
- * 只作为各项功能的入口，页头不再展示当前账本信息（账本名放在「账本管理」这一行的小字里）。
+ * 设置：「记账」放账本 / 币种 / 账户 / 分类 / 标签，「其他」放智能记账 / 数据 / 外观，
+ * 「关于」放版本信息与「支持我」。
  */
 public class SettingsFragment extends Fragment {
 
@@ -84,13 +88,13 @@ public class SettingsFragment extends Fragment {
         content.addView(header());
 
         content.addView(sectionTitle(R.string.section_ledger));
-        content.addView(card(ledgerRow(), currencyRow(), accountRow()));
+        content.addView(card(ledgerRow(), currencyRow(), accountRow(), categoryRow(), tagRow()));
 
         content.addView(sectionTitle(R.string.section_features));
-        content.addView(card(aiRow(), categoryRow(), tagRow(), dataRow(), appearanceRow()));
+        content.addView(card(aiRow(), dataRow(), appearanceRow()));
 
         content.addView(sectionTitle(R.string.section_about));
-        content.addView(card(aboutRow()));
+        content.addView(card(aboutRow(), supportRow()));
     }
 
     private TextView sectionTitle(int textRes) {
@@ -163,14 +167,12 @@ public class SettingsFragment extends Fragment {
 
     private View categoryRow() {
         return row(L10n.s(R.string.category_manage), L10n.s(R.string.row_category_sub), v ->
-                startActivity(new Intent(requireContext(),
-                        com.jseasycount.ui.category.CategoryManageActivity.class)));
+                startActivity(new Intent(requireContext(), CategoryManageActivity.class)));
     }
 
     private View tagRow() {
         return row(L10n.s(R.string.tag_manage), L10n.s(R.string.row_tag_sub), v ->
-                startActivity(new Intent(requireContext(),
-                        com.jseasycount.ui.tag.TagManageActivity.class)));
+                startActivity(new Intent(requireContext(), TagManageActivity.class)));
     }
 
     private View appearanceRow() {
@@ -190,6 +192,36 @@ public class SettingsFragment extends Fragment {
                                 + L10n.s(R.string.about_privacy))
                         .setPositiveButton(R.string.confirm, null)
                         .show());
+    }
+
+    private View supportRow() {
+        return row(L10n.s(R.string.support_me), L10n.s(R.string.support_sub), v -> {
+            View content = LayoutInflater.from(requireContext())
+                    .inflate(R.layout.dialog_support, binding.content, false);
+            ((TextView) content.findViewById(R.id.supportMessage))
+                    .setText(L10n.s(R.string.support_message));
+            androidx.appcompat.app.AlertDialog dialog =
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                            .setTitle(L10n.s(R.string.support_me))
+                            .setView(content)
+                            .create();
+            content.findViewById(R.id.btnSupportLater)
+                    .setOnClickListener(v1 -> dialog.dismiss());
+            content.findViewById(R.id.btnSupportGithub).setOnClickListener(v1 -> {
+                dialog.dismiss();
+                openProjectPage();
+            });
+            dialog.show();
+        });
+    }
+
+    private void openProjectPage() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse(L10n.s(R.string.about_github_url))));
+        } catch (ActivityNotFoundException e) {
+            UiKit.toast(requireContext(), R.string.support_no_browser);
+        }
     }
 
     /** 版本号取自安装包，避免文案与构建配置脱节 */

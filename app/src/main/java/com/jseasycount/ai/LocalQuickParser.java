@@ -11,15 +11,19 @@ import android.content.Context;
 import com.jseasycount.data.entity.Account;
 import com.jseasycount.data.entity.Category;
 import com.jseasycount.data.entity.Ledger;
+import com.jseasycount.data.entity.Tag;
 import com.jseasycount.data.repo.AccountRepository;
 import com.jseasycount.data.repo.CategoryRepository;
 import com.jseasycount.data.repo.LedgerRepository;
+import com.jseasycount.data.repo.TagRepository;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import com.jseasycount.util.Dates;
@@ -40,7 +44,22 @@ public final class LocalQuickParser {
     };
 
     /** 金额后面常跟的单位/动作词，用来在多个数字里挑出真正的金额 */
-    private static final String[] AMOUNT_SUFFIX = {"元", "块", "圆", "rmb", "RMB", "¥", "￥"};
+    private static final String[] AMOUNT_SUFFIX = {
+            "元", "块", "圆", "美元", "美金", "欧元", "英镑", "日元", "港元", "港币",
+            "澳元", "rmb", "RMB", "usd", "USD", "¥", "￥", "$", "€", "£"
+    };
+
+    /** 各币种常见说法；顺序很重要，「日元」「港元」等要先于只含「元」的人民币 */
+    private static final String[][] CURRENCY_HINTS = {
+            {"美元", "USD"}, {"美金", "USD"}, {"usd", "USD"}, {"us$", "USD"}, {"$", "USD"},
+            {"欧元", "EUR"}, {"eur", "EUR"}, {"€", "EUR"},
+            {"英镑", "GBP"}, {"gbp", "GBP"}, {"£", "GBP"},
+            {"日元", "JPY"}, {"日币", "JPY"}, {"jpy", "JPY"}, {"円", "JPY"},
+            {"港元", "HKD"}, {"港币", "HKD"}, {"hkd", "HKD"},
+            {"澳元", "AUD"}, {"aud", "AUD"},
+            {"人民币", "CNY"}, {"cny", "CNY"}, {"rmb", "CNY"}, {"¥", "CNY"}, {"￥", "CNY"},
+            {"块", "CNY"}, {"元", "CNY"},
+    };
 
     private static final Pattern NUMBER = Pattern.compile("(\\d+(?:\\.\\d{1,2})?)");
 
@@ -82,7 +101,24 @@ public final class LocalQuickParser {
                 json.put("amount", amount);
             }
             json.put("date", dateString(date(text)));
+            String time = time(text);
+            if (!time.isEmpty()) {
+                json.put("time", time);
+            }
             json.put("note", text);
+
+            String currency = currency(text);
+            if (!currency.isEmpty()) {
+                json.put("currency", currency);
+            }
+            List<String> tags = tags(context, text);
+            if (!tags.isEmpty()) {
+                JSONArray tagArray = new JSONArray();
+                for (String tag : tags) {
+                    tagArray.put(tag);
+                }
+                json.put("tags", tagArray);
+            }
 
             Category category = matchCategory(context, type, text);
             if (category != null) {
@@ -125,11 +161,13 @@ public final class LocalQuickParser {
                 continue;
             }
             int end = matcher.end();
-            String after = text.substring(end, Math.min(text.length(), end + 2));
-            // 排除日期与时段里的数字：12月、8日、3点、7:30
+            String after = text.substring(end, Math.min(text.length(), end + 3));
+            String before = text.substring(Math.max(0, matcher.start() - 1), matcher.start());
+            // 排除日期与时段里的数字：12月、8日、3点、7:30（包括冒号后面的分钟/秒）
             if (after.startsWith("月") || after.startsWith("日") || after.startsWith("号")
                     || after.startsWith("点") || after.startsWith("时")
-                    || after.startsWith(":") || after.startsWith("：")) {
+                    || after.startsWith(":") || after.startsWith("：")
+                    || before.endsWith(":") || before.endsWith("：")) {
                 continue;
             }
             if (value >= 1900 && value <= 2100 && after.startsWith("年")) {
@@ -151,7 +189,7 @@ public final class LocalQuickParser {
                 continue;
             }
             int end = matcher.end();
-            String after = text.substring(end, Math.min(text.length(), end + 2));
+            String after = text.substring(end, Math.min(text.length(), end + 3));
             if (after.startsWith("月") || after.startsWith("日") || after.startsWith("号")
                     || after.startsWith("点") || after.startsWith("时")
                     || after.startsWith(":") || after.startsWith("：")) {
@@ -270,6 +308,84 @@ public final class LocalQuickParser {
 
     private static String dateString(long time) {
         return Dates.day(time);
+    }
+
+    // ---- 时间 / 币种 / 标签 ----
+
+    /** 从「18:25」「下午3点半」「晚上8点20分」里取时间，输出 HH:mm:ss */
+    static String time(String text) {
+        Matcher clock = Pattern.compile("(\\d{1,2}):(\\d{1,2})(?::(\\d{1,2}))?").matcher(text);
+        if (clock.find()) {
+            int hour = (int) safeDouble(clock.group(1));
+            int minute = (int) safeDouble(clock.group(2));
+            int second = clock.group(3) == null ? 0 : (int) safeDouble(clock.group(3));
+            if (validClock(hour, minute, second)) {
+                return formatClock(hour, minute, second);
+            }
+        }
+
+        Matcher spoken = Pattern.compile(
+                "(\\d{1,2})\\s*点\\s*(?:(半)|(\\d{1,2})\\s*分?)?(?:\\s*(\\d{1,2})\\s*秒)?")
+                .matcher(text);
+        if (!spoken.find()) {
+            return "";
+        }
+        int hour = (int) safeDouble(spoken.group(1));
+        int minute = spoken.group(2) != null ? 30
+                : (spoken.group(3) == null ? 0 : (int) safeDouble(spoken.group(3)));
+        int second = spoken.group(4) == null ? 0 : (int) safeDouble(spoken.group(4));
+        String prefix = text.substring(Math.max(0, spoken.start() - 3), spoken.start());
+        if ((prefix.contains("下午") || prefix.contains("晚上") || prefix.contains("傍晚"))
+                && hour < 12) {
+            hour += 12;
+        } else if (prefix.contains("中午") && hour < 11) {
+            hour += 12;
+        } else if ((prefix.contains("凌晨") || prefix.contains("上午") || prefix.contains("早上"))
+                && hour == 12) {
+            hour = 0;
+        }
+        if (!validClock(hour, minute, second)) {
+            return "";
+        }
+        return formatClock(hour, minute, second);
+    }
+
+    private static boolean validClock(int hour, int minute, int second) {
+        return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 && second >= 0 && second <= 59;
+    }
+
+    private static String formatClock(int hour, int minute, int second) {
+        return String.format(Locale.US, "%02d:%02d:%02d", hour, minute, second);
+    }
+
+    /** 句子里明确指出币种时返回 ISO 代码；没提就返回空，交给账本币种兜底 */
+    static String currency(String text) {
+        String lower = text.toLowerCase(Locale.ROOT);
+        for (String[] hint : CURRENCY_HINTS) {
+            if (text.contains(hint[0]) || lower.contains(hint[0].toLowerCase(Locale.ROOT))) {
+                return hint[1];
+            }
+        }
+        return "";
+    }
+
+    /** 只接受已存在的标签，避免一句话记账凭空造标签 */
+    private static List<String> tags(Context context, String text) {
+        List<String> result = new ArrayList<>();
+        String lower = text.toLowerCase(Locale.ROOT);
+        for (Tag tag : new TagRepository().all()) {
+            String name = tag.name == null ? "" : tag.name.trim();
+            if (name.isEmpty()) {
+                continue;
+            }
+            String lowerName = name.toLowerCase(Locale.ROOT);
+            if (text.contains(name) || text.contains("#" + name) || lower.contains(lowerName)) {
+                if (!result.contains(name)) {
+                    result.add(name);
+                }
+            }
+        }
+        return result;
     }
 
     // ---- 分类 / 账户 / 账本：句子里出现最长的名字就选它 ----

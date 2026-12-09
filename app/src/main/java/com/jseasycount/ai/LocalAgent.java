@@ -10,12 +10,15 @@ import android.content.Context;
 
 import com.jseasycount.data.entity.Account;
 import com.jseasycount.data.entity.Category;
+import com.jseasycount.data.entity.Currency;
 import com.jseasycount.data.entity.Ledger;
 import com.jseasycount.data.entity.Tag;
 import com.jseasycount.data.repo.AccountRepository;
 import com.jseasycount.data.repo.CategoryRepository;
+import com.jseasycount.data.repo.CurrencyRepository;
 import com.jseasycount.data.repo.LedgerRepository;
 import com.jseasycount.data.repo.TagRepository;
+import com.jseasycount.domain.Currencies;
 import com.jseasycount.domain.Money;
 import com.jseasycount.ui.UiState;
 import com.jseasycount.util.L10n;
@@ -23,7 +26,6 @@ import com.jseasycount.util.L10n;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -99,6 +101,10 @@ public final class LocalAgent {
         }
         if (t.contains("标签") || lower.contains("tag")) {
             return tagsText();
+        }
+        if (t.contains("币种") || t.contains("汇率") || lower.contains("currenc")
+                || lower.contains("exchange")) {
+            return currenciesText();
         }
         if (t.contains("账户") || lower.contains("account")) {
             return accountsText();
@@ -215,7 +221,7 @@ public final class LocalAgent {
             if (draft.amountCents <= 0) {
                 return t("没听出金额，说「午饭 20」这样就行。", "No amount found — try “lunch 20”.");
             }
-            records.save(draft, new ArrayList<>());
+            records.save(draft, draft.tagIds);
             UiState.bumpData();
             String category = draft.categoryName == null || draft.categoryName.isEmpty()
                     ? t("其他", "Other") : draft.categoryName;
@@ -367,6 +373,20 @@ public final class LocalAgent {
         return builder.toString();
     }
 
+    private String currenciesText() {
+        List<Currency> currencies = new CurrencyRepository().all();
+        if (currencies.isEmpty()) {
+            return t("还没有币种。", "No currencies yet.");
+        }
+        StringBuilder builder = new StringBuilder(t("币种（1 单位 ≈ 人民币）：", "Currencies (1 unit ≈ CNY): "));
+        for (Currency currency : currencies) {
+            builder.append('\n').append("· ").append(currency.name)
+                    .append(' ').append(Currencies.symbol(currency.code))
+                    .append(" · ").append(String.format(Locale.US, "%.2f", currency.rateToCny));
+        }
+        return builder.toString();
+    }
+
     private String accountsText() {
         StringBuilder builder = new StringBuilder(t("账户：", "Accounts: "));
         List<Account> accounts = new AccountRepository().visible();
@@ -414,18 +434,18 @@ public final class LocalAgent {
     private String capability() {
         if (chinese) {
             return "端侧模式：完全在本机处理，不联网。可以做这些事——\n"
-                    + "· 记账：「昨天打车 35 微信」「午饭 20」\n"
+                    + "· 记账：「昨天晚上8点半打车 35 美元 #出差」「午饭 20」\n"
                     + "· 查账：「这个月花了多少」「最近 5 笔」\n"
                     + "· 预算：「预算还剩多少」「预算设置 3000」\n"
-                    + "· 列表：「有哪些分类」「账户余额」\n"
+                    + "· 列表：「有哪些分类」「账户余额」「币种汇率」\n"
                     + "· 算式：「(120-35)*0.8」\n"
                     + "闲聊和复杂推理目前理解不了，那部分需要在线模型或后续接入模型权重。";
         }
         return "On-device mode: everything runs on this phone, no network. I can do:\n"
-                + "· record: “taxi 35 yesterday”, “lunch 20”\n"
+                + "· record: “taxi 35 USD yesterday 8:30pm”, “lunch 20”\n"
                 + "· look up: “how much did I spend this month”, “last 5 records”\n"
                 + "· budget: “budget left”, “set budget 3000”\n"
-                + "· lists: “categories”, “account balances”\n"
+                + "· lists: “categories”, “account balances”, “currency rates”\n"
                 + "· arithmetic: “(120-35)*0.8”\n"
                 + "Free-form chat and reasoning need the online model or the real weights.";
     }
