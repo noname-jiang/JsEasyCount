@@ -26,6 +26,7 @@ import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
 import com.jseasycount.ui.account.AccountManageActivity;
 import com.jseasycount.ui.ai.AiSettingsActivity;
+import com.jseasycount.ui.currency.CurrencyManageActivity;
 import com.jseasycount.ui.data.DataManagementActivity;
 import com.jseasycount.ui.ledger.LedgerManageActivity;
 import com.jseasycount.util.AppExecutors;
@@ -83,7 +84,7 @@ public class SettingsFragment extends Fragment {
         content.addView(header());
 
         content.addView(sectionTitle(R.string.section_ledger));
-        content.addView(card(ledgerRow(), accountRow()));
+        content.addView(card(ledgerRow(), currencyRow(), accountRow()));
 
         content.addView(sectionTitle(R.string.section_features));
         content.addView(card(aiRow(), categoryRow(), tagRow(), dataRow(), appearanceRow()));
@@ -138,6 +139,11 @@ public class SettingsFragment extends Fragment {
     private View ledgerRow() {
         return row(L10n.s(R.string.ledger_manage), ledger == null ? "" : ledger.name,
                 v -> startActivity(new Intent(requireContext(), LedgerManageActivity.class)));
+    }
+
+    private View currencyRow() {
+        return row(L10n.s(R.string.currency_manage), L10n.s(R.string.currency_manage_sub), v ->
+                startActivity(new Intent(requireContext(), CurrencyManageActivity.class)));
     }
 
     private View accountRow() {

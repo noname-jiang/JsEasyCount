@@ -25,8 +25,15 @@ public class TransactionEntity {
     @NonNull
     public String type = "expense";
 
-    /** 单位：分 */
+    /** 流水原币金额，单位：分，配合 currency 展示 */
     public long amount;
+
+    /** 流水币种代码，默认人民币 */
+    @NonNull
+    public String currency = "CNY";
+
+    /** 折算到账本币种的金额（分），所有汇总/余额/预算都按它计算 */
+    public long baseAmount;
 
     public Long categoryId;
 

@@ -103,23 +103,19 @@
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
-        <EditText
+        <TextView
             android:id="@+id/editCurrency"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="@null"
+            android:background="?attr/selectableItemBackground"
             android:gravity="end"
-            android:hint="@string/currency_hint"
-            android:importantForAutofill="no"
-            android:inputType="textCapCharacters"
-            android:maxLines="1"
             android:paddingStart="12dp"
             android:paddingTop="2dp"
             android:paddingEnd="0dp"
             android:paddingBottom="2dp"
+            android:text="@string/currency_label_cny"
             android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_hint"
             android:textSize="15sp" />
     </LinearLayout>
 </LinearLayout>

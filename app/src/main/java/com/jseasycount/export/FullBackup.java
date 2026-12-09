@@ -13,10 +13,12 @@ import com.jseasycount.data.db.AppDatabase;
 import com.jseasycount.data.entity.Account;
 import com.jseasycount.data.entity.Budget;
 import com.jseasycount.data.entity.Category;
+import com.jseasycount.data.entity.Currency;
 import com.jseasycount.data.entity.Ledger;
 import com.jseasycount.data.entity.Tag;
 import com.jseasycount.data.entity.TransactionEntity;
 import com.jseasycount.data.entity.TransactionTag;
+import com.jseasycount.domain.Currencies;
 import com.jseasycount.util.Prefs;
 
 import org.json.JSONArray;
@@ -36,7 +38,7 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
- * 全量备份 / 恢复：把 7 张表（账本、账户、分类、标签、流水、流水标签、预算）与全部设置
+ * 全量备份 / 恢复：把 8 张表（账本、账户、分类、标签、流水、流水标签、预算、币种）与全部设置
  * 写成一份 backup.json 装进 ZIP；恢复时清空当前库后原样回插，并覆盖设置，做到换机一键还原。
  */
 public final class FullBackup {
@@ -44,8 +46,8 @@ public final class FullBackup {
     /** 备份清单文件名，恢复时按它定位。 */
     public static final String MANIFEST = "backup.json";
 
-    /** 备份格式版本，后续结构变化时据此兼容。 */
-    public static final int FORMAT = 1;
+    /** 备份格式版本，后续结构变化时据此兼容。2 起包含币种表与流水币种/折算金额。 */
+    public static final int FORMAT = 2;
 
     private static final String APP_TAG = "JsEasyCount";
 
@@ -130,6 +132,8 @@ public final class FullBackup {
             o.put("ledgerId", tx.ledgerId);
             o.put("type", tx.type);
             o.put("amount", tx.amount);
+            o.put("currency", tx.currency);
+            o.put("baseAmount", tx.baseAmount);
             o.put("categoryId", nullable(tx.categoryId));
             o.put("accountId", nullable(tx.accountId));
             o.put("toAccountId", nullable(tx.toAccountId));
@@ -164,6 +168,21 @@ public final class FullBackup {
         }
         root.put("budgets", budgets);
 
+        JSONArray currencies = new JSONArray();
+        for (Currency item : db.currencyDao().all()) {
+            JSONObject o = new JSONObject();
+            o.put("code", item.code);
+            o.put("name", item.name);
+            o.put("symbol", item.symbol);
+            o.put("rateToCny", item.rateToCny);
+            o.put("preset", item.preset);
+            o.put("sortOrder", item.sortOrder);
+            o.put("updatedAt", item.updatedAt);
+            o.put("englishName", nullable(item.englishName));
+            currencies.put(o);
+        }
+        root.put("currencies", currencies);
+
         root.put("prefs", prefsToJson(Prefs.get(context)));
 
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -171,7 +190,7 @@ public final class FullBackup {
             put(zip, MANIFEST, root.toString());
             put(zip, "README.txt",
                     "JsEasyCount full backup / 全量备份\n"
-                            + "backup.json 包含账本、账户、分类、标签、流水、标签关联、预算，以及全部设置"
+                            + "backup.json 包含账本、账户、分类、标签、流水、标签关联、预算、币种，以及全部设置"
                             + "（外观、语言、定期备份、AI 配置与 AI 对话记录）。\n"
                             + "在 App 的「我的 → 数据管理 → 备份 → 全量恢复」中选择本 ZIP 即可完整还原。\n"
                             + "金额字段单位为分。\n");
@@ -244,6 +263,28 @@ public final class FullBackup {
             throw new IllegalArgumentException("备份里没有账本数据");
         }
 
+        List<Currency> currencies = new ArrayList<>();
+        JSONArray currencyArray = root.optJSONArray("currencies");
+        for (int i = 0; currencyArray != null && i < currencyArray.length(); i++) {
+            JSONObject o = currencyArray.getJSONObject(i);
+            Currency item = new Currency();
+            item.code = o.optString("code", "");
+            if (item.code.isEmpty()) {
+                continue;
+            }
+            item.name = o.optString("name", item.code);
+            item.symbol = o.optString("symbol", item.code);
+            item.rateToCny = o.optDouble("rateToCny", 1.0);
+            item.preset = o.optBoolean("preset");
+            item.sortOrder = o.optInt("sortOrder");
+            item.updatedAt = o.optLong("updatedAt");
+            item.englishName = nullableString(o, "englishName");
+            currencies.add(item);
+        }
+        if (currencies.isEmpty()) {
+            currencies.addAll(Currencies.seed());
+        }
+
         List<Account> accounts = new ArrayList<>();
         JSONArray accountArray = root.optJSONArray("accounts");
         for (int i = 0; accountArray != null && i < accountArray.length(); i++) {
@@ -295,6 +336,10 @@ public final class FullBackup {
         }
 
         List<TransactionEntity> transactions = new ArrayList<>();
+        Map<Long, String> ledgerCurrency = new HashMap<>();
+        for (Ledger item : ledgers) {
+            ledgerCurrency.put(item.id, item.currency);
+        }
         JSONArray transactionArray = root.optJSONArray("transactions");
         for (int i = 0; transactionArray != null && i < transactionArray.length(); i++) {
             JSONObject o = transactionArray.getJSONObject(i);
@@ -303,6 +348,10 @@ public final class FullBackup {
             item.ledgerId = o.optLong("ledgerId");
             item.type = o.optString("type", "expense");
             item.amount = o.optLong("amount");
+            String fallbackCurrency = ledgerCurrency.get(item.ledgerId);
+            item.currency = o.optString("currency",
+                    fallbackCurrency == null ? "CNY" : fallbackCurrency);
+            item.baseAmount = o.optLong("baseAmount", 0);
             item.categoryId = nullableLong(o, "categoryId");
             item.accountId = nullableLong(o, "accountId");
             item.toAccountId = nullableLong(o, "toAccountId");
@@ -345,6 +394,7 @@ public final class FullBackup {
             db.categoryDao().deleteAll();
             db.accountDao().deleteAll();
             db.ledgerDao().deleteAll();
+            db.currencyDao().deleteAll();
 
             for (Ledger item : ledgers) {
                 db.ledgerDao().insert(item);
@@ -355,10 +405,18 @@ public final class FullBackup {
             for (Category item : categories) {
                 db.categoryDao().insert(item);
             }
+            for (Currency item : currencies) {
+                db.currencyDao().insert(item);
+            }
+            // 汇率先回到内存，再按备份里的汇率算一次基准金额
+            Currencies.setAll(db.currencyDao().all());
             for (Tag item : tags) {
                 db.tagDao().insert(item);
             }
             for (TransactionEntity item : transactions) {
+                String target = ledgerCurrency.get(item.ledgerId);
+                item.baseAmount = Currencies.convert(
+                        item.amount, item.currency, target == null ? "CNY" : target);
                 db.transactionDao().insert(item);
             }
             for (TransactionTag item : transactionTags) {

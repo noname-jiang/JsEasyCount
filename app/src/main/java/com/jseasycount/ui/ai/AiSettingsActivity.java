@@ -16,25 +16,17 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import com.jseasycount.ui.UiKit;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jseasycount.R;
-import com.jseasycount.ui.UiKit;
 import com.jseasycount.ai.AiClient;
-import com.jseasycount.ui.UiKit;
 import com.jseasycount.ai.AiConfig;
-import com.jseasycount.ui.UiKit;
 import com.jseasycount.ai.OnDeviceModel;
-import com.jseasycount.ui.UiKit;
 import com.jseasycount.databinding.ActivityAiSettingsBinding;
-import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.BaseActivity;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.util.AppExecutors;
-import com.jseasycount.ui.UiKit;
 import com.jseasycount.util.L10n;
-import com.jseasycount.ui.UiKit;
 import com.jseasycount.util.Prefs;
 
 import java.util.ArrayList;

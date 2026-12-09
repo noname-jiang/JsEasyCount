@@ -30,6 +30,7 @@ public final class DataReset {
             db.categoryDao().deleteAll();
             db.accountDao().deleteAll();
             db.ledgerDao().deleteAll();
+            db.currencyDao().deleteAll();
         });
         // AI 地址、Key、模型与对话记录不属于业务数据，但用户要求"清空"时一并清掉
         Prefs.get(App.get()).clearAiData();

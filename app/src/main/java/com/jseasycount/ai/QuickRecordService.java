@@ -140,6 +140,8 @@ public final class QuickRecordService {
         tx.ledgerId = draft.ledgerId;
         tx.type = draft.type;
         tx.amount = draft.amountCents;
+        tx.currency = draft.currency == null || draft.currency.isEmpty()
+                ? "CNY" : draft.currency;
         tx.categoryId = draft.categoryId;
         tx.accountId = draft.accountId;
         tx.toAccountId = null;

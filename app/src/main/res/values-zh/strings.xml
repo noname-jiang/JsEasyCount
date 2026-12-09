@@ -85,6 +85,12 @@
     <string name="transfer_to">转入账户</string>
     <string name="tags">标签</string>
     <string name="note_hint">备注</string>
+    <string name="stats_included">记入统计</string>
+    <string name="stats_excluded">不记入统计</string>
+    <string name="stats_picker_title">是否记入统计</string>
+    <string name="pick_currency">选择币种</string>
+    <string name="field_currency">币种</string>
+    <string name="field_converted">折算金额</string>
     <string name="amount_invalid">表达式无效</string>
     <string name="enter_amount">请输入金额</string>
     <string name="select_category">请选择分类</string>
@@ -228,8 +234,35 @@
     <string name="ledger_field_name">名称</string>
     <string name="ledger_field_currency">币种</string>
     <string name="ledger_field_month_start">每月起始日</string>
-    <string name="month_starts_on"> · 月起于 %1$d 日</string>
+    <string name="month_starts_on">月起于 %1$d 日</string>
     <string name="switched_to">已切换到 %1$s</string>
+
+    <!-- Currency -->
+    <string name="currency_manage">币种管理</string>
+    <string name="currency_manage_sub">以人民币为基准 · 支持联网更新汇率</string>
+    <string name="update_rates">更新汇率</string>
+    <string name="updating_rates">更新中…</string>
+    <string name="rates_updated">汇率已更新（%1$d 种）</string>
+    <string name="rates_update_failed">联网失败，汇率未更新</string>
+    <string name="currency_rate_hint">折算比例以人民币为基准，仅影响统计口径，不改变流水原金额。</string>
+    <string name="currency_rate_line">1 %1$s ≈ %2$s 人民币</string>
+    <string name="currency_searching">搜索中…</string>
+    <string name="currency_rate_edit_hint">1 %1$s 折合多少人民币</string>
+    <string name="currency_rate_updated">已更新「%1$s」汇率</string>
+    <string name="currency_rate_invalid">请输入大于 0 的汇率</string>
+    <string name="currency_edit">编辑币种</string>
+    <string name="add_currency">添加币种</string>
+    <string name="search_online">联网搜索</string>
+    <string name="currency_search_hint">输入币种名称</string>
+    <string name="currency_search_empty">没有找到匹配的币种，换个名称试试</string>
+    <string name="currency_exists">已存在「%1$s」</string>
+    <string name="currency_added">已添加「%1$s」</string>
+    <string name="currency_rate_missing">汇率暂未获取，已按 1:1 添加，可稍后更新汇率</string>
+    <string name="currency_in_use">该币种仍被账本或流水使用，暂不能删除</string>
+    <string name="currency_preset_undeletable">预设币种不能删除</string>
+    <string name="delete_currency_named">删除币种「%1$s」？</string>
+    <string name="currency_deleted">已删除「%1$s」</string>
+    <string name="currency_label_cny">人民币 ¥</string>
 
     <!-- Accounts -->
     <string name="account_name">账户名称</string>

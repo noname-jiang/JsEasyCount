@@ -9,35 +9,18 @@ package com.jseasycount.domain;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * 金额统一以"分"(long) 存储与计算，仅在格式化/解析的边界转换为 BigDecimal。
  */
 public final class Money {
 
-    private static final Map<String, String> SYMBOLS = new HashMap<>();
-
-    static {
-        SYMBOLS.put("CNY", "¥");
-        SYMBOLS.put("USD", "$");
-        SYMBOLS.put("EUR", "€");
-        SYMBOLS.put("GBP", "£");
-        SYMBOLS.put("JPY", "¥");
-        SYMBOLS.put("KRW", "₩");
-        SYMBOLS.put("HKD", "HK$");
-    }
-
     private Money() {
     }
 
+    /** 符号统一走币种目录，随账本/流水币种自动切换，也支持用户添加的币种。 */
     public static String symbol(String currency) {
-        if (currency == null) {
-            return "¥";
-        }
-        String s = SYMBOLS.get(currency);
-        return s != null ? s : currency + " ";
+        return Currencies.symbol(currency);
     }
 
     /** 12.34 -> 1234 */

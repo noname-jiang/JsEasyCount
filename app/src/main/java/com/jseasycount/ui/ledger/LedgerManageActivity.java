@@ -12,34 +12,27 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.jseasycount.ui.UiKit;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jseasycount.R;
-import com.jseasycount.ui.UiKit;
-import com.jseasycount.util.L10n;
-import com.jseasycount.ui.UiKit;
 import com.jseasycount.data.entity.Ledger;
-import com.jseasycount.ui.UiKit;
+import com.jseasycount.data.repo.CurrencyRepository;
 import com.jseasycount.data.repo.LedgerRepository;
-import com.jseasycount.ui.UiKit;
 import com.jseasycount.databinding.ActivityLedgerManageBinding;
-import com.jseasycount.ui.UiKit;
 import com.jseasycount.databinding.DialogLedgerEditBinding;
-import com.jseasycount.ui.UiKit;
+import com.jseasycount.domain.Currencies;
 import com.jseasycount.ui.BaseActivity;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
-import com.jseasycount.ui.UiKit;
+import com.jseasycount.ui.currency.CurrencyPickerDialog;
 import com.jseasycount.util.AppExecutors;
+import com.jseasycount.util.L10n;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,11 +72,21 @@ public class LedgerManageActivity extends BaseActivity {
         DialogLedgerEditBinding form = DialogLedgerEditBinding.inflate(getLayoutInflater());
         form.editName.setText(ledger == null ? "" : ledger.name);
         form.editStartDay.setText(String.valueOf(ledger == null ? 1 : ledger.monthStartDay));
-        form.editCurrency.setText(ledger == null ? "CNY" : ledger.currency);
+
+        // 币种只能从「币种管理」维护的列表里选，不再手填代码
+        String[] picked = {ledger == null || ledger.currency == null || ledger.currency.isEmpty()
+                ? "CNY" : ledger.currency};
+        if (!Currencies.has(picked[0])) {
+            picked[0] = "CNY";
+        }
+        form.editCurrency.setText(Currencies.label(picked[0]));
+        form.editCurrency.setOnClickListener(v -> CurrencyPickerDialog.show(this, picked[0], info -> {
+            picked[0] = info.code;
+            form.editCurrency.setText(info.label());
+        }));
 
         EditText name = form.editName;
         EditText startDay = form.editStartDay;
-        EditText currency = form.editCurrency;
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle(ledger == null ? L10n.s(R.string.new_ledger) : L10n.s(R.string.edit_ledger))
@@ -100,18 +103,22 @@ public class LedgerManageActivity extends BaseActivity {
                         day = Integer.parseInt(startDay.getText().toString().trim());
                     } catch (NumberFormatException ignored) {
                     }
-                    String curr = currency.getText().toString().trim();
                     int finalDay = Math.max(1, Math.min(28, day));
-                    String finalCurr = curr.isEmpty() ? "CNY" : curr.toUpperCase(java.util.Locale.ROOT);
+                    String finalCurr = picked[0];
                     AppExecutors.get().disk().execute(() -> {
                         if (ledger == null) {
                             long id = repo.create(ledgerName, finalCurr, finalDay, "personal");
                             AppExecutors.get().mainHandler().post(() -> UiState.setLedger(this, id));
                         } else {
+                            boolean currencyChanged = !finalCurr.equals(ledger.currency);
                             ledger.name = ledgerName;
                             ledger.currency = finalCurr;
                             ledger.monthStartDay = finalDay;
                             repo.update(ledger);
+                            if (currencyChanged) {
+                                // 账本币种变了，历史流水的折算金额要跟着换目标币种
+                                new CurrencyRepository().recalcLedger(ledger.id);
+                            }
                             AppExecutors.get().mainHandler().post(UiState::bumpData);
                         }
                     });
@@ -163,7 +170,8 @@ public class LedgerManageActivity extends BaseActivity {
             holder.title.setTypeface(null, current ? Typeface.BOLD : Typeface.NORMAL);
             holder.dot.setVisibility(current ? View.VISIBLE : View.INVISIBLE);
             holder.subtitle.setVisibility(View.VISIBLE);
-            holder.subtitle.setText(ledger.currency + L10n.fmt(R.string.month_starts_on, ledger.monthStartDay));
+            holder.subtitle.setText(Currencies.label(ledger.currency)
+                    + " · " + L10n.fmt(R.string.month_starts_on, ledger.monthStartDay));
             holder.itemView.setOnClickListener(v -> {
                 UiState.setLedger(LedgerManageActivity.this, ledger.id);
                 UiKit.toast(LedgerManageActivity.this, L10n.fmt(R.string.switched_to, ledger.name));

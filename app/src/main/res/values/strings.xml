@@ -86,6 +86,12 @@
     <string name="transfer_to">To account</string>
     <string name="tags">Tags</string>
     <string name="note_hint">Note</string>
+    <string name="stats_included">In stats</string>
+    <string name="stats_excluded">Not in stats</string>
+    <string name="stats_picker_title">Include in statistics?</string>
+    <string name="pick_currency">Select currency</string>
+    <string name="field_currency">Currency</string>
+    <string name="field_converted">Converted</string>
     <string name="amount_invalid">Invalid expression</string>
     <string name="enter_amount">Enter an amount</string>
     <string name="select_category">Select a category</string>
@@ -228,8 +234,35 @@
     <string name="ledger_field_name">Name</string>
     <string name="ledger_field_currency">Currency</string>
     <string name="ledger_field_month_start">Month start day</string>
-    <string name="month_starts_on"> · starts on day %1$d</string>
+    <string name="month_starts_on">starts on day %1$d</string>
     <string name="switched_to">Switched to %1$s</string>
+
+    <!-- Currency -->
+    <string name="currency_manage">Currencies</string>
+    <string name="currency_manage_sub">Based on CNY · rates updatable online</string>
+    <string name="update_rates">Update rates</string>
+    <string name="updating_rates">Updating…</string>
+    <string name="rates_updated">Rates updated (%1$d currencies)</string>
+    <string name="rates_update_failed">Network error, rates unchanged</string>
+    <string name="currency_rate_hint">Rates are based on CNY and only affect conversions in stats, not the original amounts.</string>
+    <string name="currency_rate_line">1 %1$s ≈ %2$s CNY</string>
+    <string name="currency_searching">Searching…</string>
+    <string name="currency_rate_edit_hint">How many CNY is 1 %1$s worth?</string>
+    <string name="currency_rate_updated">%1$s rate updated</string>
+    <string name="currency_rate_invalid">Enter a rate greater than 0</string>
+    <string name="currency_edit">Edit currency</string>
+    <string name="add_currency">Add currency</string>
+    <string name="search_online">Search</string>
+    <string name="currency_search_hint">Enter a currency name</string>
+    <string name="currency_search_empty">No matching currency, try another name</string>
+    <string name="currency_exists">%1$s already exists</string>
+    <string name="currency_added">%1$s added</string>
+    <string name="currency_rate_missing">Rate unavailable, added at 1:1. Update rates later.</string>
+    <string name="currency_in_use">Still used by ledgers or transactions, cannot delete</string>
+    <string name="currency_preset_undeletable">Preset currencies cannot be deleted</string>
+    <string name="delete_currency_named">Delete %1$s?</string>
+    <string name="currency_deleted">%1$s deleted</string>
+    <string name="currency_label_cny">Chinese Yuan ¥</string>
 
     <!-- Accounts -->
     <string name="account_name">Account name</string>

@@ -21,6 +21,7 @@ import com.jseasycount.data.repo.BudgetRepository;
 import com.jseasycount.data.repo.CategoryRepository;
 import com.jseasycount.data.repo.LedgerRepository;
 import com.jseasycount.data.repo.TagRepository;
+import com.jseasycount.domain.Currencies;
 import com.jseasycount.domain.Money;
 import com.jseasycount.domain.Period;
 import com.jseasycount.ui.UiState;
@@ -266,6 +267,7 @@ public final class AiTools {
             item.put("date", format.format(new Date(row.tx.happenedAt)));
             item.put("type", row.tx.type);
             item.put("amount", Money.plain(row.tx.amount));
+            item.put("currency", Currencies.name(row.tx.currency));
             item.put("category", row.categoryName == null ? "" : row.categoryName);
             item.put("account", row.accountName == null ? "" : row.accountName);
             item.put("note", row.tx.note == null ? "" : row.tx.note);

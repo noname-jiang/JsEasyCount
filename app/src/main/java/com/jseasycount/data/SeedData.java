@@ -12,8 +12,14 @@ import com.jseasycount.R;
 import com.jseasycount.data.db.AppDatabase;
 import com.jseasycount.data.entity.Account;
 import com.jseasycount.data.entity.Category;
+import com.jseasycount.data.entity.Currency;
 import com.jseasycount.data.entity.Ledger;
+import com.jseasycount.domain.Currencies;
 import com.jseasycount.util.L10n;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 首次启动写入默认账本、账户与两级分类。
@@ -66,10 +72,55 @@ public final class SeedData {
             if (db.categoryDao().count() == 0) {
                 seedCategories(db);
             }
+            if (db.currencyDao().count() == 0) {
+                db.currencyDao().insertAll(Currencies.seed());
+            }
+            normalizePresets(db);
+            Currencies.setAll(db.currencyDao().all());
             ensureOtherParent(db);
             pruneLegacyParents(db);
         } catch (Exception e) {
             android.util.Log.e("SeedData", "seed failed", e);
+        }
+    }
+
+    /**
+     * 每次启动都校正预设币种：固定七种、固定顺序、固定基础符号；
+     * 其余币种一律降级为自建币种并排在后面（兼容旧备份恢复）。
+     */
+    private static void normalizePresets(AppDatabase db) {
+        List<Currency> rows = db.currencyDao().all();
+        Map<String, Currency> byCode = new HashMap<>();
+        for (Currency currency : rows) {
+            byCode.put(currency.code, currency);
+        }
+        String[] codes = Currencies.presetCodes();
+        List<Currency> defaults = Currencies.seed();
+        for (int i = 0; i < codes.length; i++) {
+            Currency currency = byCode.get(codes[i]);
+            if (currency == null) {
+                db.currencyDao().insert(defaults.get(i));
+                continue;
+            }
+            String symbol = Currencies.baseSymbol(codes[i]);
+            if (!currency.preset || currency.sortOrder != i || !symbol.equals(currency.symbol)) {
+                currency.preset = true;
+                currency.sortOrder = i;
+                currency.symbol = symbol;
+                db.currencyDao().update(currency);
+            }
+        }
+        int extraSort = 100;
+        for (Currency currency : rows) {
+            if (Currencies.isPreset(currency.code)) {
+                continue;
+            }
+            if (currency.preset || currency.sortOrder != extraSort) {
+                currency.preset = false;
+                currency.sortOrder = extraSort;
+                db.currencyDao().update(currency);
+            }
+            extraSort++;
         }
     }
 

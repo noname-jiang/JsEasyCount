@@ -25,7 +25,7 @@ import java.util.List;
 @Dao
 public interface TransactionDao {
 
-    @Query("SELECT t.id AS id, t.ledgerId AS ledgerId, t.type AS type, t.amount AS amount, "
+    @Query("SELECT t.id AS id, t.ledgerId AS ledgerId, t.type AS type, t.amount AS amount, t.currency AS currency, t.baseAmount AS baseAmount, "
             + "t.categoryId AS categoryId, t.accountId AS accountId, t.toAccountId AS toAccountId, "
             + "t.happenedAt AS happenedAt, t.note AS note, t.excludeFromStats AS excludeFromStats, "
             + "t.excludeFromBudget AS excludeFromBudget, "
@@ -50,7 +50,7 @@ public interface TransactionDao {
     LiveData<List<TxRow>> observeFiltered(long ledgerId, Long start, Long end, String type,
                                           Long accountId, Long categoryId, Long tagId, String keyword);
 
-    @Query("SELECT t.id AS id, t.ledgerId AS ledgerId, t.type AS type, t.amount AS amount, "
+    @Query("SELECT t.id AS id, t.ledgerId AS ledgerId, t.type AS type, t.amount AS amount, t.currency AS currency, t.baseAmount AS baseAmount, "
             + "t.categoryId AS categoryId, t.accountId AS accountId, t.toAccountId AS toAccountId, "
             + "t.happenedAt AS happenedAt, t.note AS note, t.excludeFromStats AS excludeFromStats, "
             + "t.excludeFromBudget AS excludeFromBudget, "
@@ -65,7 +65,7 @@ public interface TransactionDao {
             + "WHERE t.id = :id")
     TxRow byId(long id);
 
-    @Query("SELECT t.id AS id, t.ledgerId AS ledgerId, t.type AS type, t.amount AS amount, "
+    @Query("SELECT t.id AS id, t.ledgerId AS ledgerId, t.type AS type, t.amount AS amount, t.currency AS currency, t.baseAmount AS baseAmount, "
             + "t.categoryId AS categoryId, t.accountId AS accountId, t.toAccountId AS toAccountId, "
             + "t.happenedAt AS happenedAt, t.note AS note, t.excludeFromStats AS excludeFromStats, "
             + "t.excludeFromBudget AS excludeFromBudget, "
@@ -85,7 +85,7 @@ public interface TransactionDao {
             + "ORDER BY t.happenedAt DESC, t.id DESC LIMIT :limit")
     List<TxRow> rows(long ledgerId, Long start, Long end, String type, String keyword, int limit);
 
-    @Query("SELECT t.id AS id, t.ledgerId AS ledgerId, t.type AS type, t.amount AS amount, "
+    @Query("SELECT t.id AS id, t.ledgerId AS ledgerId, t.type AS type, t.amount AS amount, t.currency AS currency, t.baseAmount AS baseAmount, "
             + "t.categoryId AS categoryId, t.accountId AS accountId, t.toAccountId AS toAccountId, "
             + "t.happenedAt AS happenedAt, t.note AS note, t.excludeFromStats AS excludeFromStats, "
             + "t.excludeFromBudget AS excludeFromBudget, "
@@ -100,50 +100,73 @@ public interface TransactionDao {
             + "ORDER BY t.happenedAt DESC, t.id DESC")
     List<TxRow> allRows();
 
-    @Query("SELECT type, COALESCE(SUM(amount), 0) AS total, COUNT(*) AS count FROM transactions "
+    @Query("SELECT type, COALESCE(SUM(baseAmount), 0) AS total, COUNT(*) AS count FROM transactions "
             + "WHERE ledgerId = :ledgerId AND happenedAt >= :start AND happenedAt < :end "
             + "AND excludeFromStats = 0 AND type IN ('income', 'expense') GROUP BY type")
     LiveData<List<SummaryRow>> observeSummary(long ledgerId, long start, long end);
 
-    @Query("SELECT type, COALESCE(SUM(amount), 0) AS total, COUNT(*) AS count FROM transactions "
+    @Query("SELECT type, COALESCE(SUM(baseAmount), 0) AS total, COUNT(*) AS count FROM transactions "
             + "WHERE ledgerId = :ledgerId AND happenedAt >= :start AND happenedAt < :end "
             + "AND excludeFromStats = 0 AND type IN ('income', 'expense') GROUP BY type")
     List<SummaryRow> summary(long ledgerId, long start, long end);
 
-    @Query("SELECT COALESCE(SUM(amount), 0) FROM transactions "
+    @Query("SELECT COALESCE(SUM(baseAmount), 0) FROM transactions "
             + "WHERE ledgerId = :ledgerId AND happenedAt >= :start AND happenedAt < :end "
             + "AND type = 'expense' AND excludeFromStats = 0 AND excludeFromBudget = 0")
     long budgetExpense(long ledgerId, long start, long end);
 
-    @Query("SELECT categoryId AS categoryId, COALESCE(SUM(amount), 0) AS total, COUNT(*) AS count "
+    @Query("SELECT categoryId AS categoryId, COALESCE(SUM(baseAmount), 0) AS total, COUNT(*) AS count "
             + "FROM transactions WHERE ledgerId = :ledgerId AND happenedAt >= :start AND happenedAt < :end "
             + "AND excludeFromStats = 0 AND type = :type AND categoryId IS NOT NULL GROUP BY categoryId")
     List<CategoryTotal> categoryTotals(long ledgerId, String type, long start, long end);
 
     @Query("SELECT strftime(:format, happenedAt / 1000, 'unixepoch', 'localtime') AS bucket, "
-            + "COALESCE(SUM(amount), 0) AS total FROM transactions "
+            + "COALESCE(SUM(baseAmount), 0) AS total FROM transactions "
             + "WHERE ledgerId = :ledgerId AND happenedAt >= :start AND happenedAt < :end "
             + "AND excludeFromStats = 0 AND type = :type GROUP BY bucket ORDER BY bucket")
     List<BucketRow> series(long ledgerId, String type, long start, long end, String format);
 
-    @Query("SELECT COALESCE(SUM(CASE "
-            + "WHEN type = 'income' AND accountId = :accountId THEN amount "
-            + "WHEN type = 'expense' AND accountId = :accountId THEN -amount "
-            + "WHEN type = 'transfer' AND accountId = :accountId THEN -amount "
-            + "WHEN type = 'transfer' AND toAccountId = :accountId THEN amount "
-            + "ELSE 0 END), 0) FROM transactions WHERE accountId = :accountId OR toAccountId = :accountId")
+    /** 账户余额以人民币计价：各账本币种的基准金额再按账本汇率折回人民币 */
+    @Query("SELECT CAST(ROUND(COALESCE(SUM(CASE "
+            + "WHEN t.type = 'income' AND t.accountId = :accountId THEN t.baseAmount "
+            + "WHEN t.type = 'expense' AND t.accountId = :accountId THEN -t.baseAmount "
+            + "WHEN t.type = 'transfer' AND t.accountId = :accountId THEN -t.baseAmount "
+            + "WHEN t.type = 'transfer' AND t.toAccountId = :accountId THEN t.baseAmount "
+            + "ELSE 0 END * COALESCE(c.rateToCny, 1)), 0)) AS INTEGER) "
+            + "FROM transactions t "
+            + "LEFT JOIN ledgers l ON l.id = t.ledgerId "
+            + "LEFT JOIN currencies c ON c.code = l.currency "
+            + "WHERE t.accountId = :accountId OR t.toAccountId = :accountId")
     long balanceDelta(long accountId);
 
     /** 出账侧净变化：支出与转出记负、收入记正，供账户列表在内存里合并后展示余额。 */
-    @Query("SELECT accountId AS accountId, "
-            + "SUM(CASE WHEN type = 'expense' OR type = 'transfer' THEN -amount ELSE amount END) AS delta "
-            + "FROM transactions WHERE accountId IS NOT NULL GROUP BY accountId")
+    @Query("SELECT t.accountId AS accountId, "
+            + "CAST(ROUND(SUM(CASE WHEN t.type = 'expense' OR t.type = 'transfer' "
+            + "THEN -t.baseAmount ELSE t.baseAmount END * COALESCE(c.rateToCny, 1))) AS INTEGER) AS delta "
+            + "FROM transactions t "
+            + "LEFT JOIN ledgers l ON l.id = t.ledgerId "
+            + "LEFT JOIN currencies c ON c.code = l.currency "
+            + "WHERE t.accountId IS NOT NULL GROUP BY t.accountId")
     androidx.lifecycle.LiveData<List<AccountDelta>> observeOutgoingDeltas();
 
     /** 入账侧净变化：转入的目标账户只加不减。 */
-    @Query("SELECT toAccountId AS accountId, SUM(amount) AS delta FROM transactions "
-            + "WHERE type = 'transfer' AND toAccountId IS NOT NULL GROUP BY toAccountId")
+    @Query("SELECT t.toAccountId AS accountId, "
+            + "CAST(ROUND(SUM(t.baseAmount * COALESCE(c.rateToCny, 1))) AS INTEGER) AS delta "
+            + "FROM transactions t "
+            + "LEFT JOIN ledgers l ON l.id = t.ledgerId "
+            + "LEFT JOIN currencies c ON c.code = l.currency "
+            + "WHERE t.type = 'transfer' AND t.toAccountId IS NOT NULL GROUP BY t.toAccountId")
     androidx.lifecycle.LiveData<List<AccountDelta>> observeIncomingDeltas();
+
+    /** 汇率或账本币种变化后重算基准金额用 */
+    @Query("SELECT * FROM transactions")
+    List<TransactionEntity> allEntities();
+
+    @Query("SELECT * FROM transactions WHERE ledgerId = :ledgerId")
+    List<TransactionEntity> entitiesInLedger(long ledgerId);
+
+    @Query("UPDATE transactions SET baseAmount = :baseAmount WHERE id = :id")
+    void updateBaseAmount(long id, long baseAmount);
 
     @Insert
     long insert(TransactionEntity tx);

@@ -122,7 +122,9 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
         });
 
         binding.monthPicker.setOnClickListener(v -> showMonthPicker());
-        binding.ledgerPicker.setOnClickListener(v -> showLedgerPicker());
+        // 左上角账本直接进账本管理：切换账本、改名、改币种都在那一页完成，返回即回明细页
+        binding.ledgerPicker.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), LedgerManageActivity.class)));
         binding.btnSearch.setOnClickListener(v -> {
             Intent intent = new Intent(requireContext(), SearchActivity.class);
             intent.putExtra("ledgerId", ledger == null ? UiState.currentLedgerId.getValue() : ledger.id);
@@ -417,32 +419,6 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
         }
         // 该月没有数据时，标题最终以屏幕上实际显示的月份为准
         binding.list.post(this::syncMonthFromList);
-    }
-
-    private void showLedgerPicker() {
-        AppExecutors.get().query().execute(() -> {
-            List<Ledger> ledgers = ledgerRepo.all();
-            List<String> names = new ArrayList<>();
-            for (Ledger item : ledgers) {
-                names.add(item.name);
-            }
-            names.add(L10n.s(R.string.manage_ledgers));
-            AppExecutors.get().mainHandler().post(() -> {
-                if (!isAdded()) {
-                    return;
-                }
-                new MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(L10n.s(R.string.select_ledger))
-                        .setItems(names.toArray(new String[0]), (dialog, which) -> {
-                            if (which == names.size() - 1) {
-                                startActivity(new Intent(requireContext(), LedgerManageActivity.class));
-                            } else {
-                                UiState.setLedger(requireContext(), ledgers.get(which).id);
-                            }
-                        })
-                        .show();
-            });
-        });
     }
 
     private void showMoreMenu(View anchor) {

@@ -204,20 +204,22 @@ public class JournalAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         long income = 0;
         for (TxRow row : header.rows) {
             if ("expense".equals(row.tx.type)) {
-                expense += row.tx.amount;
+                expense += row.tx.baseAmount;
             } else if ("income".equals(row.tx.type)) {
-                income += row.tx.amount;
+                income += row.tx.baseAmount;
             }
         }
         StringBuilder builder = new StringBuilder();
         if (expense > 0) {
-            builder.append(L10n.fmt(R.string.day_expense_prefix, hideAmounts ? "****" : Money.plain(expense)));
+            builder.append(L10n.fmt(R.string.day_expense_prefix,
+                    hideAmounts ? "****" : Money.format(expense, currency)));
         }
         if (income > 0) {
             if (builder.length() > 0) {
                 builder.append("   ");
             }
-            builder.append(L10n.fmt(R.string.day_income_prefix, hideAmounts ? "****" : Money.plain(income)));
+            builder.append(L10n.fmt(R.string.day_income_prefix,
+                    hideAmounts ? "****" : Money.format(income, currency)));
         }
         holder.dayTotal.setText(builder.toString());
         holder.dayTotal.setTextColor(ContextCompat.getColor(context, R.color.text_hint));
@@ -255,7 +257,9 @@ public class JournalAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             holder.subtitle.setText(subtitle.toString());
         }
 
-        String amount = Money.signed(row.tx.amount, currency, row.tx.type);
+        String txCurrency = row.tx.currency == null || row.tx.currency.isEmpty()
+                ? currency : row.tx.currency;
+        String amount = Money.signed(row.tx.amount, txCurrency, row.tx.type);
         holder.amount.setText(Money.mask(amount, hideAmounts));
         holder.amount.setTextColor(UiKit.amountColor(context, row.tx.type));
         holder.time.setText(hideAmounts ? "" : L10n.timeWithSeconds(row.tx.happenedAt));

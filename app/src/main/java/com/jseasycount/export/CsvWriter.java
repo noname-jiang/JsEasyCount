@@ -6,14 +6,14 @@
 
 package com.jseasycount.export;
 
-import com.jseasycount.R;
-import com.jseasycount.util.L10n;
-
 import com.jseasycount.App;
+import com.jseasycount.R;
 import com.jseasycount.data.entity.Account;
 import com.jseasycount.data.entity.Category;
 import com.jseasycount.data.entity.Ledger;
 import com.jseasycount.data.entity.Tag;
+import com.jseasycount.domain.Currencies;
+import com.jseasycount.util.L10n;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -88,7 +88,7 @@ public final class CsvWriter {
 
     public static String transactionsCsv() {
         StringBuilder sb = new StringBuilder(BOM);
-        sb.append("日期,时间,类型,金额,分类,账户,转入账户,标签,备注,计入统计,账本\n");
+        sb.append("日期,时间,类型,金额,分类,账户,转入账户,标签,备注,计入统计,账本,币种\n");
         List<com.jseasycount.data.model.TxRow> rows = App.get().db().transactionDao().allRows();
         // 和 App 列表看到的完全一致：手机当前时区、24 小时制、精确到秒
         SimpleDateFormat day = dateFormat("yyyy-MM-dd");
@@ -105,7 +105,8 @@ public final class CsvWriter {
                     .append(quote(row.tagNames == null ? "" : row.tagNames.replace(' ', '|'))).append(',')
                     .append(quote(row.tx.note == null ? "" : row.tx.note)).append(',')
                     .append(row.tx.excludeFromStats ? 0 : 1).append(',')
-                    .append(quote(ledgerName(row.tx.ledgerId))).append('\n');
+                    .append(quote(ledgerName(row.tx.ledgerId))).append(',')
+                    .append(quote(Currencies.name(row.tx.currency))).append('\n');
         }
         return sb.toString();
     }

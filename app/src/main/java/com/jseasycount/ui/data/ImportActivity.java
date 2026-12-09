@@ -13,7 +13,6 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 import com.jseasycount.R;
-import com.jseasycount.util.L10n;
 import com.jseasycount.data.entity.Account;
 import com.jseasycount.data.entity.Category;
 import com.jseasycount.data.entity.TransactionEntity;
@@ -23,18 +22,19 @@ import com.jseasycount.data.repo.LedgerRepository;
 import com.jseasycount.data.repo.TagRepository;
 import com.jseasycount.data.repo.TransactionRepository;
 import com.jseasycount.databinding.ActivityImportBinding;
+import com.jseasycount.domain.Currencies;
 import com.jseasycount.importx.CsvParser;
-
 import com.jseasycount.ui.BaseActivity;
+import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
 import com.jseasycount.util.AppExecutors;
+import com.jseasycount.util.L10n;
 
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import com.jseasycount.ui.UiKit;
 
 /** CSV 导入：解析 → 预览 → 按名称匹配分类/账户（缺失自动建）→ 写入。 */
 public class ImportActivity extends BaseActivity {
@@ -247,6 +247,17 @@ public class ImportActivity extends BaseActivity {
                 tx.ledgerId = targetLedger;
                 tx.type = "transfer".equals(row.type) ? "expense" : row.type;
                 tx.amount = row.amount;
+                // CSV 里带了币种就按它入账，否则交给仓储按目标账本的币种落库并折算
+                tx.currency = "";
+                String currencyName = row.currencyName == null ? "" : row.currencyName.trim();
+                if (!currencyName.isEmpty()) {
+                    for (Currencies.Info info : Currencies.all()) {
+                        if (info.name.equals(currencyName) || info.code.equalsIgnoreCase(currencyName)) {
+                            tx.currency = info.code;
+                            break;
+                        }
+                    }
+                }
                 tx.categoryId = categoryId;
                 tx.accountId = accountId;
                 tx.happenedAt = row.happenedAt;

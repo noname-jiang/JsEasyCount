@@ -88,15 +88,15 @@ public class TagDetailActivity extends BaseActivity implements JournalAdapter.Li
         if (rows != null) {
             for (TxRow row : rows) {
                 if ("expense".equals(row.tx.type)) {
-                    expense += row.tx.amount;
+                    expense += row.tx.baseAmount;
                 } else if ("income".equals(row.tx.type)) {
-                    income += row.tx.amount;
+                    income += row.tx.baseAmount;
                 }
             }
         }
         if (expense > 0 || income > 0) {
             binding.subtitle.setText(L10n.fmt(R.string.tag_detail_summary, count,
-                    Money.plain(expense), Money.plain(income)));
+                    Money.format(expense, currency), Money.format(income, currency)));
         } else {
             binding.subtitle.setText(L10n.fmt(R.string.tag_detail_count, count));
         }

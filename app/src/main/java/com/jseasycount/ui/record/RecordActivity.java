@@ -33,11 +33,13 @@ import com.jseasycount.data.repo.LedgerRepository;
 import com.jseasycount.data.repo.TransactionRepository;
 import com.jseasycount.databinding.ActivityRecordBinding;
 import com.jseasycount.domain.AmountExpression;
+import com.jseasycount.domain.Currencies;
 import com.jseasycount.domain.Money;
 import com.jseasycount.domain.Period;
 import com.jseasycount.ui.BaseActivity;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
+import com.jseasycount.ui.currency.CurrencyPickerDialog;
 import com.jseasycount.util.AppExecutors;
 import com.jseasycount.util.Prefs;
 
@@ -76,6 +78,12 @@ public class RecordActivity extends BaseActivity {
     private long happenedAt = System.currentTimeMillis();
 
     private final List<Long> tagIds = new ArrayList<>();
+
+    /** 是否不计入收支统计：默认记入，转账恒为不记入。 */
+    private boolean excludeFromStats;
+
+    /** 当前流水币种：默认人民币，可点胶囊切换 */
+    private String txCurrency = "CNY";
 
     private List<Account> accounts = new ArrayList<>();
 
@@ -125,6 +133,21 @@ public class RecordActivity extends BaseActivity {
         }
         refreshAmount();
         updateChipLabels();
+    }
+
+    /**
+     * 输入法弹出时收起数字键盘，避免“系统键盘 + 数字键盘”叠在一起，
+     * 同时让金额、备注和分类获得完整高度；键盘收起后恢复并回到顶部。
+     */
+    @Override
+    protected void onInsetsApplied(boolean imeVisible, int imeHeightPx) {
+        if (binding == null) {
+            return;
+        }
+        binding.padContainer.setVisibility(imeVisible ? View.GONE : View.VISIBLE);
+        if (!imeVisible && binding.mainScroll.getScrollY() != 0) {
+            binding.mainScroll.scrollTo(0, 0);
+        }
     }
 
     private void loadLedger() {
@@ -185,6 +208,9 @@ public class RecordActivity extends BaseActivity {
                 accountId = tx.accountId;
                 toAccountId = tx.toAccountId;
                 happenedAt = tx.happenedAt;
+                txCurrency = tx.currency == null || tx.currency.isEmpty() ? "CNY" : tx.currency;
+                // 转账本身不计入统计，回到支出/收入时按“记入”处理，避免状态串味
+                excludeFromStats = tx.excludeFromStats && !"transfer".equals(tx.type);
                 binding.noteInput.setText(tx.note);
                 expression.setLength(0);
                 expression.append(Money.plain(tx.amount).replace(",", ""));
@@ -231,6 +257,8 @@ public class RecordActivity extends BaseActivity {
         binding.categoryGrid.setVisibility(transfer ? View.GONE : View.VISIBLE);
         binding.categoryHint.setVisibility(transfer ? View.GONE : View.VISIBLE);
         binding.transferSection.setVisibility(transfer ? View.VISIBLE : View.GONE);
+        // 转账恒不计入统计，统计胶囊只在支出/收入下出现
+        binding.chipStats.setVisibility(transfer ? View.GONE : View.VISIBLE);
     }
 
     private void styleSegment(TextView view, boolean selected) {
@@ -241,9 +269,11 @@ public class RecordActivity extends BaseActivity {
     }
 
     private void bindChips() {
+        binding.chipCurrency.setOnClickListener(v -> pickCurrency());
         binding.chipAccount.setOnClickListener(v -> pickAccount(true));
         binding.chipDate.setOnClickListener(v -> pickDate());
         binding.chipTime.setOnClickListener(v -> pickTime());
+        binding.chipStats.setOnClickListener(v -> pickStats());
         binding.chipTag.setOnClickListener(v -> TagPickerDialog.show(this, tagIds,
                 (ids, names) -> {
                     tagIds.clear();
@@ -304,6 +334,32 @@ public class RecordActivity extends BaseActivity {
                 calendar.get(Calendar.DAY_OF_MONTH)).show();
     }
 
+    /** 统计胶囊：单选弹窗切换“记入统计 / 不记入统计”。 */
+    private void pickStats() {
+        String[] options = {
+                L10n.s(R.string.stats_included),
+                L10n.s(R.string.stats_excluded)
+        };
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(L10n.s(R.string.stats_picker_title))
+                .setSingleChoiceItems(options, excludeFromStats ? 1 : 0, (dialog, which) -> {
+                    excludeFromStats = which == 1;
+                    updateChipLabels();
+                    dialog.dismiss();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    /** 币种胶囊：从「币种管理」维护的列表里选，显示名称 + 符号。 */
+    private void pickCurrency() {
+        CurrencyPickerDialog.show(this, txCurrency, info -> {
+            txCurrency = info.code;
+            updateChipLabels();
+            refreshAmount();
+        });
+    }
+
     private void updateChipLabels() {
         updateChipLabels(null);
     }
@@ -312,7 +368,8 @@ public class RecordActivity extends BaseActivity {
         if (binding == null) {
             return;
         }
-        String currency = ledger == null ? "CNY" : ledger.currency;
+        binding.chipCurrency.setText(Currencies.label(txCurrency));
+
         String accountLabel = L10n.s(R.string.select_account);
         for (Account account : accounts) {
             if (accountId != null && account.id == accountId) {
@@ -352,6 +409,13 @@ public class RecordActivity extends BaseActivity {
         } else {
             binding.chipTag.setText(L10n.s(R.string.tags));
         }
+
+        binding.chipStats.setText(L10n.s(excludeFromStats
+                ? R.string.stats_excluded : R.string.stats_included));
+        binding.chipStats.setTextColor(getColor(excludeFromStats
+                ? R.color.text_primary : R.color.text_secondary));
+        binding.chipStats.setBackgroundResource(excludeFromStats
+                ? R.drawable.bg_chip_selected : R.drawable.bg_chip);
     }
 
     private void onCategoryPicked(Category category) {
@@ -549,13 +613,12 @@ public class RecordActivity extends BaseActivity {
         boolean hasOperator = raw.contains("+") || raw.contains("-")
                 || raw.contains("×") || raw.contains("÷");
         Long cents = AmountExpression.evalToCents(raw);
-        String currency = ledger == null ? "CNY" : ledger.currency;
         if (cents == null) {
             binding.amountPreview.setText(L10n.s(R.string.amount_invalid));
         } else if (hasOperator) {
-            binding.amountPreview.setText("= " + Money.format(cents, currency));
+            binding.amountPreview.setText("= " + Money.format(cents, txCurrency));
         } else {
-            binding.amountPreview.setText(Money.format(cents, currency));
+            binding.amountPreview.setText(Money.format(cents, txCurrency));
         }
     }
 
@@ -622,12 +685,14 @@ public class RecordActivity extends BaseActivity {
         tx.ledgerId = ledgerId;
         tx.type = type;
         tx.amount = Math.abs(cents);
+        tx.currency = txCurrency;
         tx.categoryId = "transfer".equals(type) ? null : categoryId;
         tx.accountId = accountId;
         tx.toAccountId = "transfer".equals(type) ? toAccountId : null;
         tx.happenedAt = happenedAt;
         tx.note = binding.noteInput.getText().toString().trim();
-        tx.excludeFromStats = "transfer".equals(type);
+        // 转账恒不计入统计，其余由统计胶囊决定；预算仍只对转账排除
+        tx.excludeFromStats = "transfer".equals(type) || excludeFromStats;
         tx.excludeFromBudget = "transfer".equals(type);
 
         Prefs.get(this).setDefaultAccount(type, accountId);

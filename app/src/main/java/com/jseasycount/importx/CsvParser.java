@@ -60,6 +60,9 @@ public final class CsvParser {
         /** CSV 里的「账本」列：为空表示落到当前账本 */
         public String ledgerName;
 
+        /** CSV 里的「币种」列：中文名称，为空表示按账本币种 */
+        public String currencyName;
+
         public boolean usable = true;
 
         public String reason;
@@ -115,6 +118,7 @@ public final class CsvParser {
         alias("note", "备注", "说明", "交易说明", "note", "memo", "description");
         alias("tags", "标签", "tag", "tags");
         alias("ledger", "账本", "账本名称", "所属账本", "ledger", "book");
+        alias("currency", "币种", "货币", "currency");
     }
 
     private static void alias(String field, String... names) {
@@ -168,6 +172,7 @@ public final class CsvParser {
             row.note = cell(cells, columns.get("note"));
             row.tagNames = cell(cells, columns.get("tags"));
             row.ledgerName = cell(cells, columns.get("ledger"));
+            row.currencyName = cell(cells, columns.get("currency"));
 
             Long cents = parseAmountCents(amount);
             if (cents == null || cents == 0L) {

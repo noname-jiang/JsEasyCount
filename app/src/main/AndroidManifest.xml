@@ -75,6 +75,8 @@
 
         <activity android:name=".ui.ledger.LedgerManageActivity" />
 
+        <activity android:name=".ui.currency.CurrencyManageActivity" />
+
         <activity android:name=".ui.account.AccountManageActivity" />
 
         <activity android:name=".ui.category.CategoryManageActivity" />

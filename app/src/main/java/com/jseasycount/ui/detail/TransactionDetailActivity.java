@@ -32,6 +32,7 @@ import com.jseasycount.data.repo.LedgerRepository;
 import com.jseasycount.data.repo.TransactionRepository;
 import com.jseasycount.databinding.ActivityDetailBinding;
 import com.jseasycount.domain.Money;
+import com.jseasycount.domain.Currencies;
 import com.jseasycount.ui.BaseActivity;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
@@ -65,6 +66,8 @@ public class TransactionDetailActivity extends BaseActivity {
 
     private String currency = "CNY";
 
+    private String ledgerCurrency = "CNY";
+
     private List<Long> tagIds = new ArrayList<>();
 
     @Override
@@ -89,17 +92,22 @@ public class TransactionDetailActivity extends BaseActivity {
             TxRow loaded = txRepo.byId(txId);
             List<Long> ids = loaded == null ? new ArrayList<>() : txRepo.tagIdsOf(txId);
             String curr = "CNY";
+            String ledgerCurr = "CNY";
             if (loaded != null) {
+                curr = loaded.tx.currency == null || loaded.tx.currency.isEmpty()
+                        ? "CNY" : loaded.tx.currency;
                 Ledger ledger = new LedgerRepository().byId(loaded.tx.ledgerId);
                 if (ledger != null) {
-                    curr = ledger.currency;
+                    ledgerCurr = ledger.currency;
                 }
             }
             String finalCurr = curr;
+            String finalLedgerCurr = ledgerCurr;
             AppExecutors.get().mainHandler().post(() -> {
                 row = loaded;
                 tagIds = ids == null ? new ArrayList<>() : new ArrayList<>(ids);
                 currency = finalCurr;
+                ledgerCurrency = finalLedgerCurr;
                 render();
             });
         });
@@ -124,6 +132,11 @@ public class TransactionDetailActivity extends BaseActivity {
         String typeLabel = "expense".equals(row.tx.type) ? L10n.s(R.string.type_expense)
                 : "income".equals(row.tx.type) ? L10n.s(R.string.type_income) : L10n.s(R.string.type_transfer);
         addRow(rows, L10n.s(R.string.field_type), typeLabel, false, null);
+        addRow(rows, L10n.s(R.string.field_currency), Currencies.label(currency), false, null);
+        if (!currency.equals(ledgerCurrency)) {
+            addRow(rows, L10n.s(R.string.field_converted),
+                    Money.format(row.tx.baseAmount, ledgerCurrency), false, null);
+        }
 
         if (!transfer) {
             String category = row.categoryName == null ? L10n.s(R.string.uncategorized)
