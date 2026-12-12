@@ -14,11 +14,13 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.DocumentsContract;
+import android.util.Log;
 
 import com.jseasycount.util.Dates;
 import com.jseasycount.util.L10n;
 import com.jseasycount.util.Prefs;
 
+import java.io.FileNotFoundException;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -33,8 +35,13 @@ import java.util.Locale;
  *
  * <p>备份包命名固定为 {@code jseasycount-yyyyMMdd-HHmm.zip}，保留策略按这个时间戳排序，
  * 每次写完新包就把超出「备份数量」的旧包删掉。</p>
+ *
+ * <p>写入失败不再静默：失败原因记进 Prefs，弹窗里会显示「备份失败：xxx」，同时按
+ * 1 分钟 → 2 → 4 …（封顶 6 小时或一个周期）退避重试，避免每分钟唤醒一次设备。</p>
  */
 public final class PeriodicBackup {
+
+    private static final String TAG = "PeriodicBackup";
 
     private static final int REQUEST_CODE = 20251206;
 
@@ -43,6 +50,13 @@ public final class PeriodicBackup {
 
     public static final String FILE_SUFFIX = ".zip";
 
+    /** 错过周期后的首次补偿：1 分钟 */
+    private static final long FIRST_RETRY = 60_000L;
+
+    /** 连续失败时的退避上限：6 小时（周期更短时以周期为准） */
+    private static final long MAX_RETRY = 6L * 60L * 60L * 1000L;
+
+    private static final long DAY = 24L * 60L * 60L * 1000L;
 
     private PeriodicBackup() {
     }
@@ -61,28 +75,62 @@ public final class PeriodicBackup {
         if (!prefs.autoBackupEnabled()) {
             return;
         }
-        long interval = prefs.autoBackupDays() * 24L * 60L * 60L * 1000L;
+        long interval = prefs.autoBackupDays() * DAY;
         long base = prefs.autoBackupLast();
+        long now = System.currentTimeMillis();
         if (base <= 0) {
-            base = System.currentTimeMillis();
+            base = now;
             prefs.setAutoBackupLast(base);
         }
         long trigger = base + interval;
-        long now = System.currentTimeMillis();
-        if (trigger < now) {
-            trigger = now + 60_000L;
+        if (trigger <= now) {
+            // 已经过期说明上一次没跑成（目录失效、授权被回收、关机错过等），
+            // 按连续失败次数退避，而不是每分钟硬顶一次。
+            trigger = now + retryDelay(prefs.autoBackupFails(), interval);
         }
         // 非精确闹钟：允许系统合并唤醒，账本备份不需要秒级准时
         manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pending);
     }
 
-    /** 立即执行一次全量备份到已选目录，返回写入的文件名；未配置目录时返回 null。 */
+    /** 首次 1 分钟，之后每失败一次翻倍，封顶 6 小时且不超过正常周期。 */
+    private static long retryDelay(int fails, long interval) {
+        long delay = FIRST_RETRY;
+        int steps = Math.min(Math.max(fails, 0), 8);
+        for (int i = 0; i < steps; i++) {
+            delay *= 2L;
+        }
+        long cap = Math.max(FIRST_RETRY, Math.min(MAX_RETRY, interval));
+        return Math.min(delay, cap);
+    }
+
+    /**
+     * 立即执行一次全量备份到已选目录，返回写入的文件名。
+     * 失败时抛异常，并已把原因记进 Prefs（弹窗据此提示）。
+     */
     public static String runNow(Context context) throws Exception {
         Context app = context.getApplicationContext();
         Prefs prefs = Prefs.get(app);
+        prefs.setAutoBackupLastTry(System.currentTimeMillis());
+        try {
+            String name = write(app, prefs);
+            prefs.setAutoBackupLast(System.currentTimeMillis());
+            prefs.setAutoBackupFails(0);
+            prefs.setAutoBackupError("");
+            // 存新的之后立刻检查旧包，把超出保留数量的删掉
+            prune(app, prefs.autoBackupKeep());
+            return name;
+        } catch (Exception e) {
+            prefs.setAutoBackupFails(prefs.autoBackupFails() + 1);
+            prefs.setAutoBackupError(describe(e));
+            Log.w(TAG, "定期备份失败：" + prefs.autoBackupError(), e);
+            throw e;
+        }
+    }
+
+    private static String write(Context app, Prefs prefs) throws Exception {
         String tree = prefs.autoBackupTree();
         if (tree == null || tree.isEmpty()) {
-            return null;
+            throw new IllegalStateException(L10n.s(com.jseasycount.R.string.backup_error_no_folder));
         }
         Uri treeUri = Uri.parse(tree);
         Uri parent = DocumentsContract.buildDocumentUriUsingTree(treeUri,
@@ -92,7 +140,8 @@ public final class PeriodicBackup {
         Uri doc = DocumentsContract.createDocument(app.getContentResolver(), parent,
                 "application/zip", name);
         if (doc == null) {
-            return null;
+            throw new IllegalStateException(
+                    L10n.s(com.jseasycount.R.string.backup_error_create_failed));
         }
         byte[] payload = FullBackup.buildZip(app);
         try (OutputStream out = app.getContentResolver().openOutputStream(doc)) {
@@ -102,10 +151,65 @@ public final class PeriodicBackup {
             out.write(payload);
             out.flush();
         }
-        prefs.setAutoBackupLast(System.currentTimeMillis());
-        // 存新的之后立刻检查旧包，把超出保留数量的删掉
-        prune(context, prefs.autoBackupKeep());
         return name;
+    }
+
+    /**
+     * 探一下这个目录是不是真的能写：创建一个临时文件再立刻删掉。
+     * 可用返回 null，否则返回可直接展示给用户的失败原因。
+     */
+    public static String probe(Context context, String tree) {
+        Context app = context.getApplicationContext();
+        if (tree == null || tree.isEmpty()) {
+            return L10n.s(com.jseasycount.R.string.backup_error_no_folder);
+        }
+        Uri doc = null;
+        try {
+            Uri treeUri = Uri.parse(tree);
+            Uri parent = DocumentsContract.buildDocumentUriUsingTree(treeUri,
+                    DocumentsContract.getTreeDocumentId(treeUri));
+            String name = FILE_PREFIX + "probe-" + System.currentTimeMillis() + ".tmp";
+            doc = DocumentsContract.createDocument(app.getContentResolver(), parent,
+                    "application/octet-stream", name);
+            if (doc == null) {
+                return L10n.s(com.jseasycount.R.string.backup_error_create_failed);
+            }
+            return null;
+        } catch (Exception e) {
+            return describe(e);
+        } finally {
+            if (doc != null) {
+                try {
+                    DocumentsContract.deleteDocument(app.getContentResolver(), doc);
+                } catch (Exception ignored) {
+                    // 临时文件删不掉不影响使用：它不叫 jseasycount-*.zip，不会被当成备份包
+                }
+            }
+        }
+    }
+
+    /** 把底层异常翻译成用户能看懂的一句话。 */
+    private static String describe(Exception e) {
+        if (e instanceof SecurityException) {
+            return L10n.s(com.jseasycount.R.string.backup_error_permission);
+        }
+        if (e instanceof FileNotFoundException) {
+            return L10n.s(com.jseasycount.R.string.backup_error_missing_folder);
+        }
+        String raw = e.getMessage();
+        if (raw != null && !raw.trim().isEmpty()) {
+            String lower = raw.toLowerCase(Locale.US);
+            if (lower.contains("not found") || lower.contains("no such file")
+                    || lower.contains("doesn't exist") || lower.contains("enoent")) {
+                return L10n.s(com.jseasycount.R.string.backup_error_missing_folder);
+            }
+            if (lower.contains("invalid uri") || lower.contains("unsupported")
+                    || lower.contains("unknown document")) {
+                return L10n.s(com.jseasycount.R.string.backup_error_tree_bad);
+            }
+            return raw;
+        }
+        return e.getClass().getSimpleName();
     }
 
     /** 按当前设置清理一次旧备份，返回删掉的个数（用于设置保存后立即生效）。 */
@@ -119,16 +223,12 @@ public final class PeriodicBackup {
      */
     public static int prune(Context context, int keep) {
         Context app = context.getApplicationContext();
-        String tree = Prefs.get(app).autoBackupTree();
-        if (tree == null || tree.isEmpty()) {
-            return 0;
-        }
-        Uri treeUri = Uri.parse(tree);
-        List<BackupFile> files = listBackups(app.getContentResolver(), treeUri);
+        // 复用 listBackups：没配目录时它返回空表，已按时间倒序，最新的在前
+        List<BackupFile> files = listBackups(context);
         if (files.size() <= Math.max(1, keep)) {
             return 0;
         }
-        Collections.sort(files, (left, right) -> Long.compare(right.time, left.time));
+        Uri treeUri = Uri.parse(Prefs.get(app).autoBackupTree());
         int deleted = 0;
         ContentResolver resolver = app.getContentResolver();
         for (int i = Math.max(1, keep); i < files.size(); i++) {
@@ -144,6 +244,18 @@ public final class PeriodicBackup {
         return deleted;
     }
 
+    /** 列出备份目录里现有的备份包（按时间倒序，最新的在前）；没配置目录时返回空表。 */
+    public static List<BackupFile> listBackups(Context context) {
+        Context app = context.getApplicationContext();
+        String tree = Prefs.get(app).autoBackupTree();
+        if (tree == null || tree.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<BackupFile> files = listBackups(app.getContentResolver(), Uri.parse(tree));
+        Collections.sort(files, (left, right) -> Long.compare(right.time, left.time));
+        return files;
+    }
+
     /** 列出备份目录里符合 {@code jseasycount-yyyyMMdd-HHmm.zip} 命名的文件。 */
     private static List<BackupFile> listBackups(ContentResolver resolver, Uri treeUri) {
         List<BackupFile> files = new ArrayList<>();
@@ -151,7 +263,8 @@ public final class PeriodicBackup {
                 DocumentsContract.getTreeDocumentId(treeUri));
         try (Cursor cursor = resolver.query(children, new String[]{
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_SIZE}, null, null, null)) {
             if (cursor == null) {
                 return files;
             }
@@ -164,7 +277,8 @@ public final class PeriodicBackup {
                 if (!name.startsWith(FILE_PREFIX) || !name.endsWith(FILE_SUFFIX)) {
                     continue;
                 }
-                files.add(new BackupFile(docId, timeOf(name)));
+                long size = cursor.isNull(2) ? -1L : cursor.getLong(2);
+                files.add(new BackupFile(docId, name, timeOf(name), size));
             }
         } catch (Exception ignored) {
             // 目录读不到（授权被回收等）就当作没有旧包
@@ -193,15 +307,24 @@ public final class PeriodicBackup {
         }
     }
 
-    private static final class BackupFile {
+    /** 目录里的一个备份包：给清理和「查看所有备份」共用。 */
+    public static final class BackupFile {
 
-        final String documentId;
+        public final String documentId;
 
-        final long time;
+        public final String name;
 
-        BackupFile(String documentId, long time) {
+        /** 由文件名解析出的备份时间；解析失败为 0 */
+        public final long time;
+
+        /** 文件大小（字节），provider 不提供时为 -1 */
+        public final long size;
+
+        BackupFile(String documentId, String name, long time, long size) {
             this.documentId = documentId;
+            this.name = name;
             this.time = time;
+            this.size = size;
         }
     }
 

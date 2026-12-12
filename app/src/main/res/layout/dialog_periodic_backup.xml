@@ -124,17 +124,50 @@
         android:textColor="@color/text_hint"
         android:textSize="12sp" />
 
+    <!-- 上次尝试失败时的原因，成功时整行隐藏 -->
     <TextView
-        android:id="@+id/disable"
+        android:id="@+id/lastError"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center"
-        android:paddingTop="14dp"
-        android:paddingBottom="10dp"
-        android:text="@string/backup_disable"
+        android:lineSpacingExtra="3dp"
+        android:paddingTop="4dp"
         android:textColor="@color/expense"
-        android:textSize="13sp"
+        android:textSize="12sp"
         android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="8dp"
+        android:paddingBottom="2dp">
+
+        <TextView
+            android:id="@+id/viewAll"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:paddingTop="12dp"
+            android:paddingBottom="8dp"
+            android:text="@string/backup_view_all"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/disable"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:paddingTop="12dp"
+            android:paddingBottom="8dp"
+            android:text="@string/backup_disable"
+            android:textColor="@color/expense"
+            android:textSize="13sp"
+            android:visibility="gone" />
+    </LinearLayout>
 
 </LinearLayout>

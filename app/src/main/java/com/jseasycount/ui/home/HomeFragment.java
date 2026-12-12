@@ -8,7 +8,6 @@ package com.jseasycount.ui.home;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -16,7 +15,6 @@ import android.view.MenuItem;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
 import android.widget.NumberPicker;
 import android.widget.PopupMenu;
 
@@ -41,6 +39,7 @@ import com.jseasycount.data.repo.BudgetRepository;
 import com.jseasycount.data.repo.LedgerRepository;
 import com.jseasycount.data.repo.TransactionRepository;
 import com.jseasycount.databinding.DialogBudgetBinding;
+import com.jseasycount.databinding.DialogYearMonthBinding;
 import com.jseasycount.databinding.FragmentHomeBinding;
 import com.jseasycount.domain.Money;
 import com.jseasycount.domain.Period;
@@ -329,55 +328,20 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
         binding.incomeValue.setText(Money.mask(incomeText, hide));
     }
 
-    /** 预算条：总额、进度、已用百分比与结转提示 */
+    /** 预算条：左段已用 / 右段剩余，中缝显示百分比（见 BudgetStripView） */
     private void bindBudgetStrip() {
         if (binding == null) {
             return;
         }
         boolean hasBudget = budgetState != null && budgetState.exists;
-        binding.budgetStrip.setVisibility(hasBudget ? View.VISIBLE : View.GONE);
         if (!hasBudget) {
+            // 没预算也照常占位（置灰轨道 +「未设置预算」），卡片高度因此恒定，
+            // 跨月滚动时列表不会被卡片推着走，也就不会出现来回抽搐
+            binding.budgetStrip.setNoBudget();
             return;
         }
-        String currency = ledger == null ? "CNY" : ledger.currency;
-        boolean hide = Boolean.TRUE.equals(UiState.hideAmounts.getValue());
-        boolean exceeded = budgetState.exceeded();
-
-        binding.budgetTitle.setText(budgetState.carryIn > 0
-                ? L10n.fmt(R.string.budget_total_with_carry,
-                Money.mask(Money.format(budgetState.carryIn, currency), hide))
-                : L10n.s(R.string.budget_monthly));
-        binding.budgetValue.setText(Money.mask(Money.format(budgetState.total(), currency), hide));
-        binding.budgetValue.setTextColor(ContextCompat.getColor(requireContext(),
-                exceeded ? R.color.expense : R.color.text_secondary));
-
-        // 进度条用两个 View 的 weight 比例实现，避免 ProgressBar 主题色在不同 ROM 上不一致
-        int percent = Math.max(0, Math.min(100, budgetState.rawPercent()));
-        LinearLayout.LayoutParams fillParams =
-                (LinearLayout.LayoutParams) binding.budgetBarFill.getLayoutParams();
-        LinearLayout.LayoutParams restParams =
-                (LinearLayout.LayoutParams) binding.budgetBarRest.getLayoutParams();
-        fillParams.weight = percent;
-        restParams.weight = Math.max(0, 100 - percent);
-        binding.budgetBarFill.setLayoutParams(fillParams);
-        binding.budgetBarRest.setLayoutParams(restParams);
-        binding.budgetBarFill.setVisibility(percent > 0 ? View.VISIBLE : View.GONE);
-        binding.budgetBarFill.setBackgroundTintList(ColorStateList.valueOf(
-                ContextCompat.getColor(requireContext(), exceeded ? R.color.expense : R.color.brand)));
-
-        String hint;
-        if (exceeded) {
-            // 超支时百分比会很夸张，直接给金额更直观
-            hint = L10n.fmt(R.string.budget_used_portion,
-                    Money.mask(Money.format(budgetState.used, currency), hide),
-                    L10n.fmt(R.string.budget_over,
-                            Money.mask(Money.format(budgetState.used - budgetState.total(), currency), hide)));
-        } else {
-            hint = L10n.fmt(R.string.budget_used_percent, budgetState.rawPercent())
-                    + " · " + L10n.fmt(R.string.budget_remaining_short,
-                    Money.mask(Money.format(budgetState.remaining(), currency), hide));
-        }
-        binding.budgetHint.setText(hint);
+        int percent = budgetState.rawPercent();
+        binding.budgetStrip.setData(percent / 100f, percent, budgetState.exceeded());
     }
 
     public void openBudgetDialog() {
@@ -565,40 +529,30 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
         void onPicked(int year, int month);
     }
 
-    /** 只选年份与月份的弹窗（明细页左上角的年月切换） */
+    /** 只选年份与月份的弹窗（明细页左上角的年月切换），滚轮只显示数字，与时分秒弹窗同一套写法 */
     private static void pickMonth(Context context, int year, int month, MonthListener listener) {
-        int currentYear = Calendar.getInstance().get(Calendar.YEAR);
-        LinearLayout row = new LinearLayout(context);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER);
-        int pad = UiKit.dp(context, 12);
-        row.setPadding(pad, pad, pad, 0);
+        DialogYearMonthBinding binding = DialogYearMonthBinding.inflate(LayoutInflater.from(context));
 
-        NumberPicker yearPicker = new NumberPicker(context);
+        NumberPicker yearPicker = binding.yearPicker;
         yearPicker.setMinValue(1970);
-        yearPicker.setMaxValue(currentYear + 10);
+        yearPicker.setMaxValue(Calendar.getInstance().get(Calendar.YEAR) + 10);
         yearPicker.setValue(year);
         yearPicker.setWrapSelectorWheel(false);
-        yearPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
-        yearPicker.setLayoutParams(new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1.4f));
 
-        NumberPicker monthPicker = new NumberPicker(context);
+        NumberPicker monthPicker = binding.monthPicker;
         monthPicker.setMinValue(1);
         monthPicker.setMaxValue(12);
         monthPicker.setValue(month);
-        monthPicker.setFormatter(value -> L10n.fmt(R.string.month_option, value));
         monthPicker.setWrapSelectorWheel(true);
-        monthPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
-        monthPicker.setLayoutParams(new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        row.addView(yearPicker);
-        row.addView(monthPicker);
+        // 数字上不再拼「月」或别的单位：NumberPicker 中间被选中的那一行是控件内部的输入框文本，
+        // 不走 setFormatter，拼上去会出现选中项缺字
+        yearPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
+        monthPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
 
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.month_picker_title)
-                .setView(row)
+                .setView(binding.getRoot())
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.confirm, (dialog, which) ->
                         listener.onPicked(yearPicker.getValue(), monthPicker.getValue()))

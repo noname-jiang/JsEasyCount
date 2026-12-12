@@ -205,6 +205,10 @@ public final class FullBackup {
     private static JSONObject prefsToJson(Prefs prefs) throws JSONException {
         JSONObject json = new JSONObject();
         for (Map.Entry<String, ?> entry : prefs.all().entrySet()) {
+            // 备份失败状态是本机运行态：换机恢复后沿用旧值只会误导用户
+            if (Prefs.isTransientKey(entry.getKey())) {
+                continue;
+            }
             Object value = entry.getValue();
             JSONObject boxed = new JSONObject();
             if (value instanceof String) {

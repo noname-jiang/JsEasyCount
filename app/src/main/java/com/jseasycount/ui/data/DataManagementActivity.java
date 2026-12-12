@@ -7,13 +7,17 @@
 package com.jseasycount.ui.data;
 
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -34,6 +38,7 @@ import com.jseasycount.ui.BaseActivity;
 import com.jseasycount.ui.MainActivity;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
+import com.jseasycount.ui.widget.MaxHeightScrollView;
 import com.jseasycount.util.Dates;
 import com.jseasycount.util.AppExecutors;
 import com.jseasycount.util.L10n;
@@ -42,6 +47,9 @@ import com.jseasycount.util.Prefs;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * 数据管理：上半是账单导入/导出（CSV），下半是备份（全量备份 / 全量恢复 / 定期备份）。
@@ -417,6 +425,15 @@ public class DataManagementActivity extends BaseActivity {
                 ? L10n.s(R.string.backup_never)
                 : L10n.fmt(R.string.backup_last,
                 L10n.dateTime(prefs.autoBackupLast())));
+        // 失败过的备份必须让用户看见：上次尝试的时间 + 原因，否则「一直不备份」永远是静默的
+        String backupError = prefs.autoBackupError();
+        if (backupError.isEmpty()) {
+            periodicBinding.lastError.setVisibility(View.GONE);
+        } else {
+            periodicBinding.lastError.setVisibility(View.VISIBLE);
+            periodicBinding.lastError.setText(L10n.fmt(R.string.backup_fail_line, backupError,
+                    L10n.dateTime(Math.max(prefs.autoBackupLastTry(), prefs.autoBackupLast()))));
+        }
         periodicBinding.disable.setVisibility(prefs.autoBackupEnabled() ? View.VISIBLE : View.GONE);
 
         periodicBinding.pickFolder.setOnClickListener(v -> {
@@ -428,16 +445,25 @@ public class DataManagementActivity extends BaseActivity {
         });
         periodicBinding.pickDays.setOnClickListener(v -> askDays());
         periodicBinding.pickKeep.setOnClickListener(v -> askKeep());
+        periodicBinding.viewAll.setOnClickListener(v -> showBackupList());
 
         periodicDialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(L10n.s(R.string.backup_periodic))
                 .setView(periodicBinding.getRoot())
                 .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.save, (dialog, which) -> savePeriodic())
-                .show();
+                .setPositiveButton(R.string.save, null)
+                .create();
+        // 保存要先在后台探一次目录能不能写，所以自己接管按钮点击：
+        // 校验不过时弹窗留在原地并提示原因，不会出现「保存成功但其实每分钟失败」
+        periodicDialog.setOnShowListener(d -> periodicDialog
+                .getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> savePeriodic()));
+        periodicDialog.show();
 
         periodicBinding.disable.setOnClickListener(v -> {
             prefs.setAutoBackupEnabled(false);
+            prefs.setAutoBackupFails(0);
+            prefs.setAutoBackupError("");
             PeriodicBackup.schedule(this);
             if (periodicDialog != null) {
                 periodicDialog.dismiss();
@@ -509,18 +535,46 @@ public class DataManagementActivity extends BaseActivity {
     private void savePeriodic() {
         if (pendingTree == null || pendingTree.isEmpty()) {
             UiKit.toast(this, R.string.backup_need_folder);
-            if (periodicDialog != null) {
-                periodicDialog.show();
-            }
             return;
         }
+        final String tree = pendingTree;
+        final int days = pendingDays;
+        final int keep = pendingKeep;
+        // 探针写盘要碰 DocumentsProvider，放后台线程，避免云端目录触发主线程网络异常
+        AppExecutors.get().query().execute(() -> {
+            final String error = PeriodicBackup.probe(this, tree);
+            AppExecutors.get().mainHandler().post(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (error != null) {
+                    // 目录写不进去就别保存：否则又会变成一个每分钟失败一次的闹钟
+                    UiKit.toastLong(this, error);
+                    if (periodicBinding != null) {
+                        periodicBinding.lastError.setVisibility(View.VISIBLE);
+                        periodicBinding.lastError.setText(L10n.fmt(R.string.backup_fail_line,
+                                error, L10n.dateTime(System.currentTimeMillis())));
+                    }
+                    return;
+                }
+                applyPeriodic(tree, days, keep);
+            });
+        });
+    }
+
+    private void applyPeriodic(String tree, int days, int keep) {
         Prefs prefs = Prefs.get(this);
-        prefs.setAutoBackupTree(pendingTree);
-        prefs.setAutoBackupDays(pendingDays);
-        prefs.setAutoBackupKeep(pendingKeep);
+        prefs.setAutoBackupTree(tree);
+        prefs.setAutoBackupDays(days);
+        prefs.setAutoBackupKeep(keep);
         prefs.setAutoBackupEnabled(true);
+        prefs.setAutoBackupFails(0);
+        prefs.setAutoBackupError("");
         if (prefs.autoBackupLast() <= 0) {
             prefs.setAutoBackupLast(System.currentTimeMillis());
+        }
+        if (periodicDialog != null && periodicDialog.isShowing()) {
+            periodicDialog.dismiss();
         }
         PeriodicBackup.schedule(this);
         // 数量调小后立即生效：后台按新数量清一次旧包
@@ -535,5 +589,155 @@ public class DataManagementActivity extends BaseActivity {
         });
         buildContent();
         UiKit.toast(this, R.string.backup_saved);
+    }
+
+    // ------------------------------------------------------------ 查看所有备份
+
+    private void showBackupList() {
+        if (Prefs.get(this).autoBackupTree().isEmpty()) {
+            UiKit.toast(this, R.string.backup_need_folder);
+            return;
+        }
+        AppExecutors.get().query().execute(() -> {
+            final List<PeriodicBackup.BackupFile> files = PeriodicBackup.listBackups(this);
+            AppExecutors.get().mainHandler().post(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                showBackupListDialog(files);
+            });
+        });
+    }
+
+    private void showBackupListDialog(List<PeriodicBackup.BackupFile> files) {
+        MaxHeightScrollView scroll = new MaxHeightScrollView(this);
+        scroll.setMaxHeightPx((int) (getResources().getDisplayMetrics().heightPixels * 0.5f));
+        LinearLayout list = UiKit.column(this);
+        int pad = UiKit.dp(this, 20);
+        list.setPadding(pad, UiKit.dp(this, 4), pad, UiKit.dp(this, 2));
+        scroll.addView(list, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // 条目数量就是「备份数量」上限（≤50），选中只是切高亮，不需要 RecyclerView
+        final PeriodicBackup.BackupFile[] selected = new PeriodicBackup.BackupFile[1];
+        final List<LinearLayout> rows = new ArrayList<>();
+
+        if (files.isEmpty()) {
+            TextView empty = UiKit.body(this, L10n.s(R.string.backup_list_empty), R.color.text_hint, 13f);
+            empty.setPadding(0, UiKit.dp(this, 12), 0, UiKit.dp(this, 12));
+            list.addView(empty);
+        } else {
+            for (int i = 0; i < files.size(); i++) {
+                if (i > 0) {
+                    list.addView(divider());
+                }
+                LinearLayout row = backupRow(files.get(i));
+                rows.add(row);
+                list.addView(row);
+            }
+        }
+
+        final AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(L10n.fmt(R.string.backup_list_title, files.size()))
+                .setView(scroll)
+                .setNeutralButton(R.string.backup_restore_selected, null)
+                .setNegativeButton(R.string.close, null)
+                .create();
+        // 按钮顺序：neutral 在最左、negative 在最右。「用此恢复」选中一行后才可用
+        dialog.setOnShowListener(d -> {
+            final Button restoreButton = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+            restoreButton.setEnabled(false);
+            for (int i = 0; i < rows.size(); i++) {
+                final PeriodicBackup.BackupFile file = files.get(i);
+                rows.get(i).setOnClickListener(v -> {
+                    selected[0] = file;
+                    for (int j = 0; j < rows.size(); j++) {
+                        setBackupRowSelected(rows.get(j), files.get(j) == file);
+                    }
+                    restoreButton.setEnabled(true);
+                });
+            }
+            restoreButton.setOnClickListener(v -> {
+                if (selected[0] != null) {
+                    confirmRestoreFromList(selected[0], dialog);
+                }
+            });
+        });
+        dialog.show();
+    }
+
+    private LinearLayout backupRow(PeriodicBackup.BackupFile file) {
+        LinearLayout row = UiKit.row(this);
+        row.setPadding(0, UiKit.dp(this, 10), 0, UiKit.dp(this, 10));
+        row.setBackgroundResource(R.drawable.bg_row_ripple);
+
+        // 选中样式与「账本管理」保持一致：左侧 7dp 圆点（未选中用 invisible 占位）+ 标题 accent 加粗
+        View dot = new View(this);
+        LinearLayout.LayoutParams dotParams = new LinearLayout.LayoutParams(
+                UiKit.dp(this, 7), UiKit.dp(this, 7));
+        dotParams.setMarginEnd(UiKit.dp(this, 9));
+        dot.setLayoutParams(dotParams);
+        dot.setBackgroundResource(R.drawable.bg_ledger_dot);
+        dot.setVisibility(View.INVISIBLE);
+        row.addView(dot);
+
+        LinearLayout column = UiKit.column(this);
+        column.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView name = UiKit.body(this, file.name, R.color.text_primary, 13f);
+        // 备份包名有 30 个字符，宁可折成两行也不要中间省略（前后缀都带信息）
+        name.setMaxLines(2);
+        column.addView(name);
+        TextView sub = UiKit.body(this, L10n.dateTime(file.time) + " · " + sizeLabel(file.size),
+                R.color.text_secondary, 11f);
+        sub.setAlpha(0.85f);
+        sub.setPadding(0, UiKit.dp(this, 3), 0, 0);
+        column.addView(sub);
+        row.addView(column);
+        return row;
+    }
+
+    private void setBackupRowSelected(LinearLayout row, boolean selected) {
+        row.getChildAt(0).setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
+        LinearLayout column = (LinearLayout) row.getChildAt(1);
+        TextView name = (TextView) column.getChildAt(0);
+        name.setTextColor(getColor(selected ? R.color.accent : R.color.text_primary));
+        name.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
+    }
+
+    /** 列表里选中的备份：二次确认里写清用的是哪一份、会发生什么，再走原来的恢复流程。 */
+    private void confirmRestoreFromList(PeriodicBackup.BackupFile file, AlertDialog listDialog) {
+        String tree = Prefs.get(this).autoBackupTree();
+        if (tree.isEmpty()) {
+            UiKit.toast(this, R.string.backup_need_folder);
+            return;
+        }
+        final Uri doc = DocumentsContract.buildDocumentUriUsingTree(Uri.parse(tree),
+                file.documentId);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(L10n.s(R.string.backup_restore_confirm_title))
+                .setMessage(L10n.fmt(R.string.backup_restore_confirm_named,
+                        file.name, L10n.dateTime(file.time)))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.backup_restore_btn, (dialog, which) -> {
+                    if (listDialog != null && listDialog.isShowing()) {
+                        listDialog.dismiss();
+                    }
+                    restore(doc);
+                })
+                .show();
+    }
+
+    private String sizeLabel(long bytes) {
+        if (bytes < 0) {
+            return "—";
+        }
+        if (bytes < 1024) {
+            return bytes + " B";
+        }
+        if (bytes < 1024L * 1024L) {
+            return String.format(Locale.US, "%.1f KB", bytes / 1024f);
+        }
+        return String.format(Locale.US, "%.1f MB", bytes / (1024f * 1024f));
     }
 }

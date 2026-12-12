@@ -59,7 +59,6 @@
     <string name="date_time_pattern">yyyy年M月d日 HH:mm</string>
     <string name="time_pattern_seconds">HH:mm:ss</string>
     <string name="month_picker_title">选择年份与月份</string>
-    <string name="month_option">%1$d月</string>
 
     <!-- Budget -->
     <string name="budget_settings">预算设置</string>
@@ -76,7 +75,7 @@
     <string name="delete_budget">删除预算</string>
     <string name="budget_saved">预算已保存</string>
     <string name="budget_removed">预算已删除</string>
-    <string name="budget_total_with_carry">预算（含结转 %1$s）</string>
+    <string name="budget_not_set">未设置预算</string>
 
     <!-- Record screen -->
     <string name="select_account">选择账户</string>
@@ -401,9 +400,6 @@
     <string name="ondevice_note">· 模型资源不随安装包提供，点「下载」从官方仓库获取。\n· 下载完成后即可离线记账，不再需要联网。\n· 目前只支持 MNN-Pocket-0.3B（约 173 MB），保存在应用私有目录，卸载应用时一并删除。</string>
 
     <string name="time_picker_title">修改时间</string>
-    <string name="time_unit_hour">时</string>
-    <string name="time_unit_minute">分</string>
-    <string name="time_unit_second">秒</string>
     <string name="quick_record_currency">币种</string>
     <string name="category_parent_self">直接记在「%1$s」</string>
     <string name="no_category">还没有分类，先去「分类管理」添加</string>
@@ -497,7 +493,19 @@
     <string name="backup_disabled">已关闭定期备份</string>
     <string name="backup_saved">定期备份已保存</string>
     <string name="backup_need_folder">请先选择备份位置</string>
+    <string name="backup_view_all">查看所有备份</string>
+    <string name="backup_list_title">备份包（%1$d 个）</string>
+    <string name="backup_list_empty">这个文件夹里还没有备份包</string>
+    <string name="backup_fail_line">备份失败：%1$s\n最近尝试：%2$s</string>
+    <string name="backup_error_no_folder">还没有选择备份位置</string>
+    <string name="backup_error_create_failed">无法在备份位置创建文件</string>
+    <string name="backup_error_permission">备份位置的授权已失效，请重新选择文件夹</string>
+    <string name="backup_error_missing_folder">备份文件夹不存在或已被移走，请重新选择</string>
+    <string name="backup_error_tree_bad">备份位置记录无效，请重新选择文件夹</string>
+    <string name="close">关闭</string>
     <string name="backup_restore_confirm_title">从这份备份恢复？</string>
+    <string name="backup_restore_selected">用此恢复</string>
+    <string name="backup_restore_confirm_named">选中的备份：\n%1$s\n%2$s\n\n恢复会用这份备份覆盖当前全部账本、流水、预算与设置，且无法撤销。</string>
     <string name="backup_restore_confirm_msg">当前所有账本、流水、预算与设置都会被这份备份替换，且无法撤销。</string>
     <string name="backup_restore_btn">恢复</string>
     <string name="backup_restore_done">恢复完成</string>

@@ -23,23 +23,28 @@
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Js.Dialog</item>
     </style>
 
-    <!-- 一句话记账的独立入口：窗口全透明、无动画，屏幕上只剩弹窗本身。
-         disablePreview 关掉启动预览窗口（部分 ROM 的预览窗口会画成一块黑底），
-         splash 背景也要显式设为透明，否则 Android 12+ 的启动画面会先盖一层主题底色。
-         showWallpaper 是关键：从桌面快捷方式拉起时，桌面窗口会被系统隐藏，
-         没有它壁纸层也跟着不可见，透明窗口背后就只剩合成层的纯黑。 -->
+    <!-- 一句话记账的独立入口：窗口自带一层不透明暗底、无动画，屏幕上只剩弹窗本身。
+         名字沿用历史（原本是"全透明窗口"），现在底色是不透明的 scrim：
+         ColorOS 从桌面点快捷方式时会用本页上一次的画面做一张「启动遮罩」
+         （logcat 里的 OplusStartingSurface，起点到销毁固定约 2 秒），
+         那是一张带黑底的不透明位图，内容还是上一次的弹窗。窗口全透明时它就一直透在下面，
+         表现为"黑底 + 旧弹窗重影 + 真弹窗"三层；换成一帧就不透明的实心底色后，
+         快照在第一帧就被盖住，只剩弹窗浮在暗底上。
+         disablePreview / splash 背景仍保持，避免 AOSP 侧再叠一层启动窗口。 -->
     <style name="Theme.JsEasyCount.Transparent" parent="Theme.JsEasyCount">
         <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowShowWallpaper">true</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:colorBackground">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/quick_record_scrim</item>
+        <item name="android:colorBackground">@color/quick_record_scrim</item>
         <item name="android:windowAnimationStyle">@null</item>
         <item name="android:backgroundDimEnabled">false</item>
         <item name="android:windowDisablePreview">true</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@android:color/transparent</item>
+        <!-- 底色固定是深色，浅色模式下也要用白色图标，否则状态栏会"黑字压黑底"看不见 -->
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/quick_record_scrim</item>
         <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/splash_transparent</item>
-        <item name="android:windowSplashScreenIconBackgroundColor" tools:targetApi="31">@android:color/transparent</item>
+        <item name="android:windowSplashScreenIconBackgroundColor" tools:targetApi="31">@color/quick_record_scrim</item>
     </style>
 
     <!-- 统一弹窗外观：16dp 圆角，比 Material3 默认的 28dp 更贴近卡片，也更自然 -->

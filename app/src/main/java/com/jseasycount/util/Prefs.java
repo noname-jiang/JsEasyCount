@@ -42,6 +42,9 @@ public final class Prefs {
     public static final String KEY_AUTO_BACKUP_DAYS = "auto_backup_days";
     public static final String KEY_AUTO_BACKUP_KEEP = "auto_backup_keep";
     public static final String KEY_AUTO_BACKUP_LAST = "auto_backup_last";
+    public static final String KEY_AUTO_BACKUP_LAST_TRY = "auto_backup_last_try";
+    public static final String KEY_AUTO_BACKUP_ERROR = "auto_backup_error";
+    public static final String KEY_AUTO_BACKUP_FAILS = "auto_backup_fails";
 
     private final SharedPreferences sp;
 
@@ -237,6 +240,46 @@ public final class Prefs {
 
     public void setAutoBackupLast(long time) {
         sp.edit().putLong(KEY_AUTO_BACKUP_LAST, time).apply();
+    }
+
+    /** 最近一次「尝试」备份的时间（无论成功失败），用于弹窗里解释失败发生在什么时候。 */
+    public long autoBackupLastTry() {
+        return sp.getLong(KEY_AUTO_BACKUP_LAST_TRY, 0L);
+    }
+
+    public void setAutoBackupLastTry(long time) {
+        sp.edit().putLong(KEY_AUTO_BACKUP_LAST_TRY, time).apply();
+    }
+
+    /** 最近一次失败的原因，空串表示上一条记录是成功。 */
+    public String autoBackupError() {
+        String value = sp.getString(KEY_AUTO_BACKUP_ERROR, "");
+        return value == null ? "" : value;
+    }
+
+    public void setAutoBackupError(String error) {
+        sp.edit().putString(KEY_AUTO_BACKUP_ERROR, error == null ? "" : error).apply();
+    }
+
+    /** 连续失败次数：0 表示上次成功，用于安排退避重试的间隔。 */
+    public int autoBackupFails() {
+        return Math.max(0, sp.getInt(KEY_AUTO_BACKUP_FAILS, 0));
+    }
+
+    public void setAutoBackupFails(int fails) {
+        sp.edit().putInt(KEY_AUTO_BACKUP_FAILS, Math.max(0, fails)).apply();
+    }
+
+    /**
+     * 本机事实/运行态、不该随备份包搬运的键：
+     * 「上次备份」是这台设备上的事实，恢复进一个旧包只会把时间拨回过去，
+     * 让弹窗显示一个并不存在的备份时间，并把下一次定期备份推迟一整个周期。
+     */
+    public static boolean isTransientKey(String key) {
+        return KEY_AUTO_BACKUP_LAST.equals(key)
+                || KEY_AUTO_BACKUP_LAST_TRY.equals(key)
+                || KEY_AUTO_BACKUP_ERROR.equals(key)
+                || KEY_AUTO_BACKUP_FAILS.equals(key);
     }
 
     /** 备份位置里最多保留几个备份包，默认 5 个；超出后删最旧的。 */

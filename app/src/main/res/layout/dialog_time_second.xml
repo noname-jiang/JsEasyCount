@@ -14,82 +14,38 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <LinearLayout
+        <NumberPicker
+            android:id="@+id/hourPicker"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <NumberPicker
-                android:id="@+id/hourPicker"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/time_unit_hour"
-                android:textColor="@color/text_hint"
-                android:textSize="11sp" />
-        </LinearLayout>
+            android:layout_weight="1" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
             android:text=":"
             android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
 
-        <LinearLayout
+        <NumberPicker
+            android:id="@+id/minutePicker"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <NumberPicker
-                android:id="@+id/minutePicker"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/time_unit_minute"
-                android:textColor="@color/text_hint"
-                android:textSize="11sp" />
-        </LinearLayout>
+            android:layout_weight="1" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
             android:text=":"
             android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
 
-        <LinearLayout
+        <NumberPicker
+            android:id="@+id/secondPicker"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <NumberPicker
-                android:id="@+id/secondPicker"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/time_unit_second"
-                android:textColor="@color/text_hint"
-                android:textSize="11sp" />
-        </LinearLayout>
+            android:layout_weight="1" />
     </LinearLayout>
 </LinearLayout>

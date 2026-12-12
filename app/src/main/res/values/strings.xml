@@ -60,7 +60,6 @@
     <string name="date_time_pattern">MMM d, yyyy HH:mm</string>
     <string name="time_pattern_seconds">HH:mm:ss</string>
     <string name="month_picker_title">Select year and month</string>
-    <string name="month_option">%1$d</string>
 
     <!-- Budget -->
     <string name="budget_settings">Budget settings</string>
@@ -77,7 +76,7 @@
     <string name="delete_budget">Delete budget</string>
     <string name="budget_saved">Budget saved</string>
     <string name="budget_removed">Budget removed</string>
-    <string name="budget_total_with_carry">Budget (incl. %1$s)</string>
+    <string name="budget_not_set">No budget set</string>
 
     <!-- Record screen -->
     <string name="select_account">Select account</string>
@@ -401,9 +400,6 @@
     <string name="ondevice_note">· The model is not bundled in the APK; tap “Download” to fetch it from the official repository.\n· Once downloaded, one-sentence entry works fully offline.\n· Only MNN-Pocket-0.3B (~173 MB) is supported for now; it stays in app-private storage and is removed with the app.</string>
 
     <string name="time_picker_title">Edit time</string>
-    <string name="time_unit_hour">Hour</string>
-    <string name="time_unit_minute">Min</string>
-    <string name="time_unit_second">Sec</string>
     <string name="quick_record_currency">Currency</string>
     <string name="category_parent_self">Use \"%1$s\"</string>
     <string name="no_category">No categories yet. Add one in Category management.</string>
@@ -497,7 +493,19 @@
     <string name="backup_disabled">Scheduled backup turned off</string>
     <string name="backup_saved">Scheduled backup saved</string>
     <string name="backup_need_folder">Choose a backup folder first</string>
+    <string name="backup_view_all">View all backups</string>
+    <string name="backup_list_title">Backups (%1$d)</string>
+    <string name="backup_list_empty">No backup in this folder yet</string>
+    <string name="backup_fail_line">Backup failed: %1$s\nLast attempt: %2$s</string>
+    <string name="backup_error_no_folder">No backup folder selected</string>
+    <string name="backup_error_create_failed">Cannot create a file in the backup folder</string>
+    <string name="backup_error_permission">Access to the backup folder was revoked. Choose it again.</string>
+    <string name="backup_error_missing_folder">The backup folder no longer exists. Choose another one.</string>
+    <string name="backup_error_tree_bad">The saved backup location is invalid. Choose it again.</string>
+    <string name="close">Close</string>
     <string name="backup_restore_confirm_title">Restore from this backup?</string>
+    <string name="backup_restore_selected">Restore this one</string>
+    <string name="backup_restore_confirm_named">Selected backup:\n%1$s\n%2$s\n\nRestoring will replace all ledgers, transactions, budgets and settings with this backup. This cannot be undone.</string>
     <string name="backup_restore_confirm_msg">All ledgers, records, budgets and settings will be replaced by this backup. This cannot be undone.</string>
     <string name="backup_restore_btn">Restore</string>
     <string name="backup_restore_done">Restore finished</string>

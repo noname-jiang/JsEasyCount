@@ -195,7 +195,8 @@ public final class QuickRecordDialog {
                     .setPositiveButton(R.string.quick_record_confirm, null)
                     .create();
             if (activity instanceof QuickRecordActivity) {
-                // 独立入口后面就是桌面：再去压一层 60% 的黑色 dim，看起来就变成黑底了
+                // 独立入口那一页自己已经铺了一层不透明暗底，弹窗再压一层 60% 的黑色 dim
+                // 就成了"黑底上的黑底"，观感发闷；这里直接关掉
                 dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
                 dialog.getWindow().setDimAmount(0f);
             }

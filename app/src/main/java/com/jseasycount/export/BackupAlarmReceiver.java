@@ -33,7 +33,7 @@ public class BackupAlarmReceiver extends BroadcastReceiver {
                     PeriodicBackup.runNow(app);
                 }
             } catch (Exception ignored) {
-                // 备份失败不打扰用户，下一次周期会再试
+                // 原因已由 runNow 记进 Prefs 与日志；下一次按退避间隔重试
             } finally {
                 PeriodicBackup.schedule(app);
                 pending.finish();

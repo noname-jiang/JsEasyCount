@@ -110,6 +110,8 @@
             android:tint="@color/text_secondary" />
     </LinearLayout>
 
+    <!-- 汇总卡片固定高度：预算条常驻，没有预算的月份显示置灰轨道 +「未设置预算」，
+         卡片高度在任何月份都一样，下面的流水列表永远不会被卡片推着走。 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -145,6 +147,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
+                    android:maxLines="1"
                     android:text="0.00"
                     android:textColor="@color/text_primary"
                     android:textSize="17sp"
@@ -170,6 +173,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
+                    android:maxLines="1"
                     android:text="0.00"
                     android:textColor="@color/income"
                     android:textSize="17sp"
@@ -198,6 +202,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
+                    android:maxLines="1"
                     android:text="0.00"
                     android:textColor="@color/text_primary"
                     android:textSize="17sp"
@@ -205,69 +210,14 @@
             </LinearLayout>
         </LinearLayout>
 
-        <LinearLayout
+        <com.jseasycount.ui.widget.BudgetStripView
             android:id="@+id/budgetStrip"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:layout_marginStart="14dp"
             android:layout_marginEnd="14dp"
-            android:background="?attr/selectableItemBackground"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/budgetTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textColor="@color/text_hint"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:id="@+id/budgetValue"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/budgetBar"
-                android:layout_width="match_parent"
-                android:layout_height="4dp"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_budget_track"
-                android:orientation="horizontal">
-
-                <View
-                    android:id="@+id/budgetBarFill"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="0"
-                    android:background="@drawable/bg_budget_fill" />
-
-                <View
-                    android:id="@+id/budgetBarRest"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="100" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/budgetHint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:textColor="@color/text_hint"
-                android:textSize="10sp" />
-        </LinearLayout>
+            android:background="?attr/selectableItemBackground" />
     </LinearLayout>
 
     <FrameLayout

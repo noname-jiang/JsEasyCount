@@ -883,3 +883,43 @@ App 里**没有**任何内置的地址、Key 或模型。全仓搜索 `sk-`、`a
 | 备份命名 | `DataManagementActivity` 的导出文件名改用 `PeriodicBackup.FILE_PREFIX` / `FILE_SUFFIX` + `Dates.stamp()`，不再重复字面量 |
 | 资源 | 删除随菜单精简而失效的 `batch_select`、`clear_filters`、`ai_smart_record_settings` 三条中英字符串 |
 | import | 清理改动后失效的 `Toast` / `SimpleDateFormat` / `Date` / `Locale` 导入 |
+
+## 31. 一句话记账入口的启动闪黑与「双弹窗」（ColorOS 启动遮罩）
+
+现象（V1.2.5）：从桌面点「一句话记账」快捷方式，进入瞬间会有约 2 秒的纯黑背景 + 弹窗，期间屏幕下方还能看到另一个位置偏下、时间更早的旧弹窗；随后背景突然变透明、露出桌面壁纸。用 `am start` 从 shell 拉起时 100% 不复现。
+
+定位（OPPO PME110 / Android 17 / ColorOS 17.0.1，录屏逐帧 + logcat + `dumpsys window`）：
+
+| 证据 | 内容 |
+| --- | --- |
+| 录屏逐帧亮度 | 桌面 86 → 启动瞬间掉到 40/49 → 稳定 **1.99s** 后跳到 68（壁纸露出） |
+| 窗口列表 | 黑底期间 `jseasycount` 只有 2 个窗口（Activity + Dialog），没有第二个弹窗窗口 |
+| 旧弹窗时间戳 | 上层真弹窗 `21:30:44`，下层那个是 `18:57:11`，是几小时前的旧帧 |
+| logcat | `[BBQ] OplusStartingSurface#182683` 创建 `21:32:28.660` → `destructor()` `21:32:30.654`，正好 1.994s |
+| 同一时刻 | `skip addStartingWindow ... snapshot exist: false`（AOSP 启动窗口确实被 `windowDisablePreview` 关掉了，厂商这层不受它控制） |
+| 启动来源差异 | shell 启动 `LaunchSource=4 / mLaunchType=0`（无遮罩，不复现）；桌面点击 `LaunchSource=2 / mLaunchType=2048`（走 `QuickstepLaunch` 远程动画 + 遮罩） |
+
+结论：ColorOS 的启动动画会拿该 Activity 上一次的画面存成一张不透明快照当启动遮罩，透明区域被压成黑；入口窗口是 `windowIsTranslucent` + 全透明背景 + 没有 `setContentView`，自己一个像素都不画，快照就一路透在下面 —— 表现为「黑底 + 旧弹窗重影 + 真弹窗」。
+
+修复（让窗口第一帧就有不透明像素）：
+
+| 文件 | 改动 |
+| --- | --- |
+| `res/values/colors.xml` | 新增 `quick_record_scrim` = `#FF101013` |
+| `res/values/themes.xml` | `Theme.JsEasyCount.Transparent`：`windowBackground` / `colorBackground` / 三段 splash 背景改用 `quick_record_scrim`；去掉 `windowShowWallpaper`；补 `windowLightStatusBar=false` 与 `windowLightNavigationBar=false`（底色固定深色，浅色模式下状态栏也要白图标） |
+| `ui/ai/QuickRecordActivity` | 删掉 `setBackgroundDrawable(ColorDrawable(TRANSPARENT))`，只保留 `clearFlags(FLAG_DIM_BEHIND)`；清理失效 import 与类注释 |
+| `ui/ai/QuickRecordDialog` | 同步注释：独立入口已有暗底，弹窗不再叠一层 dim |
+
+### 核验（真机，release 覆盖安装，版本号未变、数据无损）
+
+| 场景 | 结果 |
+| --- | --- |
+| 冷启动点桌面快捷方式 | 启动全程只有一层暗底 + 一个弹窗，无黑底、无旧弹窗重影；1.3s 与 4s 两张截图完全一致 |
+| 原黑底时段（启动后 0~2s） | 逐帧亮度 86 → 50 → 一直稳定 49.8，原来「2 秒后跳 68」的跳变消失 |
+| 取消关闭 | 关掉弹窗后 `dumpsys activity activities` 无残留 QuickRecordActivity 任务 |
+| 数据 | 弹窗仍能读出默认账本「日常账本」，覆盖安装未动数据 |
+
+### 后续可做
+
+1. `MainActivity.dispatchShortcut()` 里 `ACTION_SHORTCUT_AI` 已是死分支（快捷方式直连 QuickRecordActivity），建议删掉或改成转发，避免旧快捷方式走「先进主页再弹窗」。
+2. `QuickRecordActivity` 的 `live` 静态守卫在连点 + `CLEAR_TASK` 启动时仍可能有短暂双实例（`finish()` 不是同步销毁），可改为先 dismiss 旧弹窗再 finish。

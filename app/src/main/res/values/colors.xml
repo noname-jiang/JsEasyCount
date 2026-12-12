@@ -29,4 +29,10 @@
     <!-- 统一的灰面板：快捷方式图标、明细页两个圆形入口、更多菜单弹层 -->
     <color name="grey_surface">#FF4B5058</color>
 
+    <!-- 一句话记账独立入口的窗口底色：必须不透明。
+         ColorOS 从桌面启动时会拿本页上一次的画面做「启动遮罩」（logcat 里的
+         OplusStartingSurface，约 2 秒后才销毁），那张快照是带黑底的不透明位图；
+         窗口一旦全透明，它就会一路透出来。给一层实心底色，第一帧就能把它盖住。 -->
+    <color name="quick_record_scrim">#FF101013</color>
+
 </resources>
