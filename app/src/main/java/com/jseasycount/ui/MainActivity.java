@@ -211,16 +211,15 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onInsetsApplied(boolean imeVisible, int imeHeightPx) {
-        if (this.imeVisible == imeVisible) {
-            return;
-        }
+        boolean changed = this.imeVisible != imeVisible;
         this.imeVisible = imeVisible;
-        binding.bottomNav.animate()
-                .translationY(imeVisible ? binding.bottomNav.getHeight() + UiKit.dp(this, 20) : 0f)
-                .setDuration(160)
-                .setListener(null)
-                .start();
-        updateBottomSpacing();
+        // 内容区被键盘顶起多少，胶囊导航就原地下移多少：屏幕上的位置保持不变，
+        // 由键盘把它盖住。这里必须跟着 inset 一起变、且不做补间动画，
+        // 否则会出现「先被顶上去、再滑下来」的跳动。
+        binding.bottomNav.setTranslationY(imeVisible ? imeHeightPx : 0f);
+        if (changed) {
+            updateBottomSpacing();
+        }
     }
 
     /** 进程重建后复用已有 Fragment，避免重复 add */

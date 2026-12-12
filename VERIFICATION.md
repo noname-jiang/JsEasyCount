@@ -1058,3 +1058,40 @@ App 里**没有**任何内置的地址、Key 或模型。全仓搜索 `sk-`、`a
 | 再点输入框 | true | true |
 
 
+## 38 输入法弹出时底部导航跳动；对话长按选择复制
+
+### 38.1 TAB 栏跳动：原因
+
+`BaseActivity` 把输入法高度加进 `android.R.id.content` 的内边距，内容区一缩，作为其子 View 的胶囊导航当帧就被顶高一个键盘（约 1000px）；而 `MainActivity.onInsetsApplied()` 里又对它做了一次 160ms 的 `translationY` 补间，往「屏幕外」滑。两件事时间尺度不一致：内边距是瞬时的、补间是渐进的，屏幕上就表现为导航先被顶到键盘上方、再往下滑走 —— 收起时同理反向再来一次。
+
+### 38.2 改法
+
+去掉补间，改成「跟 inset 同帧抵消」：内容区被顶起多少，导航就原地下移多少，屏幕上位置不变，由键盘盖住。切换到别的 Tab（`show()`）时 `imeVisible` 状态保持，不会误露。
+
+```java
+boolean changed = this.imeVisible != imeVisible;
+this.imeVisible = imeVisible;
+binding.bottomNav.setTranslationY(imeVisible ? imeHeightPx : 0f);
+if (changed) updateBottomSpacing();
+```
+
+### 38.3 对话长按选择复制
+
+`item_chat_message` 的气泡 `TextView` 开 `textIsSelectable`，`ChatAdapter` 里按是否「正在执行」占位再设一次（占位不是正文，不参与选择）。其余交给系统：长按出选中手柄 + 上下文菜单（复制 / 全选 / 分享）。
+
+| 项 | 结果 |
+| --- | --- |
+| 长按 AI 气泡 | 出选择手柄与「复制 / AI 写作 / 分享」菜单 |
+| 长按用户气泡 | 同上，靠右的气泡一样可选 |
+| 点「复制」 | 系统提示「文本已复制」，剪贴板拿到所选文字 |
+| 「正在执行…」占位 | 不可选（`setTextIsSelectable(false)`） |
+
+### 38.4 已验证
+
+| 步骤 | 结果 |
+| --- | --- |
+| 键盘弹出（tap 后 120ms 抓帧） | 导航已不在键盘上方，无「顶上去再滑下来」 |
+| 键盘收起（BACK 后 100ms 抓帧） | 导航在原位，无位移过程 |
+| `assembleDebug` / `lintDebug` | BUILD SUCCESSFUL |
+
+

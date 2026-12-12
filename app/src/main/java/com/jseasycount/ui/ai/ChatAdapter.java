@@ -92,6 +92,8 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
         holder.bubble.setTextColor(holder.itemView.getContext().getColor(
                 item.pending ? R.color.text_hint : R.color.text_primary));
         holder.bubble.setTextSize(item.pending ? 13f : 14f);
+        // 长按可选中复制；「正在执行」的占位不是正文，不参与选择
+        holder.bubble.setTextIsSelectable(!item.pending);
     }
 
     @Override
