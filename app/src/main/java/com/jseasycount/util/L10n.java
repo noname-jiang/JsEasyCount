@@ -14,6 +14,7 @@ import android.os.LocaleList;
 import com.jseasycount.domain.Period;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
@@ -114,6 +115,12 @@ public final class L10n {
         return context == null ? "" : context.getResources().getQuantityString(resId, quantity, args);
     }
 
+    /** 占比：保留两位小数，如 55.00% */
+    public static String percent(long part, long total) {
+        double value = total > 0 ? part * 100.0 / total : 0;
+        return String.format(locale(), "%.2f%%", value);
+    }
+
     private static String pattern(int resId) {
         Context context = ctx();
         return context == null ? "" : context.getString(resId);
@@ -159,6 +166,32 @@ public final class L10n {
     /** 12月6日 / Dec 6 */
     public static String monthDay(long time) {
         return format(com.jseasycount.R.string.date_chip_format, time);
+    }
+
+    /**
+     * 区间文案：11月01日 – 11月30日 / Nov 1 – Nov 30。
+     * 两端不在同一年时补上年份，避免「12月25日 – 1月24日」看不出是跨年账期。
+     *
+     * @param endExclusive 半开区间的结束时间（不含），显示时回退 1 毫秒落到最后一刻
+     */
+    public static String dateRange(long startInclusive, long endExclusive) {
+        long end = endExclusive > startInclusive ? endExclusive - 1 : startInclusive;
+        Calendar s = Calendar.getInstance();
+        s.setTimeInMillis(startInclusive);
+        Calendar e = Calendar.getInstance();
+        e.setTimeInMillis(end);
+        boolean sameYear = s.get(Calendar.YEAR) == e.get(Calendar.YEAR);
+        int pattern = sameYear ? com.jseasycount.R.string.date_chip_format
+                : com.jseasycount.R.string.date_chip_year_pattern;
+        return fmt(com.jseasycount.R.string.range_label,
+                format(pattern, startInclusive), format(pattern, end));
+    }
+
+    /** 只给月份时的区间：1月 – 12月 / Jan – Dec（整年口径用） */
+    public static String monthRange(long startInclusive, long endInclusive) {
+        return fmt(com.jseasycount.R.string.range_label,
+                format(com.jseasycount.R.string.period_month_only_pattern, startInclusive),
+                format(com.jseasycount.R.string.period_month_only_pattern, endInclusive));
     }
 
     /** 把 2026-12-06 / 2026-12 / 2026 这类桶标签转成本地化写法 */

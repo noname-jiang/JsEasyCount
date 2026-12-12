@@ -85,8 +85,6 @@ public class SettingsFragment extends Fragment {
         LinearLayout content = binding.content;
         content.removeAllViews();
 
-        content.addView(header());
-
         content.addView(sectionTitle(R.string.section_ledger));
         content.addView(card(ledgerRow(), currencyRow(), accountRow(), categoryRow(), tagRow()));
 
@@ -99,16 +97,6 @@ public class SettingsFragment extends Fragment {
 
     private TextView sectionTitle(int textRes) {
         return UiKit.sectionTitle(requireContext(), L10n.s(textRes), SECTION_START_DP);
-    }
-
-    /** 页头只显示「设置」，不再带当前账本名与币种 */
-    private View header() {
-        TextView title = UiKit.body(requireContext(), L10n.s(R.string.tab_settings),
-                R.color.text_primary, 20f);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setPadding(UiKit.dp(requireContext(), 18), UiKit.dp(requireContext(), 14),
-                UiKit.dp(requireContext(), 18), UiKit.dp(requireContext(), 6));
-        return title;
     }
 
     private View card(View... rows) {

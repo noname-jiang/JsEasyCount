@@ -58,6 +58,7 @@ public class StatsRepository {
 
         Period period = resolvePeriod(req);
         data.periodLabel = periodLabel(req, period);
+        data.rangeLabel = rangeLabel(req, period);
 
         List<SummaryRow> summary = db.transactionDao().summary(req.ledgerId, period.start, period.end);
         long count = 0;
@@ -127,6 +128,20 @@ public class StatsRepository {
             default:
                 return Period.label(req.year, req.month);
         }
+    }
+
+    /**
+     * 卡片头用的区间边界：11月01日 – 11月30日。整年口径只给月份（1月 – 12月），
+     * 「全部」没有边界，直接用「全部」。
+     */
+    private String rangeLabel(Request req, Period period) {
+        if (SCOPE_ALL.equals(req.scope)) {
+            return L10n.s(R.string.all);
+        }
+        if (SCOPE_YEAR.equals(req.scope) && Period.clampStartDay(req.startDay) == 1) {
+            return L10n.monthRange(period.start, period.end - 1);
+        }
+        return L10n.dateRange(period.start, period.end);
     }
 
     private String bucketFormat(Request req) {

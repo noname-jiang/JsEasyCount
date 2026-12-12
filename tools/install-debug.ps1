@@ -1,4 +1,4 @@
-# 安装 debug 包到真机（绕开 Android 17 的「开发者身份未验证」确认页）
+﻿# 安装 debug 包到真机（绕开 Android 17 的「开发者身份未验证」确认页）
 # 用法：powershell -File tools\install-debug.ps1 [-Serial 3B164B019DU00000] [-Launch]
 param(
     [string]$Serial = "3B164B019DU00000",

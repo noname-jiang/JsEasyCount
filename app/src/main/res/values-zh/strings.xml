@@ -112,13 +112,19 @@
     <string name="avg">平均</string>
     <string name="trend">趋势</string>
     <string name="category_share">分类占比</string>
-    <string name="ranking">排行</string>
+    <string name="ranking">分类排行</string>
     <string name="chart_no_data">还没有数据</string>
     <string name="chart_tap_hint">点击柱子查看数值</string>
     <string name="chart_average">均值</string>
     <string name="chart_donut_total">合计</string>
-    <string name="custom_range">自定义区间</string>
     <string name="income_expense_summary">收入 %1$s  ·  支出 %2$s</string>
+    <string name="period_pick">切换区间</string>
+    <string name="period_prev">上一期</string>
+    <string name="period_next">下一期</string>
+    <string name="year_picker_title">选择年份</string>
+    <string name="range_label">%1$s – %2$s</string>
+    <string name="date_chip_year_pattern">yyyy年M月d日</string>
+    <string name="period_month_only_pattern">M月</string>
 
     <!-- Me -->
     <string name="section_ledger">记账</string>

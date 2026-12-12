@@ -10,16 +10,23 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.NumberPicker;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jseasycount.R;
+import com.jseasycount.databinding.DialogYearMonthBinding;
 import com.jseasycount.util.L10n;
+
+import java.util.Calendar;
 
 /** 轻量 UI 工具：dp、圆形/圆角背景、分类色、动态 chip。 */
 public final class UiKit {
@@ -152,5 +159,49 @@ public final class UiKit {
         int index = (int) Math.abs(seed % 12);
         float hue = (index * 31f + 8f) % 360f;
         return android.graphics.Color.HSVToColor(new float[]{hue, 0.52f, 0.82f});
+    }
+
+    /** 年月选择的回调：yearOnly 时 month 恒为原值 */
+    public interface PeriodListener {
+        void onPicked(int year, int month);
+    }
+
+    /**
+     * 年月滚轮弹窗。明细页顶部换月与「预算」里的换月、分析页顶部换期共用这一套，
+     * 滚轮只显示数字（与时分秒弹窗同一写法，不加单位）。
+     *
+     * @param yearOnly 只看年份：分析页选「年」口径时把月份滚轮藏掉
+     */
+    public static void pickYearMonth(Context context, int year, int month, boolean yearOnly,
+                                     PeriodListener listener) {
+        DialogYearMonthBinding binding = DialogYearMonthBinding.inflate(LayoutInflater.from(context));
+
+        NumberPicker yearPicker = binding.yearPicker;
+        yearPicker.setMinValue(1970);
+        yearPicker.setMaxValue(Calendar.getInstance().get(Calendar.YEAR) + 10);
+        yearPicker.setValue(year);
+        yearPicker.setWrapSelectorWheel(false);
+
+        NumberPicker monthPicker = binding.monthPicker;
+        monthPicker.setMinValue(1);
+        monthPicker.setMaxValue(12);
+        monthPicker.setValue(month);
+        monthPicker.setWrapSelectorWheel(true);
+        if (yearOnly) {
+            monthPicker.setVisibility(View.GONE);
+        }
+
+        // 数字上不再拼「月」或别的单位：NumberPicker 中间被选中的那一行是控件内部的输入框文本，
+        // 不走 setFormatter，拼上去会出现选中项缺字
+        yearPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
+        monthPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
+
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(yearOnly ? R.string.year_picker_title : R.string.month_picker_title)
+                .setView(binding.getRoot())
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.confirm, (dialog, which) ->
+                        listener.onPicked(yearPicker.getValue(), monthPicker.getValue()))
+                .show();
     }
 }

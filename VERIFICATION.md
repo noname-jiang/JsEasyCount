@@ -923,3 +923,138 @@ App 里**没有**任何内置的地址、Key 或模型。全仓搜索 `sk-`、`a
 
 1. `MainActivity.dispatchShortcut()` 里 `ACTION_SHORTCUT_AI` 已是死分支（快捷方式直连 QuickRecordActivity），建议删掉或改成转发，避免旧快捷方式走「先进主页再弹窗」。
 2. `QuickRecordActivity` 的 `live` 静态守卫在连点 + `CLEAR_TASK` 启动时仍可能有短暂双实例（`finish()` 不是同步销毁），可改为先 dismiss 旧弹窗再 finish。
+
+## 32. 设置页固定标题（滚动样式统一）
+
+### 32.1 改动清单
+
+| 文件 | 改动 |
+| --- | --- |
+| `layout/fragment_settings.xml` | 页头「设置」从滚动内容里提出来，作为固定 `TextView@id/title`（18dp 左缩进、14dp 上、6dp 下、20sp 粗体）；下面只剩设置项滚动，`content` 结构与底部 120dp 留白不变 |
+| `ui/settings/SettingsFragment` | `render()` 不再 `addView(header())`，删除 `header()` 方法，其余分区/卡片逻辑不动 |
+
+四个页面的页头（明细的账本/月份、分析的期次与筛选 chip、AI 的标题栏、设置标题）就此统一为固定式。
+
+> 同一批次里曾给四个滚动区加过两端渐隐，后来按「性能优先」整体移除，见 §36。
+
+### 32.2 核验
+
+| 项 | 结果 |
+| --- | --- |
+| `assembleDebug` / `assembleRelease` | BUILD SUCCESSFUL |
+| 真机（PME110） | 标题固定不动，设置项在其下滚动 |
+
+## 33. AI 页输入区改成悬浮胶囊（方案 C）
+
+### 33.1 背景与选型
+
+原输入区是通铺的白底条（左右顶到屏幕边、上方直角），与浮在下面的胶囊导航是两套形态。出了三版实渲染对比：A 只给底栏上角做圆角（改动最小）、B 悬浮圆角输入卡（卡片里还套一层带描边的输入框）、C 悬浮胶囊（去掉内框、整条 32dp 圆角、发送收成胶囊按钮）。选 C。
+
+### 33.2 改动清单
+
+| 文件 | 改动 |
+| --- | --- |
+| `drawable/bg_input_pill`（新增） | `surface` 实底 + 32dp 圆角 + 1dp `divider` 细描边；深色模式自动跟随 |
+| `layout/fragment_assistant.xml` | `inputBar` 左右外边距 12dp、下外边距 10dp，背景换成新胶囊；内边距改为 20/6/6/6；`EditText` 去掉 `bg_field` 内框（`background=@null`）、`minHeight` 42→44dp、补 `importantForAutofill="no"`；`btnSend` 固定 44dp 高、18dp 左右内边距、与胶囊同心 |
+| `ui/ai/AssistantFragment` | `setBottomInset()` 从「加下内边距」改为「加下外边距」：输入胶囊整体抬到胶囊导航之上，导航收起（键盘弹出）时回落到 10dp |
+
+### 33.3 核验
+
+| 项 | 结果 |
+| --- | --- |
+| `assembleDebug` / `assembleRelease` | BUILD SUCCESSFUL |
+| `lintDebug` | 143 条，`fragment_assistant` 只剩既有的 `UseAppTint` / `Overdraw`；新加的「只写 paddingEnd 不写 paddingStart」已顺手修掉 |
+| 模拟器（1216×2640 / 480dpi） | 浅色：胶囊白底 + 细描边浮在奶油色画布上，与导航胶囊同一套形态；深色：`#1C1C1E` 胶囊 + 淡描边，文字与发送按钮可读 |
+| 键盘弹出 | 胶囊贴住键盘上方、外边距回落到 10dp，导航胶囊同时收起，输入框与「发送」都完整 |
+| 签名 | `apksigner` 证书 SHA-256 `f789227d…c3a598d`，v2/v3 通过；`pm install -r` 覆盖安装 Success |
+
+### 33.4 已知取舍
+
+- 输入框不再有独立边框，光标与文字直接落在胶囊里；长文本换行到 4 行时胶囊整体长高，圆圆角保持；
+- 输入胶囊的左右外边距写死 12dp，与各页卡片的 16dp 不完全一致（卡片是 16dp、这条是 12dp），视觉上更贴边、给输入留更多宽度。
+
+
+## 34 真机开发调试包（正式签名 + debuggable）
+
+此前真机上只能装正式包（不可调试），界面核验只能靠模拟器出图、再推 release 给用户手工验收。目标：开发包与正式包同签名，能直接覆盖安装、账本数据不动，同时保留 `debuggable`。
+
+### 34.1 改动清单
+
+| 文件 | 改动 |
+| --- | --- |
+| `app/build.gradle.kts` | 新增 `debug { }` 块：`hasReleaseKey` 为真时 `signingConfig = release`，否则回退默认 debug 签名；`release` 块保持原样 |
+| `tools/install-debug.ps1` | 文件转存为 UTF-8 with BOM。原先无 BOM，`powershell -File`（5.1）按 ANSI 解码，中文行报 `The string is missing the terminator` 直接无法执行 |
+
+### 34.2 核验（真机 3B164B019DU00000 / PME110 / Android 17）
+
+| 项 | 结果 |
+| --- | --- |
+| `assembleDebug` | BUILD SUCCESSFUL in 8s |
+| `apksigner verify --print-certs` | 证书 SHA-256 `f789227d4f78fa316aca2a501fb2fc97f1be937184d2aaff2d0c99bf3c3a598d`，与正式包一致；v2/v3 通过 |
+| `aapt2 dump badging` | `application-debuggable` 存在；`versionCode 5` / `1.3.0` |
+| 覆盖安装（`pm install -r`） | Success，无需卸载，`lastUpdateTime` 更新 |
+| 数据是否保留 | `run-as … ls databases`：`jseasycount.db` 仍是 12-09 的原文件，`-wal` 为 12-12；首页 12-11、12-12 的账目照旧 |
+| `dumpsys package` | `flags=[ DEBUGGABLE HAS_CODE … ]` |
+| `run-as` | 可读 `databases/`、`files/`，可直接抓库、覆写 prefs |
+| 冷启动 | `pidof` 有进程，`logcat` 无 `FATAL` |
+
+### 34.3 已知取舍
+
+- debug 包 7.2 MB（未走 R8），正式包 3.4 MB；只影响体积，不影响功能；
+- debug 与 release 现在同签名，两个包可互相覆盖安装，不会再出现「签名不一致、需先卸载」；
+- 纯 clone 环境没有私钥时仍回退默认 debug 签名，保持可自测。
+
+
+## 36 去掉滚动渐隐（回到原生滚动）
+
+渐隐实测下来的开销很小（约 +0.08ms/帧），但按「性能优先」的判断整体移除。第 32 节保留的是同一批里保留至今的「设置页标题固定」。
+
+### 36.1 改动清单
+
+| 文件 | 改动 |
+| --- | --- |
+| `ui/widget/FadingEdgeLayout.java` | 删除（唯一的自定义绘制点） |
+| `layout/fragment_home.xml` | 外层退回 `FrameLayout`（内部仍是 `list` + `emptyView` 两层叠放） |
+| `layout/fragment_assistant.xml` | 外层退回 `FrameLayout`（`messages` + `emptyState`） |
+| `layout/fragment_insights.xml` | 去掉多余一层容器，`ScrollView` 直接 `0dp + weight=1` |
+| `layout/fragment_settings.xml` | 同上；`title` 固定不动，`ScrollView` 直接吃剩余高度 |
+
+净效果：每个页面少一层 `FrameLayout`（明细 / AI 是必需的叠放容器，不变；分析 / 设置各少一层），以及全部自定义 `dispatchDraw`。
+
+### 36.2 核验
+
+| 项 | 结果 |
+| --- | --- |
+| `grep FadingEdgeLayout` | 主源码与资源零命中 |
+| `assembleDebug` | BUILD SUCCESSFUL in 7s |
+| 真机滚动（明细） | 内容顶到摘要卡与导航时直接截断，无过渡色带 |
+| 真机滚动（设置） | 标题「设置」固定在顶部，列表在其下滚动 |
+| 帧耗时（25 次滑动，同机同手势） | 整帧 avg 3293µs / p90 4089 / p99 8524；GPU avg 1901µs / p90 2278；超 6.9ms 帧 1 个 —— 与「完全不画渐隐」的基线一致，确认已回到原生滚动的成本 |
+| 安装 | 正式签名 debug 包 `pm install -r` Success，数据保留 |
+
+
+## 37 输入法：点空白处收回
+
+原来是各页面自己加监听：AI 页在对话列表上判轻点、页头与空态各挂一个点击，普通记账页则完全没处理，备注框弹出键盘后只能按返回键。
+
+### 37.1 实现
+
+统一收到 `BaseActivity.dispatchTouchEvent`：`ACTION_DOWN` 落在当前聚焦的 `EditText` 之外，就 `clearFocus()` 并 `hideSoftInputFromWindow()`。所有继承它的页面（主界面四个 Tab、记账页等）一次覆盖，页面里不再各自监听。
+
+| 位置 | 行为 |
+| --- | --- |
+| 点输入框内 | 不处理，照常输入、光标不跳 |
+| 点输入框外任意处（对话区、页头、列表、空白、其它输入行） | 焦点收走 + 键盘收起 |
+| 键盘收起后再点输入框 | `EditText` 重新获焦，AI 页另有 `showKeyboard()` 兜底主动拉起 |
+| 在页面上滑动 | 同样先收键盘，再照常滚动 |
+
+### 37.2 核验（真机 PME110，`dumpsys input_method` 的 `mInputShown`）
+
+| 步骤 | AI 页 | 记账页（备注框） |
+| --- | --- | --- |
+| 进入页面 | false | false |
+| 点输入框 | true | true |
+| 点空白（页头 / 分类提示行） | false | false |
+| 再点输入框 | true | true |
+
+

@@ -5,33 +5,95 @@
     android:background="@color/canvas"
     android:orientation="vertical">
 
+    <!-- 标题行：分析 · 2026年12月 ▼ ............ ‹ ›
+         年月紧挨标题右侧、点隔开，右上是前后翻期；自定义口径时右侧换成日历入口 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="18dp"
-        android:paddingTop="16dp"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
         android:paddingEnd="10dp"
-        android:paddingBottom="8dp">
+        android:paddingBottom="4dp">
 
         <TextView
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:text="@string/tab_insights"
             android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:textStyle="bold" />
 
-        <ImageButton
-            android:id="@+id/btnCustomRange"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/custom_range"
-            android:src="@drawable/ic_calendar"
-            android:tint="@color/text_secondary" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:text="@string/dot_separator"
+            android:textColor="@color/text_hint"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/periodPicker"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
+
+            <TextView
+                android:id="@+id/periodLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/text_secondary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/periodChevron"
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:layout_marginStart="5dp"
+                android:contentDescription="@string/period_pick"
+                android:src="@drawable/ic_chevron_down"
+                android:tint="@color/text_hint" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/periodArrows"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnPrevPeriod"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_arrow_button"
+                android:contentDescription="@string/period_prev"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_chevron_left"
+                android:tint="@color/text_secondary" />
+
+            <ImageButton
+                android:id="@+id/btnNextPeriod"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_arrow_button"
+                android:contentDescription="@string/period_next"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_chevron_right"
+                android:tint="@color/text_secondary" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
@@ -46,7 +108,7 @@
         android:id="@+id/typeRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingEnd="16dp" />

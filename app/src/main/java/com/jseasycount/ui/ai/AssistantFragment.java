@@ -6,12 +6,14 @@
 
 package com.jseasycount.ui.ai;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -20,6 +22,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.jseasycount.R;
 import com.jseasycount.ai.AiAgent;
@@ -50,24 +53,37 @@ public class AssistantFragment extends Fragment {
 
     private boolean running;
 
-    /** 输入栏默认的下内边距，用于叠加胶囊导航让出的高度 */
+    /** 输入栏默认的下外边距，用于叠加胶囊导航让出的高度 */
     private int inputBarBaseBottom = -1;
 
     /**
-     * 胶囊导航浮在内容之上，本页底部是常驻输入栏，需要给它让出导航高度，
-     * 否则发送按钮会被压在胶囊下面。
+     * 输入栏是浮在画布上的胶囊，胶囊导航也浮在同一层：
+     * 把导航高度加进下外边距，让整条输入胶囊抬到导航之上，而不是把胶囊本身撑高。
      */
     public void setBottomInset(int px) {
         if (binding == null) {
             return;
         }
+        ViewGroup.MarginLayoutParams params =
+                (ViewGroup.MarginLayoutParams) binding.inputBar.getLayoutParams();
         if (inputBarBaseBottom < 0) {
-            inputBarBaseBottom = binding.inputBar.getPaddingBottom();
+            inputBarBaseBottom = params.bottomMargin;
         }
-        binding.inputBar.setPadding(binding.inputBar.getPaddingLeft(),
-                binding.inputBar.getPaddingTop(),
-                binding.inputBar.getPaddingRight(),
-                inputBarBaseBottom + Math.max(0, px));
+        int bottom = inputBarBaseBottom + Math.max(0, px);
+        if (params.bottomMargin == bottom) {
+            return;
+        }
+        params.bottomMargin = bottom;
+        binding.inputBar.setLayoutParams(params);
+    }
+
+    /** 收键盘统一由 BaseActivity 的「点到输入框之外」处理，这里只管把键盘叫回来 */
+    private void showKeyboard() {
+        InputMethodManager imm = (InputMethodManager)
+                requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.showSoftInput(binding.input, InputMethodManager.SHOW_IMPLICIT);
+        }
     }
 
     @Nullable
@@ -97,6 +113,7 @@ public class AssistantFragment extends Fragment {
         binding.suggestion3.setOnClickListener(v -> submit(L10n.s(R.string.ai_suggestion_3)));
         binding.btnMore.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), AiSettingsActivity.class)));
+        binding.input.setOnClickListener(v -> showKeyboard());
         restoreHistory();
         refreshEmpty();
         refreshMode();

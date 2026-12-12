@@ -8,7 +8,10 @@ package com.jseasycount.ui;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -58,5 +61,39 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     /** 子类按需覆盖：输入法是否可见、其高度（px）。默认不关心。 */
     protected void onInsetsApplied(boolean imeVisible, int imeHeightPx) {
+    }
+
+    /**
+     * 点到聚焦中的输入框以外就收走焦点并收起输入法。
+     *
+     * <p>放在 Activity 的触摸入口统一处理：列表、卡片、空白处怎么滚动怎么点都不用管，
+     * 页面里也不必各自加「点空白收键盘」的监听。点在输入框内照常输入。</p>
+     */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            dismissKeyboardOutside(ev);
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private void dismissKeyboardOutside(MotionEvent ev) {
+        View focused = getCurrentFocus();
+        if (!(focused instanceof EditText)) {
+            return;
+        }
+        int[] at = new int[2];
+        focused.getLocationOnScreen(at);
+        float x = ev.getRawX();
+        float y = ev.getRawY();
+        if (x >= at[0] && x <= at[0] + focused.getWidth()
+                && y >= at[1] && y <= at[1] + focused.getHeight()) {
+            return;
+        }
+        focused.clearFocus();
+        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(focused.getWindowToken(), 0);
+        }
     }
 }

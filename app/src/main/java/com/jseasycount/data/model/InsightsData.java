@@ -18,6 +18,9 @@ public class InsightsData {
 
     public String periodLabel = "";
 
+    /** 区间的具体边界（11月01日 – 11月30日）：卡片头用它，避免和顶部的期间标题重复 */
+    public String rangeLabel = "";
+
     public long total;
 
     public long count;

@@ -28,8 +28,8 @@ android {
         applicationId = "com.jseasycount"
         minSdk = 26
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.3.0"
+        versionCode = 6
+        versionName = "1.4.0"
 
         // Room 生成代码需要显式声明 schema 目录，否则编译期会告警
         javaCompileOptions {
@@ -56,6 +56,16 @@ android {
     }
 
     buildTypes {
+        debug {
+            // 本地有正式证书时，开发包也用正式签名：能直接覆盖安装到已装正式包的手机上，
+            // 账本数据不用清，同时保留 debuggable（attach、logcat 过滤、run-as 都能用）。
+            // 纯 clone 环境没有私钥，退回默认 debug 签名。
+            signingConfig = if (hasReleaseKey) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+        }
         release {
             // 有正式证书就用正式签名；纯 clone 环境（无私钥）退回 debug 签名，仍可安装自测
             signingConfig = if (hasReleaseKey) {

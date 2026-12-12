@@ -112,13 +112,21 @@
     <string name="avg">Average</string>
     <string name="trend">Trend</string>
     <string name="category_share">By category</string>
-    <string name="ranking">Ranking</string>
+    <string name="ranking">Category ranking</string>
     <string name="chart_no_data">No data yet</string>
     <string name="chart_tap_hint">Tap a bar to see the amount</string>
     <string name="chart_average">avg</string>
     <string name="chart_donut_total">Total</string>
-    <string name="custom_range">Custom range</string>
     <string name="income_expense_summary">Income %1$s  ·  Expense %2$s</string>
+    <!-- Analysis header: period switcher -->
+    <string name="dot_separator" translatable="false">·</string>
+    <string name="period_pick">Switch period</string>
+    <string name="period_prev">Previous period</string>
+    <string name="period_next">Next period</string>
+    <string name="year_picker_title">Select year</string>
+    <string name="range_label">%1$s – %2$s</string>
+    <string name="date_chip_year_pattern">MMM d yyyy</string>
+    <string name="period_month_only_pattern">MMM</string>
 
     <!-- Me -->
     <string name="section_ledger">Records</string>

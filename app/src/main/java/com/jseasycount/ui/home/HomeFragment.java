@@ -15,7 +15,6 @@ import android.view.MenuItem;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.NumberPicker;
 import android.widget.PopupMenu;
 
 import androidx.annotation.NonNull;
@@ -39,7 +38,6 @@ import com.jseasycount.data.repo.BudgetRepository;
 import com.jseasycount.data.repo.LedgerRepository;
 import com.jseasycount.data.repo.TransactionRepository;
 import com.jseasycount.databinding.DialogBudgetBinding;
-import com.jseasycount.databinding.DialogYearMonthBinding;
 import com.jseasycount.databinding.FragmentHomeBinding;
 import com.jseasycount.domain.Money;
 import com.jseasycount.domain.Period;
@@ -353,7 +351,7 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
     }
 
     private void showMonthPicker() {
-        pickMonth(requireContext(), year, month, this::jumpToMonth);
+        UiKit.pickYearMonth(requireContext(), year, month, false, this::jumpToMonth);
     }
 
     /** 选完年月后把列表滚到该月，标题与汇总随之切换 */
@@ -525,40 +523,6 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
         }
     }
 
-    private interface MonthListener {
-        void onPicked(int year, int month);
-    }
-
-    /** 只选年份与月份的弹窗（明细页左上角的年月切换），滚轮只显示数字，与时分秒弹窗同一套写法 */
-    private static void pickMonth(Context context, int year, int month, MonthListener listener) {
-        DialogYearMonthBinding binding = DialogYearMonthBinding.inflate(LayoutInflater.from(context));
-
-        NumberPicker yearPicker = binding.yearPicker;
-        yearPicker.setMinValue(1970);
-        yearPicker.setMaxValue(Calendar.getInstance().get(Calendar.YEAR) + 10);
-        yearPicker.setValue(year);
-        yearPicker.setWrapSelectorWheel(false);
-
-        NumberPicker monthPicker = binding.monthPicker;
-        monthPicker.setMinValue(1);
-        monthPicker.setMaxValue(12);
-        monthPicker.setValue(month);
-        monthPicker.setWrapSelectorWheel(true);
-
-        // 数字上不再拼「月」或别的单位：NumberPicker 中间被选中的那一行是控件内部的输入框文本，
-        // 不走 setFormatter，拼上去会出现选中项缺字
-        yearPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
-        monthPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
-
-        new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.month_picker_title)
-                .setView(binding.getRoot())
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.confirm, (dialog, which) ->
-                        listener.onPicked(yearPicker.getValue(), monthPicker.getValue()))
-                .show();
-    }
-
     /** 月度预算：金额 + 是否结转 + 上月结转/本月已用提示 */
     private static void showBudgetSheet(Context context, long ledgerId, String currency,
                                         int year, int month, int monthStartDay, Runnable onSaved) {
@@ -583,8 +547,8 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
             });
         });
 
-        binding.monthRow.setOnClickListener(v -> pickMonth(context, current[0], current[1],
-                (pickedYear, pickedMonth) -> {
+        binding.monthRow.setOnClickListener(v -> UiKit.pickYearMonth(context, current[0], current[1],
+                false, (pickedYear, pickedMonth) -> {
                     current[0] = pickedYear;
                     current[1] = pickedMonth;
                     binding.monthLabel.setText(L10n.monthLabel(pickedYear, pickedMonth));

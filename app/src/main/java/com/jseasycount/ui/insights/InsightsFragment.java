@@ -95,7 +95,9 @@ public class InsightsFragment extends Fragment {
         customStart = Period.dayStart(startCal.getTimeInMillis());
 
         buildChips();
-        binding.btnCustomRange.setOnClickListener(v -> pickCustomRange());
+        binding.periodPicker.setOnClickListener(v -> pickPeriod());
+        binding.btnPrevPeriod.setOnClickListener(v -> shiftPeriod(-1));
+        binding.btnNextPeriod.setOnClickListener(v -> shiftPeriod(1));
 
         viewModel.data.observe(getViewLifecycleOwner(), this::render);
 
@@ -161,8 +163,94 @@ public class InsightsFragment extends Fragment {
         for (int i = 0; i < typeChips.length; i++) {
             UiKit.setChipSelected(typeChips[i], TYPE_VALUES[i].equals(type));
         }
-        binding.btnCustomRange.setVisibility(StatsRepository.SCOPE_CUSTOM.equals(scope)
-                ? View.VISIBLE : View.GONE);
+        syncPeriod();
+    }
+
+    /**
+     * 顶部期间条跟随口径变形：
+     * 月 → 2026年12月，年 → 2026年，全部 → 全部（不可点、无箭头），自定义 → 12.01 – 12.10 + 日历入口。
+     */
+    private void syncPeriod() {
+        if (binding == null) {
+            return;
+        }
+        boolean all = StatsRepository.SCOPE_ALL.equals(scope);
+        boolean custom = StatsRepository.SCOPE_CUSTOM.equals(scope);
+
+        if (all) {
+            binding.periodLabel.setText(L10n.s(R.string.all));
+        } else if (custom) {
+            binding.periodLabel.setText(L10n.dateRange(customStart, Period.custom(customStart, customEnd).end));
+        } else if (StatsRepository.SCOPE_YEAR.equals(scope)) {
+            binding.periodLabel.setText(L10n.yearLabel(year));
+        } else {
+            binding.periodLabel.setText(L10n.monthLabel(year, month));
+        }
+
+        binding.periodChevron.setVisibility(all ? View.GONE : View.VISIBLE);
+        binding.periodPicker.setEnabled(!all);
+        // 自定义没有「前后一期」的概念，箭头收起；日期区间直接点标题改
+        binding.periodArrows.setVisibility(all || custom ? View.GONE : View.VISIBLE);
+
+        boolean atLatest = atLatestPeriod();
+        binding.btnNextPeriod.setEnabled(!atLatest);
+        binding.btnNextPeriod.setAlpha(atLatest ? 0.35f : 1f);
+    }
+
+    /** 当前是否已经停在最新一期——翻不到未来 */
+    private boolean atLatestPeriod() {
+        Calendar now = Calendar.getInstance();
+        if (StatsRepository.SCOPE_YEAR.equals(scope)) {
+            return year >= now.get(Calendar.YEAR);
+        }
+        int nowYear = now.get(Calendar.YEAR);
+        int nowMonth = now.get(Calendar.MONTH) + 1;
+        return year > nowYear || (year == nowYear && month >= nowMonth);
+    }
+
+    /** delta = -1 上一期 / +1 下一期；月口径按月走，年口径按年走 */
+    private void shiftPeriod(int delta) {
+        if (delta > 0 && atLatestPeriod()) {
+            return;
+        }
+        if (StatsRepository.SCOPE_YEAR.equals(scope)) {
+            year = Math.max(1970, year + delta);
+        } else {
+            Calendar c = Calendar.getInstance();
+            c.clear();
+            c.set(year, month - 1, 1);
+            c.add(Calendar.MONTH, delta);
+            year = c.get(Calendar.YEAR);
+            month = c.get(Calendar.MONTH) + 1;
+        }
+        syncPeriod();
+        reload();
+    }
+
+    private void pickPeriod() {
+        if (StatsRepository.SCOPE_ALL.equals(scope)) {
+            return;
+        }
+        if (StatsRepository.SCOPE_CUSTOM.equals(scope)) {
+            pickCustomRange();
+            return;
+        }
+        boolean yearOnly = StatsRepository.SCOPE_YEAR.equals(scope);
+        UiKit.pickYearMonth(requireContext(), year, month, yearOnly, (pickedYear, pickedMonth) -> {
+            year = pickedYear;
+            if (!yearOnly) {
+                month = pickedMonth;
+            }
+            syncPeriod();
+            reload();
+        });
+    }
+
+    /** 重新进入分析页就回到当前月/年：顶部没有「回本月」，靠这个兜底 */
+    private void resetPeriodToNow() {
+        Calendar now = Calendar.getInstance();
+        year = now.get(Calendar.YEAR);
+        month = now.get(Calendar.MONTH) + 1;
     }
 
     private void loadLedger(long ledgerId) {
@@ -209,6 +297,7 @@ public class InsightsFragment extends Fragment {
                     customStart = customEnd;
                     customEnd = temp;
                 }
+                syncPeriod();
                 reload();
             }, endInit.get(Calendar.YEAR), endInit.get(Calendar.MONTH),
                     endInit.get(Calendar.DAY_OF_MONTH)).show();
@@ -235,7 +324,9 @@ public class InsightsFragment extends Fragment {
 
     private View headerCard(InsightsData data, String currency, boolean hide) {
         LinearLayout card = card();
-        TextView label = UiKit.body(requireContext(), data.periodLabel + " · " + typeLabel(data.type),
+        String range = data.rangeLabel == null || data.rangeLabel.isEmpty()
+                ? data.periodLabel : data.rangeLabel;
+        TextView label = UiKit.body(requireContext(), range + " · " + typeLabel(data.type),
                 R.color.text_secondary, 12f);
         card.addView(label);
 
@@ -347,23 +438,19 @@ public class InsightsFragment extends Fragment {
         column.setLayoutParams(columnParams);
 
         View bar = new View(requireContext());
-        int percent = total > 0 ? (int) Math.round(node.total * 100.0 / total) : 0;
-        TextView name = UiKit.body(requireContext(), node.name + "  " + percent + "%",
+        double ratio = total > 0 ? node.total * 100.0 / total : 0;
+        TextView name = UiKit.body(requireContext(), node.name + "  " + L10n.percent(node.total, total),
                 R.color.text_primary, 12f);
         column.addView(name);
 
-        bar.setBackgroundColor(UiKit.chartColor(node.id));
-        LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(0,
-                UiKit.dp(requireContext(), 4));
-        barParams.topMargin = UiKit.dp(requireContext(), 5);
-        // 用权重模拟比例条，外层容器限制最大宽度
+        bar.setBackground(UiKit.rounded(UiKit.chartColor(node.id), 2f, requireContext()));
+        // 用权重模拟比例条，外层容器限制最大宽度；不画底色，露出卡片本身的背景
         LinearLayout barBox = UiKit.row(requireContext());
-        barBox.setBackgroundColor(requireContext().getColor(R.color.surface_alt));
         bar.setLayoutParams(new LinearLayout.LayoutParams(0, UiKit.dp(requireContext(), 4),
-                Math.max(1f, percent)));
+                Math.max(1f, (float) ratio)));
         View spacer = new View(requireContext());
         spacer.setLayoutParams(new LinearLayout.LayoutParams(0, UiKit.dp(requireContext(), 4),
-                Math.max(0.1f, 100f - percent)));
+                Math.max(0.1f, (float) (100 - ratio))));
         barBox.setPadding(0, UiKit.dp(requireContext(), 5), 0,
                 UiKit.dp(requireContext(), 5));
         barBox.addView(bar);
@@ -408,6 +495,17 @@ public class InsightsFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (ledger != null) {
+            reload();
+        }
+    }
+
+    /** 从其它 Tab 回到分析页：期间回到当前月/年，顶部不设「回本月」按钮 */
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden && binding != null) {
+            resetPeriodToNow();
+            syncPeriod();
             reload();
         }
     }
