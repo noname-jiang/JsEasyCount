@@ -45,6 +45,8 @@ public class TagDetailActivity extends BaseActivity implements JournalAdapter.Li
 
     private String currency = "CNY";
 
+    private List<TxRow> lastRows;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -57,7 +59,12 @@ public class TagDetailActivity extends BaseActivity implements JournalAdapter.Li
         binding.list.setLayoutManager(new LinearLayoutManager(this));
         binding.list.setAdapter(adapter);
 
-        UiState.hideAmounts.observe(this, hide -> adapter.setHideAmounts(hide != null && hide));
+        UiState.hideAmounts.observe(this, hide -> {
+            adapter.setHideAmounts(hide != null && hide);
+            if (lastRows != null) {
+                bind(lastRows);
+            }
+        });
 
         AppExecutors.get().query().execute(() -> {
             Tag tag = tagRepo.byId(tagId);
@@ -81,8 +88,10 @@ public class TagDetailActivity extends BaseActivity implements JournalAdapter.Li
     }
 
     private void bind(List<TxRow> rows) {
+        lastRows = rows;
         adapter.submit(rows);
         int count = rows == null ? 0 : rows.size();
+        boolean hide = Boolean.TRUE.equals(UiState.hideAmounts.getValue());
         long expense = 0;
         long income = 0;
         if (rows != null) {
@@ -96,7 +105,8 @@ public class TagDetailActivity extends BaseActivity implements JournalAdapter.Li
         }
         if (expense > 0 || income > 0) {
             binding.subtitle.setText(L10n.fmt(R.string.tag_detail_summary, count,
-                    Money.format(expense, currency), Money.format(income, currency)));
+                    Money.mask(Money.format(expense, currency), hide),
+                    Money.mask(Money.format(income, currency), hide)));
         } else {
             binding.subtitle.setText(L10n.fmt(R.string.tag_detail_count, count));
         }

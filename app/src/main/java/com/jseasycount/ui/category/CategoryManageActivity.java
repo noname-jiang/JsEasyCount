@@ -174,7 +174,6 @@ public class CategoryManageActivity extends BaseActivity implements CategoryAdap
             }
         }
         adapter.submit(rows);
-        binding.hint.setVisibility(rows.isEmpty() ? View.VISIBLE : View.VISIBLE);
         if (rows.isEmpty()) {
             binding.hint.setText(L10n.s(R.string.category_hint_empty));
         } else {

@@ -22,7 +22,7 @@ public final class Prefs {
     public static final String KEY_HIDE_AMOUNT = "hide_amount";
     public static final String KEY_NIGHT_MODE = "night_mode";
     public static final String KEY_FONT_SCALE = "font_scale";
-    public static final String KEY_CATEGORY_COLUMNS = "category_columns";
+
     public static final String KEY_DEFAULT_ACCOUNT_EXPENSE = "default_account_expense";
     public static final String KEY_DEFAULT_ACCOUNT_INCOME = "default_account_income";
     public static final String KEY_LANGUAGE = "language";
@@ -90,14 +90,6 @@ public final class Prefs {
 
     public void setFontScale(float scale) {
         sp.edit().putFloat(KEY_FONT_SCALE, scale).apply();
-    }
-
-    public int categoryColumns() {
-        return sp.getInt(KEY_CATEGORY_COLUMNS, 4);
-    }
-
-    public void setCategoryColumns(int columns) {
-        sp.edit().putInt(KEY_CATEGORY_COLUMNS, columns).apply();
     }
 
     /** system / zh / en，默认跟随系统。 */

@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <style name="Theme.JsEasyCount" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- 深浅色共用的主题骨架：只在 values / values-night 里覆盖真正不同的项，
+         避免两份主题各自维护而逐渐走样（曾出现夜间弹窗圆角回退成 28dp）。 -->
+    <style name="Theme.JsEasyCount.Base" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand</item>
         <item name="colorOnPrimary">@color/brand_on</item>
         <item name="colorPrimaryContainer">@color/brand_container</item>
         <item name="colorOnPrimaryContainer">@color/text_primary</item>
         <item name="colorSecondary">@color/accent</item>
-        <item name="colorOnSecondary">@color/white</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorSurfaceVariant">@color/surface_alt</item>
@@ -16,11 +17,15 @@
         <item name="android:windowBackground">@color/canvas</item>
         <item name="android:statusBarColor">@color/canvas</item>
         <item name="android:navigationBarColor">@color/surface</item>
-        <item name="android:windowLightStatusBar">true</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
         <item name="android:textColorHint">@color/text_hint</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Js.Dialog</item>
+    </style>
+
+    <style name="Theme.JsEasyCount" parent="Theme.JsEasyCount.Base">
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
     <!-- 一句话记账的独立入口：窗口自带一层不透明暗底、无动画，屏幕上只剩弹窗本身。

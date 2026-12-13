@@ -21,8 +21,6 @@
     <string name="back">返回</string>
     <string name="all">全部</string>
     <string name="today">今天</string>
-    <string name="yes">是</string>
-    <string name="no">否</string>
     <string name="none">无</string>
     <string name="new_label">新建</string>
     <string name="create">创建</string>
@@ -40,7 +38,6 @@
     <string name="income_label">收入</string>
     <string name="balance_label">结余</string>
     <string name="select_ledger">选择账本</string>
-    <string name="manage_ledgers">管理账本…</string>
     <string name="ledger_manage">账本管理</string>
     <string name="account_manage">账户管理</string>
     <string name="show_amounts">显示金额</string>
@@ -88,8 +85,6 @@
     <string name="stats_excluded">不记入统计</string>
     <string name="stats_picker_title">是否记入统计</string>
     <string name="pick_currency">选择币种</string>
-    <string name="field_currency">币种</string>
-    <string name="field_converted">折算金额</string>
     <string name="amount_invalid">表达式无效</string>
     <string name="enter_amount">请输入金额</string>
     <string name="select_category">请选择分类</string>
@@ -237,7 +232,6 @@
     <!-- Ledger -->
     <string name="ledger_name">账本名称</string>
     <string name="month_start_hint">每月起始日（1-28，默认 1）</string>
-    <string name="currency_hint">本位币，如 CNY</string>
     <string name="new_ledger">新建账本</string>
     <string name="edit_ledger">编辑账本</string>
     <string name="ledger_name_required">请输入账本名称</string>
@@ -341,7 +335,6 @@
     <string name="field_type">类型</string>
     <string name="field_category">分类</string>
     <string name="field_account">账户</string>
-    <string name="uncategorized">未分类</string>
 
     <!-- Search / filter -->
     <string name="search_hint">搜索备注、分类、账户</string>
@@ -412,8 +405,6 @@
     <string name="quick_record_hint">今天午饭花了20现金</string>
     <string name="quick_record_parsing">正在解析…</string>
     <string name="quick_record_edit_amount">编辑金额</string>
-    <string name="quick_record_edit_date">编辑日期</string>
-    <string name="quick_record_edit_time">编辑时间</string>
     <string name="quick_record_confirm">记账</string>
     <string name="quick_record_saving">正在记账…</string>
     <string name="quick_record_toast_done">已记账：%1$s</string>

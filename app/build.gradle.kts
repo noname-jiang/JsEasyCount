@@ -112,4 +112,7 @@ dependencies {
 
     implementation(libs.room.runtime)
     annotationProcessor(libs.room.compiler)
+
+    // 纯 JVM 单元测试：金额、账期、表达式、CSV 解析等无 Android 依赖的核心逻辑
+    testImplementation(libs.junit)
 }

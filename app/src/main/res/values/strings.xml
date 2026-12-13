@@ -21,8 +21,6 @@
     <string name="back">Back</string>
     <string name="all">All</string>
     <string name="today">Today</string>
-    <string name="yes">Yes</string>
-    <string name="no">No</string>
     <string name="none">None</string>
     <string name="new_label">New</string>
     <string name="create">Create</string>
@@ -40,7 +38,6 @@
     <string name="income_label">Income</string>
     <string name="balance_label">Balance</string>
     <string name="select_ledger">Select ledger</string>
-    <string name="manage_ledgers">Manage ledgers…</string>
     <string name="ledger_manage">Ledgers</string>
     <string name="account_manage">Accounts</string>
     <string name="show_amounts">Show amounts</string>
@@ -89,8 +86,6 @@
     <string name="stats_excluded">Not in stats</string>
     <string name="stats_picker_title">Include in statistics?</string>
     <string name="pick_currency">Select currency</string>
-    <string name="field_currency">Currency</string>
-    <string name="field_converted">Converted</string>
     <string name="amount_invalid">Invalid expression</string>
     <string name="enter_amount">Enter an amount</string>
     <string name="select_category">Select a category</string>
@@ -239,7 +234,6 @@
     <!-- Ledger -->
     <string name="ledger_name">Ledger name</string>
     <string name="month_start_hint">Month start day (1-28, default 1)</string>
-    <string name="currency_hint">Currency, e.g. CNY</string>
     <string name="new_ledger">New ledger</string>
     <string name="edit_ledger">Edit ledger</string>
     <string name="ledger_name_required">Enter a ledger name</string>
@@ -343,7 +337,6 @@
     <string name="field_type">Type</string>
     <string name="field_category">Category</string>
     <string name="field_account">Account</string>
-    <string name="uncategorized">Uncategorized</string>
 
     <!-- Search / filter -->
     <string name="search_hint">Search note, category or account</string>
@@ -414,8 +407,6 @@
     <string name="quick_record_hint">Spent 20 in cash on lunch today</string>
     <string name="quick_record_parsing">Parsing…</string>
     <string name="quick_record_edit_amount">Edit amount</string>
-    <string name="quick_record_edit_date">Edit date</string>
-    <string name="quick_record_edit_time">Edit time</string>
     <string name="quick_record_confirm">Add entry</string>
     <string name="quick_record_saving">Saving…</string>
     <string name="quick_record_toast_done">Recorded: %1$s</string>

@@ -229,7 +229,8 @@ public class DataManagementActivity extends BaseActivity {
     private View divider() {
         View view = new View(this);
         view.setBackgroundColor(getColor(R.color.divider));
-        view.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1));
+        view.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, UiKit.dp(this, 1)));
         return view;
     }
 
