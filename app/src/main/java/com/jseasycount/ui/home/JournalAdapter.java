@@ -59,6 +59,7 @@ public class JournalAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private long todayStart = Period.dayStart(System.currentTimeMillis());
 
     private final Listener listener;
+    private Runnable onSelectionChanged;
 
     public JournalAdapter(Listener listener) {
         this.listener = listener;
@@ -89,12 +90,12 @@ public class JournalAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     public void setHideAmounts(boolean hide) {
         this.hideAmounts = hide;
-        notifyDataSetChanged();
+        notifyItemRangeChanged(0, items.size());
     }
 
     public void setCurrency(String currency) {
         this.currency = currency == null ? "CNY" : currency;
-        notifyDataSetChanged();
+        notifyItemRangeChanged(0, items.size());
     }
 
     public void setSelectionMode(boolean mode) {
@@ -102,7 +103,11 @@ public class JournalAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         if (!mode) {
             selected.clear();
         }
-        notifyDataSetChanged();
+        notifyItemRangeChanged(0, items.size());
+    }
+
+    public void setOnSelectionChanged(Runnable callback) {
+        this.onSelectionChanged = callback;
     }
 
     public boolean isSelectionMode() {
@@ -115,7 +120,23 @@ public class JournalAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         } else {
             selected.add(id);
         }
-        notifyDataSetChanged();
+        int index = indexOfRow(id);
+        if (index >= 0) {
+            notifyItemChanged(index);
+        }
+        if (onSelectionChanged != null) {
+            onSelectionChanged.run();
+        }
+    }
+
+    private int indexOfRow(long id) {
+        for (int i = 0; i < items.size(); i++) {
+            Object item = items.get(i);
+            if (item instanceof TxRow && ((TxRow) item).tx.id == id) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public Set<Long> selectedIds() {

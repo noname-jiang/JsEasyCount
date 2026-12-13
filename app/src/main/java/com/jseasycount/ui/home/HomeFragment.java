@@ -108,6 +108,7 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
                 : now.get(Calendar.MONTH) + 1;
 
         adapter = new JournalAdapter(this);
+        adapter.setOnSelectionChanged(this::updateActionModeTitle);
         LinearLayoutManager layoutManager = new LinearLayoutManager(requireContext());
         binding.list.setLayoutManager(layoutManager);
         binding.list.setAdapter(adapter);
@@ -471,9 +472,15 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
     }
 
     private void updateActionModeTitle() {
-        if (actionMode != null) {
-            actionMode.setTitle(L10n.fmt(R.string.selected_count, adapter.selectedIds().size()));
+        if (actionMode == null) {
+            return;
         }
+        int count = adapter.selectedIds().size();
+        if (count == 0) {
+            actionMode.finish();
+            return;
+        }
+        actionMode.setTitle(L10n.fmt(R.string.selected_count, count));
     }
 
     private void confirmDeleteSelected() {
