@@ -14,7 +14,6 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jseasycount.R;
 import com.jseasycount.data.entity.Category;
 import com.jseasycount.data.repo.CategoryRepository;
@@ -94,7 +93,7 @@ public final class CategoryPickerDialog {
         void show() {
             binding.getRoot().setMaxHeightPx((int) (activity.getResources()
                     .getDisplayMetrics().heightPixels * 0.55f));
-            dialog = new MaterialAlertDialogBuilder(activity)
+            dialog = new AlertDialog.Builder(activity)
                     .setTitle(L10n.s(R.string.quick_record_pick_category))
                     .setView(binding.getRoot())
                     .setNegativeButton(R.string.cancel, null)

@@ -26,7 +26,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import com.jseasycount.R;
 import com.jseasycount.databinding.ActivityDataManagementBinding;
@@ -274,7 +273,7 @@ public class DataManagementActivity extends BaseActivity {
                 if (message == null) {
                     UiKit.toast(this, R.string.exported);
                 } else {
-                    new MaterialAlertDialogBuilder(this)
+                    new AlertDialog.Builder(this)
                             .setTitle(L10n.s(R.string.export_failed))
                             .setMessage(message)
                             .setPositiveButton(R.string.confirm, null)
@@ -289,7 +288,7 @@ public class DataManagementActivity extends BaseActivity {
     /** step 0 = 第一次确认，step 1 = 最终确认（红色按钮） */
     private void confirmClear(int step) {
         if (step == 0) {
-            new MaterialAlertDialogBuilder(this)
+            new AlertDialog.Builder(this)
                     .setTitle(L10n.s(R.string.clear_data_confirm_title))
                     .setMessage(L10n.s(R.string.clear_data_confirm_msg))
                     .setNegativeButton(R.string.cancel, null)
@@ -297,7 +296,7 @@ public class DataManagementActivity extends BaseActivity {
                     .show();
             return;
         }
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(L10n.s(R.string.clear_data_final_title))
                 .setMessage(L10n.s(R.string.clear_data_final_msg))
                 .setNegativeButton(R.string.cancel, null)
@@ -320,7 +319,7 @@ public class DataManagementActivity extends BaseActivity {
             final String message = error;
             AppExecutors.get().mainHandler().post(() -> {
                 if (message != null) {
-                    new MaterialAlertDialogBuilder(this)
+                    new AlertDialog.Builder(this)
                             .setTitle(L10n.s(R.string.clear_data_failed))
                             .setMessage(message)
                             .setPositiveButton(R.string.confirm, null)
@@ -339,7 +338,7 @@ public class DataManagementActivity extends BaseActivity {
     // ------------------------------------------------------------ 全量恢复
 
     private void confirmRestore(Uri uri) {
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(L10n.s(R.string.backup_restore_confirm_title))
                 .setMessage(L10n.s(R.string.backup_restore_confirm_msg))
                 .setNegativeButton(R.string.cancel, null)
@@ -361,14 +360,14 @@ public class DataManagementActivity extends BaseActivity {
             final String message = error;
             AppExecutors.get().mainHandler().post(() -> {
                 if (message != null) {
-                    new MaterialAlertDialogBuilder(this)
+                    new AlertDialog.Builder(this)
                             .setTitle(L10n.s(R.string.backup_restore_failed))
                             .setMessage(message)
                             .setPositiveButton(R.string.confirm, null)
                             .show();
                     return;
                 }
-                new MaterialAlertDialogBuilder(this)
+                new AlertDialog.Builder(this)
                         .setTitle(L10n.s(R.string.backup_restore_done))
                         .setCancelable(false)
                         .setPositiveButton(R.string.restart_now, (dialog, which) -> restartApp())
@@ -423,7 +422,7 @@ public class DataManagementActivity extends BaseActivity {
         periodicBinding.pickKeep.setOnClickListener(v -> askKeep());
         periodicBinding.viewAll.setOnClickListener(v -> showBackupList());
 
-        periodicDialog = new MaterialAlertDialogBuilder(this)
+        periodicDialog = new AlertDialog.Builder(this)
                 .setTitle(L10n.s(R.string.backup_periodic))
                 .setView(periodicBinding.getRoot())
                 .setNegativeButton(R.string.cancel, null)
@@ -458,7 +457,7 @@ public class DataManagementActivity extends BaseActivity {
         int pad = UiKit.dp(this, 20);
         input.setPadding(pad, pad / 2, pad, pad / 2);
 
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(L10n.s(R.string.backup_cycle_label))
                 .setView(input)
                 .setNegativeButton(R.string.cancel, null)
@@ -487,7 +486,7 @@ public class DataManagementActivity extends BaseActivity {
         int pad = UiKit.dp(this, 20);
         input.setPadding(pad, pad / 2, pad, pad / 2);
 
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(L10n.s(R.string.backup_keep_label))
                 .setView(input)
                 .setNegativeButton(R.string.cancel, null)
@@ -613,7 +612,7 @@ public class DataManagementActivity extends BaseActivity {
             }
         }
 
-        final AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+        final AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(L10n.fmt(R.string.backup_list_title, files.size()))
                 .setView(scroll)
                 .setNeutralButton(R.string.backup_restore_selected, null)
@@ -690,7 +689,7 @@ public class DataManagementActivity extends BaseActivity {
         }
         final Uri doc = DocumentsContract.buildDocumentUriUsingTree(Uri.parse(tree),
                 file.documentId);
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(L10n.s(R.string.backup_restore_confirm_title))
                 .setMessage(L10n.fmt(R.string.backup_restore_confirm_named,
                         file.name, L10n.dateTime(file.time)))

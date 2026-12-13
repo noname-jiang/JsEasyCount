@@ -8,12 +8,12 @@ package com.jseasycount.ui.currency;
 
 import android.app.Activity;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jseasycount.R;
 import com.jseasycount.domain.Currencies;
 import com.jseasycount.util.L10n;
 
 import java.util.List;
+import androidx.appcompat.app.AlertDialog;
 
 /** 记账页与账本编辑共用的币种单选弹窗：只列「币种管理」里的币种，显示名称 + 符号。 */
 public final class CurrencyPickerDialog {
@@ -39,7 +39,7 @@ public final class CurrencyPickerDialog {
                 checked = i;
             }
         }
-        new MaterialAlertDialogBuilder(activity)
+        new AlertDialog.Builder(activity)
                 .setTitle(L10n.s(R.string.pick_currency))
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     dialog.dismiss();

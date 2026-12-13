@@ -3,7 +3,6 @@
 
     <!-- 只覆盖与浅色不同的项，其余继承 Theme.JsEasyCount.Base -->
     <style name="Theme.JsEasyCount" parent="Theme.JsEasyCount.Base">
-        <item name="colorOnSecondary">@color/black</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 

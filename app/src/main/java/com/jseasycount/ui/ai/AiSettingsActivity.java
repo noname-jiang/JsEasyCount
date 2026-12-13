@@ -17,7 +17,6 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jseasycount.R;
 import com.jseasycount.ai.AiClient;
 import com.jseasycount.ai.AiConfig;
@@ -31,6 +30,7 @@ import com.jseasycount.util.Prefs;
 
 import java.util.ArrayList;
 import java.util.List;
+import androidx.appcompat.app.AlertDialog;
 
 /**
  * 智能记账配置：端侧模型（第一分区）、基本信息（地址、密钥）、模型配置。
@@ -224,7 +224,7 @@ public class AiSettingsActivity extends BaseActivity {
         if (OnDeviceModel.ready(activity) || AiConfig.load(activity).configured()) {
             return true;
         }
-        new MaterialAlertDialogBuilder(activity)
+        new AlertDialog.Builder(activity)
                 .setTitle(L10n.s(R.string.ai_smart_record))
                 .setMessage(L10n.s(R.string.ai_not_configured))
                 .setNegativeButton(R.string.cancel, null)

@@ -20,7 +20,6 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jseasycount.R;
 import com.jseasycount.ai.AiClient;
 import com.jseasycount.ai.QuickRecordService;
@@ -189,7 +188,7 @@ public final class QuickRecordDialog {
                 scroll.setMaxHeightPx(maxHeight);
             }
 
-            dialog = new MaterialAlertDialogBuilder(activity)
+            dialog = new AlertDialog.Builder(activity)
                     .setView(content)
                     .setNegativeButton(R.string.cancel, null)
                     .setPositiveButton(R.string.quick_record_confirm, null)
@@ -504,7 +503,7 @@ public final class QuickRecordDialog {
                         Ledger item = ledgers.get(i);
                         names[i] = item.name + " · " + Currencies.label(item.currency);
                     }
-                    new MaterialAlertDialogBuilder(activity)
+                    new AlertDialog.Builder(activity)
                             .setTitle(L10n.s(R.string.quick_record_pick_ledger))
                             .setItems(names, (d, which) -> {
                                 Ledger picked = ledgers.get(which);
@@ -575,7 +574,7 @@ public final class QuickRecordDialog {
                         binding.currencyChip.setText(info.label());
                     }));
 
-            new MaterialAlertDialogBuilder(activity)
+            new AlertDialog.Builder(activity)
                     .setTitle(L10n.s(R.string.quick_record_edit_amount))
                     .setView(binding.getRoot())
                     .setNegativeButton(R.string.cancel, null)

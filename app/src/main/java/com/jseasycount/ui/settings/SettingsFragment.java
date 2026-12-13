@@ -151,7 +151,7 @@ public class SettingsFragment extends Fragment {
         String version = versionName();
         return row(L10n.s(R.string.about_title),
                 version.isEmpty() ? "" : L10n.fmt(R.string.about_version, version), v ->
-                new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                new androidx.appcompat.app.AlertDialog.Builder(requireContext())
                         .setTitle(L10n.s(R.string.about_title))
                         .setMessage(L10n.s(R.string.about_message) + "\n\n"
                                 + L10n.fmt(R.string.about_developer, L10n.s(R.string.developer_name)) + "\n"
@@ -168,7 +168,7 @@ public class SettingsFragment extends Fragment {
             ((TextView) content.findViewById(R.id.supportMessage))
                     .setText(L10n.s(R.string.support_message));
             androidx.appcompat.app.AlertDialog dialog =
-                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                    new androidx.appcompat.app.AlertDialog.Builder(requireContext())
                             .setTitle(L10n.s(R.string.support_me))
                             .setView(content)
                             .create();

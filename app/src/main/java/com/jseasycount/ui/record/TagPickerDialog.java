@@ -14,7 +14,6 @@ import android.text.InputType;
 import android.widget.EditText;
 
 import androidx.appcompat.app.AlertDialog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import com.jseasycount.data.entity.Tag;
 import com.jseasycount.data.repo.TagRepository;
@@ -47,7 +46,7 @@ public final class TagPickerDialog {
                 checked[i] = selectedSet.contains(tags.get(i).id);
             }
             AppExecutors.get().mainHandler().post(() -> {
-                MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context).setTitle(L10n.s(R.string.tags));
+                AlertDialog.Builder builder = new AlertDialog.Builder(context).setTitle(L10n.s(R.string.tags));
                 if (tags.isEmpty()) {
                     builder.setMessage(L10n.s(R.string.tag_pick_empty));
                 } else {
@@ -80,7 +79,7 @@ public final class TagPickerDialog {
         EditText input = new EditText(context);
         input.setInputType(InputType.TYPE_CLASS_TEXT);
         input.setHint(L10n.s(R.string.tag_name_hint));
-        new MaterialAlertDialogBuilder(context)
+        new AlertDialog.Builder(context)
                 .setTitle(L10n.s(R.string.new_tag))
                 .setView(input)
                 .setNegativeButton(L10n.s(R.string.cancel), null)

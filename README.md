@@ -14,11 +14,11 @@
 
 * 仓库：[https://github.com/noname-jiang/JsEasyCount](https://github.com/noname-jiang/JsEasyCount)
 
-* 技术栈：Java 17、AppCompat + Material、ViewBinding、Room、LiveData、自绘 Canvas 图表
+* 技术栈：Java 17、AppCompat、ViewBinding、Room、LiveData、自绘 Canvas 图表
 
 * 构建：AGP 9.4.0 / Gradle 9.6.0；minSdk 26 /targetSdk 37 /compileSdk 37
 
-* 依赖：appcompat 1.7.0、material 1.12.0、recyclerview 1.3.2、lifecycle 2.8.7、room 2.8.5；无 work-runtime（定期备份用 AlarmManager）
+* 依赖：appcompat 1.7.0、recyclerview 1.3.2、lifecycle 2.8.7、room 2.8.5；无 material、无 work-runtime（定期备份用 AlarmManager）
 
 * 规模：103 个 Java 文件约 19.2k 行、41 个布局、35 个 drawable、479 条中英字符串（每个 key 中英各一份）
 

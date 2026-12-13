@@ -146,7 +146,7 @@
     <string name="about_license_name">MIT</string>
     <string name="about_license">License: %1$s</string>
     <string name="about_privacy">Privacy: entries, categories, tags and budgets are stored only on this device. Nothing is uploaded unless you actively use the AI features — and then only the text you send goes to the endpoint you configured yourself. No keys shipped, no analytics.</string>
-    <string name="about_message">A native Android bookkeeping app written in plain Java.\nRoom for storage, Material 3 for UI, hand-drawn charts.\nScope: journal, entry, quick entry, analysis, budget, AI assistant, backup/CSV, appearance.</string>
+    <string name="about_message">A native Android bookkeeping app written in plain Java.\nRoom for storage, AppCompat for UI, hand-drawn charts.\nScope: journal, entry, quick entry, analysis, budget, AI assistant, backup/CSV, appearance.</string>
 
     <!-- Categories -->
     <string name="category_manage">Categories</string>

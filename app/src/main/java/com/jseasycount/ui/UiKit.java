@@ -21,12 +21,12 @@ import android.widget.Toast;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jseasycount.R;
 import com.jseasycount.databinding.DialogYearMonthBinding;
 import com.jseasycount.util.L10n;
 
 import java.util.Calendar;
+import androidx.appcompat.app.AlertDialog;
 
 /** 轻量 UI 工具：dp、圆形/圆角背景、分类色、动态 chip。 */
 public final class UiKit {
@@ -265,7 +265,7 @@ public final class UiKit {
         yearPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
         monthPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
 
-        new MaterialAlertDialogBuilder(context)
+        new AlertDialog.Builder(context)
                 .setTitle(yearOnly ? R.string.year_picker_title : R.string.month_picker_title)
                 .setView(binding.getRoot())
                 .setNegativeButton(R.string.cancel, null)

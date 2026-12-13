@@ -110,7 +110,6 @@ android {
 
 dependencies {
     implementation(libs.appcompat)
-    implementation(libs.material)
     implementation(libs.recyclerview)
     implementation(libs.lifecycle.livedata)
     implementation(libs.lifecycle.viewmodel)

@@ -42,10 +42,10 @@ Release 包与 lint：
 
 | 指标 | 当前值 |
 | --- | --- |
-| Release APK | 2,678,163 字节（关 v1 签名 + 只保留 zh/en 资源后，较重构前减少 20.9%） |
+| Release APK | 1,188,425 字节（关 v1 签名 + 只保留 zh/en 资源 + 移除 Material 依赖，较重构前减少 64.9%） |
 | resources.arsc | 607,724 字节 |
 | META-INF | 11,364 字节 |
-| lint（release） | 93 项，无 error |
+| lint（release） | 92 项，无 error |
 
 已确认不必处理的 lint 项：
 

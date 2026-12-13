@@ -20,7 +20,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -101,7 +100,7 @@ public class TagManageActivity extends BaseActivity {
 
     private void confirmDelete(Tag tag) {
         int used = countOf(tag.id);
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(L10n.fmt(R.string.delete_tag_named, tag.name))
                 .setMessage(used > 0
                         ? L10n.fmt(R.string.delete_tag_used, used)
@@ -116,7 +115,7 @@ public class TagManageActivity extends BaseActivity {
     }
 
     private void showActions(Tag tag) {
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(tag.name)
                 .setItems(new String[]{L10n.s(R.string.view_records), L10n.s(R.string.edit_name_color), L10n.s(R.string.delete)}, (dialog, which) -> {
                     if (which == 0) {
@@ -216,7 +215,7 @@ public class TagManageActivity extends BaseActivity {
         }
         paintTagColor(chips, selected[0], context);
 
-        AlertDialog dialog = new MaterialAlertDialogBuilder(context)
+        AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle(existing == null ? L10n.s(R.string.new_tag) : L10n.s(R.string.edit_tag))
                 .setView(binding.getRoot())
                 .setNegativeButton(R.string.cancel, null)

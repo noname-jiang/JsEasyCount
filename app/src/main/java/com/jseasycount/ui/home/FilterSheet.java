@@ -6,10 +6,11 @@
 
 package com.jseasycount.ui.home;
 
+import android.app.Dialog;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.LayoutInflater;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.HorizontalScrollView;
@@ -20,7 +21,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import androidx.appcompat.app.AppCompatDialog;
+import androidx.fragment.app.DialogFragment;
 import com.jseasycount.R;
 import com.jseasycount.util.L10n;
 import com.jseasycount.data.entity.Account;
@@ -36,7 +38,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** 筛选面板：类型 / 账户 / 分类 / 标签，单选，再次点击取消。 */
-public class FilterSheet extends BottomSheetDialogFragment {
+public class FilterSheet extends DialogFragment {
 
     public interface Listener {
         void onApply(String type, Long accountId, Long categoryId, Long tagId);
@@ -113,14 +115,31 @@ public class FilterSheet extends BottomSheetDialogFragment {
         }
     }
 
-    @Nullable
+    @NonNull
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
+        AppCompatDialog dialog = new AppCompatDialog(requireContext(), R.style.Theme_Js_Sheet);
+        dialog.setContentView(buildContent());
+        return dialog;
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        Dialog dialog = getDialog();
+        if (dialog == null || dialog.getWindow() == null) {
+            return;
+        }
+        dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        dialog.getWindow().setGravity(Gravity.BOTTOM);
+    }
+
+    private View buildContent() {
         LinearLayout root = UiKit.column(requireContext());
         root.setPadding(UiKit.dp(requireContext(), 18), UiKit.dp(requireContext(), 12),
                 UiKit.dp(requireContext(), 18), UiKit.dp(requireContext(), 24));
-        root.setBackgroundColor(requireContext().getColor(R.color.surface));
+        root.setBackgroundResource(R.drawable.bg_sheet);
 
         TextView title = UiKit.body(requireContext(), L10n.s(R.string.filter_title), R.color.text_primary, 16f);
         title.setTypeface(null, android.graphics.Typeface.BOLD);

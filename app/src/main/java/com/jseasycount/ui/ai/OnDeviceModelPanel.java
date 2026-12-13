@@ -13,14 +13,14 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.switchmaterial.SwitchMaterial;
+import androidx.appcompat.widget.SwitchCompat;
 import com.jseasycount.R;
 import com.jseasycount.ai.OnDeviceDownloader;
 import com.jseasycount.ai.OnDeviceModel;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.util.L10n;
 import com.jseasycount.util.Prefs;
+import androidx.appcompat.app.AlertDialog;
 
 /**
  * 「智能记账」里的端侧模型分区：开关 + 模型列表（名称/大小 + 下载/卸载）。
@@ -126,7 +126,7 @@ final class OnDeviceModelPanel {
         texts.addView(sub);
         row.addView(texts);
 
-        SwitchMaterial toggle = new SwitchMaterial(activity);
+        SwitchCompat toggle = new SwitchCompat(activity);
         toggle.setChecked(Prefs.get(activity).onDeviceEnabled()
                 && OnDeviceModel.isInstalled(activity));
         toggle.setOnCheckedChangeListener((button, checked) -> {
@@ -237,7 +237,7 @@ final class OnDeviceModelPanel {
     }
 
     private void confirmUninstall() {
-        new MaterialAlertDialogBuilder(activity)
+        new AlertDialog.Builder(activity)
                 .setTitle(L10n.s(R.string.ondevice_uninstall_title))
                 .setMessage(L10n.s(R.string.ondevice_uninstall_msg))
                 .setNegativeButton(R.string.cancel, null)

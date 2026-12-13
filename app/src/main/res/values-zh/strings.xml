@@ -143,7 +143,7 @@
     <string name="about_license_name">MIT</string>
     <string name="about_license">许可证：%1$s</string>
     <string name="about_privacy">隐私说明：账目、分类、标签、预算等数据只保存在本机；只有你主动使用 AI 功能时，相关文本才会发送到你自己配置的接口。应用不内置任何密钥，也不收集统计数据。</string>
-    <string name="about_message">一个纯 Java 原生 Android 记账应用。\n数据层 Room，界面 Material3，图表自绘。\n功能范围：明细、记账、一句话记账、分析、预算、AI 助手、数据管理（备份/CSV）、外观设置。</string>
+    <string name="about_message">一个纯 Java 原生 Android 记账应用。\n数据层 Room，界面 AppCompat，图表自绘。\n功能范围：明细、记账、一句话记账、分析、预算、AI 助手、数据管理（备份/CSV）、外观设置。</string>
 
     <!-- Categories -->
     <string name="category_manage">分类管理</string>
