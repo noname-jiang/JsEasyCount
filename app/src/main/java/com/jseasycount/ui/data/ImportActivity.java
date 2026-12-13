@@ -12,6 +12,7 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 
+import com.jseasycount.App;
 import com.jseasycount.R;
 import com.jseasycount.data.entity.Account;
 import com.jseasycount.data.entity.Category;
@@ -148,38 +149,46 @@ public class ImportActivity extends BaseActivity {
         binding.progressText.setVisibility(View.VISIBLE);
         binding.progress.setProgress(0);
 
-        AppExecutors.get().disk().execute(() -> {
-            CategoryRepository categoryRepo = new CategoryRepository();
-            AccountRepository accountRepo = new AccountRepository();
-            TagRepository tagRepo = new TagRepository();
-            TransactionRepository txRepo = new TransactionRepository();
-            LedgerRepository ledgerRepo = new LedgerRepository();
+        AppExecutors.get().disk().execute(this::runImport);
+    }
 
-            Map<String, Long> categoryCache = new HashMap<>();
-            Map<String, Long> accountCache = new HashMap<>();
-            Map<String, Long> tagCache = new HashMap<>();
-            // CSV 的「账本」列 → 账本 id；不存在就新建，已有账本直接在上面追加流水
-            Map<String, Long> ledgerCache = new HashMap<>();
-            for (com.jseasycount.data.entity.Ledger item : ledgerRepo.all()) {
-                ledgerCache.put(item.name == null ? "" : item.name.trim(), item.id);
-            }
-            for (Account account : accountRepo.all()) {
-                accountCache.put(account.name, account.id);
-            }
-            for (Category category : categoryRepo.all()) {
-                categoryCache.put(category.kind + "|" + category.name, category.id);
-            }
-            for (com.jseasycount.data.entity.Tag tag : tagRepo.all()) {
-                tagCache.put(tag.name, tag.id);
-            }
+    /** 整个导入放在一个事务里：上千行也只提交一次，中途不会让界面反复刷新 */
+    private void runImport() {
+        CategoryRepository categoryRepo = new CategoryRepository();
+        AccountRepository accountRepo = new AccountRepository();
+        TagRepository tagRepo = new TagRepository();
+        TransactionRepository txRepo = new TransactionRepository();
+        LedgerRepository ledgerRepo = new LedgerRepository();
 
-            com.jseasycount.data.entity.Ledger currentLedger = ledgerRepo.byId(ledgerId);
-            String defaultCurrency = currentLedger == null || currentLedger.currency == null
-                    || currentLedger.currency.isEmpty() ? "CNY" : currentLedger.currency;
-            int newLedgers = 0;
+        Map<String, Long> categoryCache = new HashMap<>();
+        Map<String, Long> accountCache = new HashMap<>();
+        Map<String, Long> tagCache = new HashMap<>();
+        // CSV 的「账本」列 → 账本 id；不存在就新建，已有账本直接在上面追加流水
+        Map<String, Long> ledgerCache = new HashMap<>();
+        Map<Long, String> ledgerCurrency = new HashMap<>();
+        for (com.jseasycount.data.entity.Ledger item : ledgerRepo.all()) {
+            ledgerCache.put(item.name == null ? "" : item.name.trim(), item.id);
+            ledgerCurrency.put(item.id, item.currency == null || item.currency.isEmpty()
+                    ? "CNY" : item.currency);
+        }
+        for (Account account : accountRepo.all()) {
+            accountCache.put(account.name, account.id);
+        }
+        for (Category category : categoryRepo.all()) {
+            categoryCache.put(category.kind + "|" + category.name, category.id);
+        }
+        for (com.jseasycount.data.entity.Tag tag : tagRepo.all()) {
+            tagCache.put(tag.name, tag.id);
+        }
 
-            int done = 0;
-            int total = parsed.rows.size();
+        com.jseasycount.data.entity.Ledger currentLedger = ledgerRepo.byId(ledgerId);
+        String defaultCurrency = currentLedger == null || currentLedger.currency == null
+                || currentLedger.currency.isEmpty() ? "CNY" : currentLedger.currency;
+        int total = parsed.rows.size();
+        // [0] 已写入行数，[1] 新建账本数
+        int[] progress = new int[2];
+
+        App.get().db().runInTransaction(() -> {
             for (CsvParser.Row row : parsed.rows) {
                 long targetLedger = ledgerId;
                 String wantLedger = row.ledgerName == null ? "" : row.ledgerName.trim();
@@ -188,7 +197,8 @@ public class ImportActivity extends BaseActivity {
                     if (found == null) {
                         found = ledgerRepo.create(wantLedger, defaultCurrency, 1, "personal");
                         ledgerCache.put(wantLedger, found);
-                        newLedgers++;
+                        ledgerCurrency.put(found, defaultCurrency);
+                        progress[1]++;
                     }
                     targetLedger = found;
                 }
@@ -262,10 +272,11 @@ public class ImportActivity extends BaseActivity {
                 tx.accountId = accountId;
                 tx.happenedAt = row.happenedAt;
                 tx.note = row.note;
-                txRepo.save(tx, tagIds);
+                String target = ledgerCurrency.get(targetLedger);
+                txRepo.saveInTransaction(tx, tagIds, target == null ? defaultCurrency : target);
 
-                done++;
-                final int current = done;
+                progress[0]++;
+                final int current = progress[0];
                 if (total > 0 && (current % 20 == 0 || current == total)) {
                     AppExecutors.get().mainHandler().post(() -> {
                         binding.progress.setProgress((int) (current * 100f / total));
@@ -273,17 +284,18 @@ public class ImportActivity extends BaseActivity {
                     });
                 }
             }
-            final int imported = done;
-            final int addedLedgers = newLedgers;
-            AppExecutors.get().mainHandler().post(() -> {
-                UiState.bumpData();
-                String message = L10n.fmt(R.string.import_done, imported);
-                if (addedLedgers > 0) {
-                    message = message + L10n.fmt(R.string.import_done_ledgers, addedLedgers);
-                }
-                UiKit.toastLong(this, message);
-                finish();
-            });
+        });
+
+        final int imported = progress[0];
+        final int addedLedgers = progress[1];
+        AppExecutors.get().mainHandler().post(() -> {
+            UiState.bumpData();
+            String message = L10n.fmt(R.string.import_done, imported);
+            if (addedLedgers > 0) {
+                message = message + L10n.fmt(R.string.import_done_ledgers, addedLedgers);
+            }
+            UiKit.toastLong(this, message);
+            finish();
         });
     }
 }

@@ -8,6 +8,8 @@ package com.jseasycount.ui.search;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -28,9 +30,16 @@ import com.jseasycount.util.AppExecutors;
 /** 搜索：跨账本范围按关键词查备注/分类/账户。 */
 public class SearchActivity extends BaseActivity implements JournalAdapter.Listener {
 
+    /** 输入停顿多久后才真正查库，避免每敲一个字都换一次查询 */
+    private static final long DEBOUNCE_MS = 280;
+
     private ActivitySearchBinding binding;
 
     private final TransactionRepository repo = new TransactionRepository();
+
+    private final Handler debounce = new Handler(Looper.getMainLooper());
+
+    private Runnable pendingSearch;
 
     private JournalAdapter adapter;
 
@@ -70,7 +79,7 @@ public class SearchActivity extends BaseActivity implements JournalAdapter.Liste
 
             @Override
             public void afterTextChanged(Editable s) {
-                search(s.toString().trim());
+                schedule(s.toString().trim());
             }
         });
 
@@ -88,6 +97,15 @@ public class SearchActivity extends BaseActivity implements JournalAdapter.Liste
         });
     }
 
+    /** 输入防抖：停顿 DEBOUNCE_MS 后才发起查询，连续输入只保留最后一次 */
+    private void schedule(String keyword) {
+        if (pendingSearch != null) {
+            debounce.removeCallbacks(pendingSearch);
+        }
+        pendingSearch = () -> search(keyword);
+        debounce.postDelayed(pendingSearch, DEBOUNCE_MS);
+    }
+
     private void search(String keyword) {
         if (keyword.isEmpty()) {
             adapter.submit(null);
@@ -99,6 +117,12 @@ public class SearchActivity extends BaseActivity implements JournalAdapter.Liste
         }
         live = repo.observe(ledgerId, null, null, null, null, null, null, "%" + keyword + "%");
         live.observe(this, observer);
+    }
+
+    @Override
+    protected void onDestroy() {
+        debounce.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 
     @Override
