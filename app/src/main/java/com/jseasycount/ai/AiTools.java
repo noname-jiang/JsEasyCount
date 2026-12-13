@@ -39,6 +39,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * AI 助手的工具箱：模型通过 function calling 调这些方法查询或改动本地数据。
@@ -372,11 +373,12 @@ public final class AiTools {
 
     private String accounts() throws JSONException {
         JSONArray list = new JSONArray();
+        Map<Long, Long> deltas = accountRepo.deltas();
         for (Account account : accountRepo.visible()) {
             JSONObject item = new JSONObject();
             item.put("name", account.name);
             item.put("type", account.type);
-            item.put("balance", Money.plain(accountRepo.balance(account)));
+            item.put("balance", Money.plain(accountRepo.balance(account, deltas)));
             list.put(item);
         }
         JSONObject result = new JSONObject();

@@ -158,6 +158,22 @@ public interface TransactionDao {
             + "WHERE t.type = 'transfer' AND t.toAccountId IS NOT NULL GROUP BY t.toAccountId")
     androidx.lifecycle.LiveData<List<AccountDelta>> observeIncomingDeltas();
 
+    /** 所有账户的净变化，一次扫表算完，供账户列表与 AI 查询用（口径同 {@link #balanceDelta}）。 */
+    @Query("SELECT accountId, CAST(ROUND(SUM(delta), 0) AS INTEGER) AS delta FROM ("
+            + "SELECT t.accountId AS accountId, CASE WHEN t.type = 'expense' OR t.type = 'transfer' "
+            + "THEN -t.baseAmount ELSE t.baseAmount END * COALESCE(c.rateToCny, 1) AS delta "
+            + "FROM transactions t "
+            + "LEFT JOIN ledgers l ON l.id = t.ledgerId "
+            + "LEFT JOIN currencies c ON c.code = l.currency "
+            + "WHERE t.accountId IS NOT NULL "
+            + "UNION ALL "
+            + "SELECT t.toAccountId AS accountId, t.baseAmount * COALESCE(c.rateToCny, 1) AS delta "
+            + "FROM transactions t "
+            + "LEFT JOIN ledgers l ON l.id = t.ledgerId "
+            + "LEFT JOIN currencies c ON c.code = l.currency "
+            + "WHERE t.type = 'transfer' AND t.toAccountId IS NOT NULL) GROUP BY accountId")
+    List<AccountDelta> accountDeltas();
+
     /** 汇率或账本币种变化后重算基准金额用 */
     @Query("SELECT * FROM transactions")
     List<TransactionEntity> allEntities();

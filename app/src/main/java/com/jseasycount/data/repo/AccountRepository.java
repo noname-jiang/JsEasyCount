@@ -69,6 +69,13 @@ public class AccountRepository {
         return account.initialBalance + (delta == null ? 0L : delta);
     }
 
+    /** 所有账户的净变化（分），一次扫表；供批量展示和 AI 查询用，别在循环里调 balance(account)。 */
+    public Map<Long, Long> deltas() {
+        Map<Long, Long> map = new HashMap<>();
+        putAll(map, db.transactionDao().accountDeltas());
+        return map;
+    }
+
     /** 所有账户的净变化（分），转账按出账/入账两侧分别累计。 */
     public LiveData<Map<Long, Long>> observeDeltas() {
         MediatorLiveData<Map<Long, Long>> result = new MediatorLiveData<>();
