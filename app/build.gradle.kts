@@ -47,8 +47,8 @@ android {
                 storePassword = keystoreProps.getProperty("storePassword", "")
                 keyAlias = keystoreProps.getProperty("keyAlias", "jseasycount")
                 keyPassword = keystoreProps.getProperty("keyPassword", "")
-                // v1/v2/v3 全开：老机型、侧载与新系统都能验签
-                enableV1Signing = true
+                // 只开 v2/v3：minSdk 26 起系统都支持，v1 的 META-INF 清单会白占约 80KB
+                enableV1Signing = false
                 enableV2Signing = true
                 enableV3Signing = true
             }
@@ -87,6 +87,11 @@ android {
 
     buildFeatures {
         viewBinding = true
+    }
+
+    // 界面只有中英两套文案，其余语言的库字符串不必进包（resources.arsc 是包体第二大块）
+    androidResources {
+        localeFilters += listOf("en", "zh")
     }
 
     // 发布包不跑 lintVital：AGP 9 + Gradle 9 的配置缓存与 lint 任务存在兼容问题，
