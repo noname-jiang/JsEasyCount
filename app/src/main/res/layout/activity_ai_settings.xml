@@ -101,6 +101,7 @@
                     android:textSize="13sp" />
 
                 <EditText
+                    android:importantForAutofill="no"
                     android:id="@+id/inputBaseUrl"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -133,6 +134,7 @@
                     android:orientation="horizontal">
 
                     <EditText
+                        android:importantForAutofill="no"
                         android:id="@+id/inputApiKey"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -193,6 +195,7 @@
                 android:paddingBottom="16dp">
 
                 <EditText
+                    android:importantForAutofill="no"
                     android:id="@+id/inputModel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -228,6 +231,7 @@
                             android:textSize="13sp" />
 
                         <EditText
+                            android:importantForAutofill="no"
                             android:id="@+id/inputTemperature"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -258,6 +262,7 @@
                             android:textSize="13sp" />
 
                         <EditText
+                            android:importantForAutofill="no"
                             android:id="@+id/inputMaxTokens"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"

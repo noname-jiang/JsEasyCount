@@ -55,7 +55,7 @@
             android:id="@+id/currencySymbol"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="¥"
+            android:text="@string/placeholder_currency"
             android:textColor="@color/text_secondary"
             android:textSize="22sp"
             android:textStyle="bold" />

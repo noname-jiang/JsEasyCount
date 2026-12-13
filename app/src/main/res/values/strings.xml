@@ -531,4 +531,10 @@
     <string name="ai_err_5xx">Provider temporarily unavailable (%1$d), try again later</string>
     <string name="ai_err_generic">Request failed (%1$d)</string>
     <string name="ai_err_with_detail">%1$s: %2$s</string>
+    <!-- 布局占位文本 -->
+    <string name="placeholder_amount">0.00</string>
+    <string name="placeholder_time">00:00</string>
+    <string name="placeholder_tag">#tag</string>
+    <string name="placeholder_currency">¥</string>
+    <string name="time_separator">:</string>
 </resources>
