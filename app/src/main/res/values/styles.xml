@@ -94,6 +94,17 @@
         <item name="android:layout_height">@dimen/touch_target</item>
     </style>
 
+    <!-- 列表空态：全 App 统一居中、13sp、提示色 -->
+    <style name="Widget.Js.Empty" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingTop">@dimen/empty_top_padding</item>
+        <item name="android:textColor">@color/text_hint</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
     <!-- 页面内的大标题（设置 / 明细 / 分析 / AI 四页共用） -->
     <style name="Widget.Js.PageHeader" parent="">
         <item name="android:layout_width">match_parent</item>

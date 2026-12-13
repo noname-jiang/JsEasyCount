@@ -69,6 +69,9 @@ public class BarChartView extends View {
 
     private float slot;
 
+    /** 复用同一个矩形，onDraw 里不再为每根柱子新建对象 */
+    private final RectF barRect = new RectF();
+
     private Listener listener;
 
     public BarChartView(Context context) {
@@ -80,11 +83,11 @@ public class BarChartView extends View {
         setClickable(true);
 
         textPaint.setColor(ContextCompat.getColor(context, R.color.text_hint));
-        textPaint.setTextSize(dp(9));
+        textPaint.setTextSize(sp(9));
         textPaint.setTextAlign(Paint.Align.CENTER);
 
         valuePaint.setColor(ContextCompat.getColor(context, R.color.text_primary));
-        valuePaint.setTextSize(dp(10));
+        valuePaint.setTextSize(sp(10));
         valuePaint.setTextAlign(Paint.Align.CENTER);
         valuePaint.setFakeBoldText(true);
 
@@ -97,12 +100,17 @@ public class BarChartView extends View {
         avgPaint.setStyle(Paint.Style.STROKE);
 
         emptyPaint.setColor(ContextCompat.getColor(context, R.color.text_hint));
-        emptyPaint.setTextSize(dp(12));
+        emptyPaint.setTextSize(sp(12));
         emptyPaint.setTextAlign(Paint.Align.CENTER);
     }
 
     private float dp(float value) {
         return value * getResources().getDisplayMetrics().density;
+    }
+
+    /** 画布里的文字要跟随系统字号，dp 换算会让设置里的字号对图表失效 */
+    private float sp(float value) {
+        return value * getResources().getDisplayMetrics().scaledDensity;
     }
 
     public void setListener(Listener listener) {
@@ -180,17 +188,17 @@ public class BarChartView extends View {
                 barHeight = dp(3);
             }
             boolean isSelected = i == selected;
-            RectF rect = new RectF(cx - barWidth / 2f, bottom - barHeight,
+            barRect.set(cx - barWidth / 2f, bottom - barHeight,
                     cx + barWidth / 2f, bottom);
             barPaint.setColor(ContextCompat.getColor(getContext(),
                     isSelected ? R.color.accent : R.color.brand));
             barPaint.setAlpha(isSelected ? 255 : 170);
             float radius = Math.min(dp(4), barWidth / 2f);
-            canvas.drawRoundRect(rect, radius, radius, barPaint);
+            canvas.drawRoundRect(barRect, radius, radius, barPaint);
 
             if (isSelected && value > 0) {
                 String text = hideAmounts ? "****" : Money.plain(point.value);
-                float textY = Math.max(top, rect.top - dp(5));
+                float textY = Math.max(top, barRect.top - dp(5));
                 canvas.drawText(text, cx, textY, valuePaint);
             }
         }

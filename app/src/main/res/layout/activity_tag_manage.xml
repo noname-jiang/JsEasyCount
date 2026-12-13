@@ -34,13 +34,7 @@
 
     <TextView
         android:id="@+id/empty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingTop="60dp"
-        android:text="@string/tag_empty"
-        android:textColor="@color/text_hint"
-        android:textSize="12sp"
-        android:visibility="gone" />
+        style="@style/Widget.Js.Empty"
+        android:text="@string/tag_empty" />
 
 </LinearLayout>
