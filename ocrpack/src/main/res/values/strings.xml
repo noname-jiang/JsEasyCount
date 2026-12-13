@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pack_name">JsEasyCount OCR pack</string>
+    <string name="pack_desc">Chinese text recognition for JsEasyCount image entry. Works offline, no account needed. Uninstall anytime.</string>
+</resources>

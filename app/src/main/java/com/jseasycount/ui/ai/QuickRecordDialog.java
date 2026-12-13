@@ -31,6 +31,7 @@ import com.jseasycount.domain.Money;
 import com.jseasycount.domain.Period;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
+import com.jseasycount.ui.RecordNotice;
 import com.jseasycount.ui.currency.CurrencyPickerDialog;
 import com.jseasycount.ui.record.CategoryPickerDialog;
 import com.jseasycount.ui.record.TagPickerDialog;
@@ -76,6 +77,23 @@ public final class QuickRecordDialog {
         new Panel(activity, onSaved, onDismiss).show();
     }
 
+    /**
+     * 图片记账：解析结果已经拿到，弹窗只做核对——输入框收起，胶囊照常可改，
+     * 点「记账」就落库。字段与一句话记账完全一致，改法与提示也都共用。
+     *
+     * @param note 备注，一般是识别出的商户名；为空时用默认文案
+     */
+    public static void showParsed(Activity activity, QuickRecordService.Draft draft, String note,
+                                  Runnable onSaved, Runnable onDismiss) {
+        if (draft == null) {
+            if (onDismiss != null) {
+                onDismiss.run();
+            }
+            return;
+        }
+        new Panel(activity, draft, note, onSaved, onDismiss).show();
+    }
+
     /** 一次弹窗的全部状态：输入监听、在途解析、保存进度都收在这里，避免回调里到处传变量。 */
     private static final class Panel {
 
@@ -91,6 +109,12 @@ public final class QuickRecordDialog {
 
         /** 弹窗收起后回调一次，供独立入口的透明页退出 */
         private final Runnable onDismiss;
+
+        /** 图片记账：已经解析好的草稿；非空时弹窗只核对，不再有输入框 */
+        private final QuickRecordService.Draft seeded;
+
+        /** 图片记账的备注，一般是识别出的商户名 */
+        private final String seededNote;
 
         private final QuickRecordService service;
 
@@ -164,9 +188,16 @@ public final class QuickRecordDialog {
         };
 
         Panel(Activity activity, Runnable onSaved, Runnable onDismiss) {
+            this(activity, null, null, onSaved, onDismiss);
+        }
+
+        Panel(Activity activity, QuickRecordService.Draft seeded, String seededNote,
+              Runnable onSaved, Runnable onDismiss) {
             this.activity = activity;
             this.onSaved = onSaved;
             this.onDismiss = onDismiss;
+            this.seeded = seeded;
+            this.seededNote = seededNote == null ? "" : seededNote;
             this.service = new QuickRecordService(activity);
         }
 
@@ -211,12 +242,15 @@ public final class QuickRecordDialog {
             });
             dialog.show();
 
-            // 打开就把光标放进输入框并拉起键盘，少一次点击
-            input.requestFocus();
-            if (dialog.getWindow() != null) {
-                dialog.getWindow().setSoftInputMode(
-                        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
-                                | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            // 一句话记账：打开就把光标放进输入框并拉起键盘，少一次点击。
+            // 图片记账没有输入框，不抢焦点，免得键盘盖住结果卡。
+            if (seeded == null) {
+                input.requestFocus();
+                if (dialog.getWindow() != null) {
+                    dialog.getWindow().setSoftInputMode(
+                            WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+                                    | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+                }
             }
 
             input.addTextChangedListener(new TextWatcher() {
@@ -257,6 +291,9 @@ public final class QuickRecordDialog {
             chipTime.setOnClickListener(v -> pickTime());
 
             resetDraft();
+            if (seeded != null) {
+                applySeed();
+            }
             render();
             loadDefaultLedger();
         }
@@ -325,6 +362,13 @@ public final class QuickRecordDialog {
             if (saving) {
                 return;
             }
+            if (seeded != null) {
+                // 图片记账没有原文可解析，直接存当前这份（用户改过的胶囊都在 draft 上）
+                saving = true;
+                setStatus(L10n.s(R.string.quick_record_saving), false);
+                save(draft, draft == null ? "" : draft.note);
+                return;
+            }
             String sentence = sentence();
             if (sentence.isEmpty()) {
                 toast(L10n.s(R.string.quick_record_empty));
@@ -376,7 +420,7 @@ public final class QuickRecordDialog {
                         return;
                     }
                     UiState.bumpData();
-                    toast(summary(saved));
+                    RecordNotice.done(activity, saved);
                     if (onSaved != null) {
                         onSaved.run();
                     }
@@ -389,6 +433,16 @@ public final class QuickRecordDialog {
         private void fail(String message) {
             saving = false;
             commitPending = false;
+            if (seeded != null) {
+                // 图片记账没有可解锁的输入框：错误留在状态行，用户改胶囊再点一次即可
+                if (dismissed || activity.isFinishing()) {
+                    toast(message);
+                    return;
+                }
+                setStatus(message, true);
+                toast(message);
+                return;
+            }
             if (dismissed || activity.isFinishing()) {
                 toast(message);
                 return;
@@ -443,6 +497,20 @@ public final class QuickRecordDialog {
             next.happenedAt = fallbackHappenedAt;
             draft = next;
             draftFor = "";
+        }
+
+        /** 图片记账：把解析结果铺到胶囊上，收起输入框，提示改成交付前的核对 */
+        private void applySeed() {
+            input.setVisibility(View.GONE);
+            draft = seeded;
+            draftFor = seededNote;
+            if (!tagsTouched) {
+                tagIds.clear();
+                tagIds.addAll(seeded.tagIds);
+                tagNames.clear();
+                tagNames.addAll(seeded.tagNames);
+            }
+            setStatus(L10n.s(R.string.image_record_review), false);
         }
 
         /** 默认账本异步查一次，查到后只补齐还没被解析结果覆盖的占位 */
@@ -654,22 +722,7 @@ public final class QuickRecordDialog {
             status.setText(text);
         }
 
-        /** 一句话回报：已记账：-¥35.00 · 午餐 · 日常账本（不是今天会带上日期） */
-        private String summary(QuickRecordService.Draft saved) {
-            StringBuilder detail = new StringBuilder();
-            if (Period.dayStart(saved.happenedAt) != Period.dayStart(System.currentTimeMillis())) {
-                detail.append(L10n.monthDay(saved.happenedAt)).append(" · ");
-            }
-            detail.append(Money.signed(saved.amountCents, saved.currency, saved.type));
-            if (!saved.categoryName.isEmpty()) {
-                detail.append(" · ").append(saved.categoryName);
-            }
-            if (!saved.ledgerName.isEmpty()) {
-                detail.append(" · ").append(saved.ledgerName);
-            }
-            return L10n.fmt(R.string.quick_record_toast_done, detail.toString());
-        }
-
+        /** 一句话回报统一收口在 RecordNotice：与普通记账、图片记账同一句文案 */
         private void toast(String message) {
             if (message == null || message.isEmpty()) {
                 return;

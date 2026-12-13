@@ -28,8 +28,15 @@ android {
         applicationId = "com.jseasycount"
         minSdk = 26
         targetSdk = 37
-        versionCode = 7
-        versionName = "1.5.0"
+        versionCode = 8
+        versionName = "1.6.0"
+
+        // 本地 OCR 资源包的下载目录。按 ABI 拼文件名：ocrpack-arm64-v8a.apk 等，
+        // 由 -PocrPackBase=... 覆盖（自测时指向本机静态服务，正式包指向 Releases）。
+        val ocrPackBase = providers.gradleProperty("ocrPackBase")
+            .orElse("https://github.com/noname-jiang/JsEasyCount/releases/download/ocr-v1/")
+            .get()
+        buildConfigField("String", "OCR_PACK_BASE", "\"$ocrPackBase\"")
 
         // Room 生成代码需要显式声明 schema 目录，否则编译期会告警
         javaCompileOptions {
@@ -87,6 +94,9 @@ android {
 
     buildFeatures {
         viewBinding = true
+        aidl = true
+        // 资源包下载地址来自构建参数，用 BuildConfig 带进包里，换托管地址不用改代码
+        buildConfig = true
     }
 
     // 界面只有中英两套文案，其余语言的库字符串不必进包（resources.arsc 是包体第二大块）
@@ -116,6 +126,9 @@ dependencies {
 
     implementation(libs.room.runtime)
     annotationProcessor(libs.room.compiler)
+
+    // 图片记账默认走在线多模态接口；本地 OCR 是可选的「资源包」APK（见 :ocrpack），
+    // 主包不背模型与 .so，包体维持在 1.2MB 量级
 
     // 纯 JVM 单元测试：金额、账期、表达式、CSV 解析等无 Android 依赖的核心逻辑
     testImplementation(libs.junit)

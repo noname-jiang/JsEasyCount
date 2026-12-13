@@ -45,6 +45,15 @@
         <item name="android:windowSplashScreenIconBackgroundColor" tools:targetApi="31">@color/quick_record_scrim</item>
     </style>
 
+    <!-- 分享截图进来的页面：完全透明，不铺暗底。
+         用户是在别的 App 里点「分享」，本 App 不该抢走整个屏幕——只浮一个识别进度，
+         记完一条 Toast 就走，看起来就是「发过去就记好了」。 -->
+    <style name="Theme.JsEasyCount.Invisible" parent="Theme.JsEasyCount.Transparent">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackground">@android:color/transparent</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@android:color/transparent</item>
+    </style>
+
     <!-- 统一弹窗外观：16dp 圆角，比 Material 默认的 28dp 更贴近卡片，也更自然 -->
     <style name="ThemeOverlay.Js.Dialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@drawable/bg_dialog</item>

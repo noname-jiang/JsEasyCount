@@ -7,7 +7,10 @@
 package com.jseasycount.ai;
 
 import android.content.Context;
+import android.net.Uri;
 
+import com.jseasycount.R;
+import com.jseasycount.util.L10n;
 import com.jseasycount.util.Prefs;
 import com.jseasycount.data.entity.Account;
 import com.jseasycount.data.entity.Category;
@@ -88,6 +91,9 @@ public final class QuickRecordService {
         public List<Long> tagIds = new ArrayList<>();
 
         public List<String> tagNames = new ArrayList<>();
+
+        /** 需要额外提示一句时用的文案资源 id（例如本地没认准、已回退在线）；0 表示不用提示 */
+        public int noticeRes;
     }
 
     public QuickRecordService(Context context) {
@@ -110,6 +116,105 @@ public final class QuickRecordService {
         messages.add(AiClient.message("user", sentence));
         AiClient.Reply reply = new AiClient().chat(config, messages, null);
         return fromJson(reply.content, sentence);
+    }
+
+    /**
+     * 账单截图 → 结构化流水。
+     *
+     * <p>两条路，按能力择优：<br>
+     * 1）装了本地 OCR 资源包 → 图交给资源包读成文字行，再由 {@link LocalBillParser} 在本机解析。
+     * 不联网、不花 token，一般几百毫秒；<br>
+     * 2）没装，或本地没认出金额 → 走用户配置的在线多模态接口。此时会在结果上带一句提示，
+     * 让用户知道这一笔用的是在线模型。</p>
+     *
+     * <p>图片不落盘：本地路径是内存里的 JPEG 字节过 Binder，在线路径是 base64 进请求体。</p>
+     */
+    public Draft parseImage(Uri uri) throws AiClient.AiException {
+        AiConfig config = AiConfig.load(context);
+        boolean packReady = OcrPackClient.ready(context);
+        // 上次「测试」测出来这个在线模型看不看得懂图；没测过为 null，照常尝试
+        Boolean onlineVision = AiCapability.visionSupported(context);
+        if (packReady) {
+            Draft local = parseImageLocal(uri);
+            if (local != null) {
+                return local;
+            }
+            // 本地没认准：有在线配置且（没测过 / 测过支持识图）就兜底，否则明确说清缺什么
+            if (!config.configured()) {
+                throw new AiClient.AiException("IMAGE_LOCAL_MISSED");
+            }
+            if (Boolean.FALSE.equals(onlineVision)) {
+                throw new AiClient.AiException("IMAGE_LOCAL_MISSED_VISION_OFF");
+            }
+            Draft fallback = parseImageOnline(config, uri);
+            fallback.noticeRes = R.string.image_local_missed;
+            return fallback;
+        }
+        if (!config.configured()) {
+            throw new AiClient.AiException("IMAGE_NEED_ONLINE");
+        }
+        if (Boolean.FALSE.equals(onlineVision)) {
+            // 已知不支持识图就别白传一张图、白等一次超时
+            throw new AiClient.AiException("IMAGE_NEED_VISION");
+        }
+        return parseImageOnline(config, uri);
+    }
+
+    /** 本地识图 + 本地解析；认不出金额返回 null，交给调用方决定回退还是提示 */
+    private Draft parseImageLocal(Uri uri) throws AiClient.AiException {
+        long t0 = System.currentTimeMillis();
+        try {
+            byte[] jpeg = BillImage.jpegBytes(context, uri);
+            OcrPackClient.Ocr ocr = OcrPackClient.read(context, jpeg);
+            LocalBillParser.Bill bill = LocalBillParser.parse(ocr.lines, ocr.height, System.currentTimeMillis());
+            if (bill == null) {
+                return null;
+            }
+            android.util.Log.d("JsSpeed", "image local total=" + (System.currentTimeMillis() - t0) + "ms");
+            return fromBill(bill);
+        } catch (Exception e) {
+            // 资源包被杀、版本不对、图解码失败都算「本地没搞定」，由上层兜底
+            android.util.Log.w("JsSpeed", "image local failed: " + e);
+            return null;
+        }
+    }
+
+    /** 本地解析结果 → Draft：账本、币种、分类都按库里现有的名字去匹配 */
+    private Draft fromBill(LocalBillParser.Bill bill) {
+        Draft draft = new Draft();
+        draft.type = bill.type;
+        draft.amountCents = bill.amountCents;
+        draft.happenedAt = bill.happenedAt;
+        draft.note = bill.note == null || bill.note.trim().isEmpty()
+                ? L10n.s(R.string.image_record_note_default) : bill.note;
+
+        Ledger ledger = resolveLedger("");
+        draft.ledgerId = ledger == null ? Prefs.get(context).ledgerId() : ledger.id;
+        draft.ledgerName = ledger == null ? "" : ledger.name;
+        draft.currency = ledger == null || ledger.currency == null || ledger.currency.isEmpty()
+                ? "CNY" : ledger.currency;
+
+        Category category = resolveCategory(draft.type, bill.category);
+        if (category != null) {
+            draft.categoryId = category.id;
+            draft.categoryName = category.name;
+        }
+        return draft;
+    }
+
+    private Draft parseImageOnline(AiConfig config, Uri uri) throws AiClient.AiException {
+        String dataUrl = BillImage.dataUrl(context, uri);
+        List<JSONObject> messages = new ArrayList<>();
+        messages.add(AiClient.message("system", buildImageSystemPrompt()));
+        messages.add(AiClient.imageMessage("user",
+                "Read this bill screenshot and reply with the JSON for the single payment it shows.", dataUrl));
+        AiClient.Reply reply = new AiClient().chat(config, messages, null);
+        Draft draft = fromJson(reply.content, "");
+        if (draft.note == null || draft.note.trim().isEmpty()) {
+            draft.note = L10n.s(R.string.image_record_note_default);
+        }
+        // 图上没认出金额时不要静默记 0 元账：留给调用方决定是退回确认弹窗还是提示重试
+        return draft;
     }
 
     /** 把模型返回的 JSON 文本转成 Draft，不做网络请求，便于单测 */
@@ -385,12 +490,7 @@ public final class QuickRecordService {
         builder.append("You convert one sentence of a user's daily spending/income into a single ledger entry.\n");
         builder.append("Today is ").append(dateString(System.currentTimeMillis()))
                 .append(' ').append(clockString(System.currentTimeMillis())).append(".\n");
-        builder.append("Ledgers: ").append(joinNames(ledgerNames())).append(".\n");
-        builder.append("Currencies: ").append(joinNames(currencyNames())).append(".\n");
-        builder.append("Tags: ").append(joinNames(existingTagNames())).append(".\n");
-        builder.append("Expense categories (parent/child): ").append(joinNames(categoryPaths("expense"))).append(".\n");
-        builder.append("Income categories (parent/child): ").append(joinNames(categoryPaths("income"))).append(".\n");
-        builder.append("Accounts: ").append(joinNames(accountNames())).append(".\n");
+        appendContext(builder);
         builder.append("Rules:\n");
         builder.append("1. type is \"expense\" unless the sentence clearly describes income (salary, refund, received money).\n");
         builder.append("2. amount is a positive number in the units of the chosen currency. If no amount is mentioned, use 0.\n");
@@ -406,6 +506,45 @@ public final class QuickRecordService {
                 + "\"account\":\"现金\",\"currency\":\"CNY\",\"date\":\"2026-12-06\",\"time\":\"18:25:00\","
                 + "\"tags\":[\"出差\"],\"note\":\"今天晚上6点25分午饭花了35\"}");
         return builder.toString();
+    }
+
+    /**
+     * 图片记账的提示词：同一套账本/分类/账户清单，换成「看懂一张账单截图」的任务。
+     * 重点写清楚金额、收支方向、时间、备注各该取图上哪一处，并明确忽略状态栏与订单号。
+     */
+    private String buildImageSystemPrompt() {
+        StringBuilder builder = new StringBuilder();
+        builder.append("You read one screenshot of a payment or bill page (Alipay, WeChat Pay, bank, or shop receipt) ");
+        builder.append("and turn the ONE payment it shows into a single ledger entry.\n");
+        builder.append("Today is ").append(dateString(System.currentTimeMillis()))
+                .append(' ').append(clockString(System.currentTimeMillis())).append(".\n");
+        appendContext(builder);
+        builder.append("Rules:\n");
+        builder.append("1. amount is the amount actually paid: look for 实付/付款金额/合计/交易金额/消费金额. "
+                + "Ignore 原价/优惠/立减/红包/余额/剩余/积分, and never pick a number that is not money.\n");
+        builder.append("2. type is \"expense\" unless the page clearly shows 收款/退款/到账/收入/入账.\n");
+        builder.append("3. date and time come from the transaction time printed on the page. "
+                + "Never read the clock in the status bar. If no time is visible, use today and the current time.\n");
+        builder.append("4. category must be one of the listed paths, chosen from the merchant name or what was bought.\n");
+        builder.append("5. account must be one of the listed accounts; 余额宝/花呗/零钱/微信零钱/银行卡(尾号) should map to it.\n");
+        builder.append("6. note is the merchant or payee name (收款方/商户名称/商品), at most 24 characters, no order number.\n");
+        builder.append("7. Ignore order numbers, phone numbers, card tails, coupons and status bar text entirely.\n");
+        builder.append("8. If the screenshot shows several payments, only take the latest/only one clearly presented.\n");
+        builder.append("Reply with ONLY a JSON object, no markdown:\n");
+        builder.append("{\"type\":\"expense\",\"amount\":35.5,\"category\":\"餐饮/午餐\",\"ledger\":\"日常账本\","
+                + "\"account\":\"花呗\",\"currency\":\"CNY\",\"date\":\"2026-12-06\",\"time\":\"18:25:00\","
+                + "\"tags\":[],\"note\":\"美团外卖\"}");
+        return builder.toString();
+    }
+
+    /** 两份提示词共用的清单段：账本、币种、标签、分类、账户 */
+    private void appendContext(StringBuilder builder) {
+        builder.append("Ledgers: ").append(joinNames(ledgerNames())).append(".\n");
+        builder.append("Currencies: ").append(joinNames(currencyNames())).append(".\n");
+        builder.append("Tags: ").append(joinNames(existingTagNames())).append(".\n");
+        builder.append("Expense categories (parent/child): ").append(joinNames(categoryPaths("expense"))).append(".\n");
+        builder.append("Income categories (parent/child): ").append(joinNames(categoryPaths("income"))).append(".\n");
+        builder.append("Accounts: ").append(joinNames(accountNames())).append(".\n");
     }
 
     private List<String> ledgerNames() {

@@ -32,12 +32,17 @@ public class App extends Application {
         Prefs prefs = Prefs.get(this);
         AppCompatDelegate.setDefaultNightMode(prefs.nightMode());
 
+        // 资源包装好后缓存里的 APK 就没用了：启动时顺手删掉，不让 14MB 安装包留在手机上
+        com.jseasycount.ai.OcrPackDownloader.cleanupStale(this);
+
         db = AppDatabase.get(this);
         UiState.init(prefs);
 
         // 种子数据在后台写入（Room 禁止主线程访问数据库），完成后回主线程广播一次，
         // 首屏若因数据未就绪而空列表，会因这次广播自动刷新。
         AppExecutors.get().disk().execute(() -> {
+            // 上一版把对话附件复制在 cache/chat；新版不落盘，启动时清掉旧残留
+            com.jseasycount.ai.ChatAttachments.cleanupLegacy(this);
             SeedData.ensure(this, db);
             Ledger ledger = db.ledgerDao().first();
             if (ledger != null && db.ledgerDao().byId(prefs.ledgerId()) == null) {

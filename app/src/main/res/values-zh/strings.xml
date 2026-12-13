@@ -360,30 +360,58 @@
     <!-- AI -->
     <string name="ai_smart_record">智能记账</string>
     <string name="ai_smart_record_sub">一句话生成流水；填入你自己的 AI 接口</string>
-    <string name="ai_basic">基本信息</string>
+    <string name="ai_online">在线模型</string>
+    <string name="ai_online_note">地址、Key、模型名称改动即时保存；请求参数已按记账调好（温度 0、关闭思考），不用手填。</string>
     <string name="ai_base_url">接口地址（Base URL）</string>
     <string name="ai_base_url_hint">https://api.example.com/v1</string>
     <string name="ai_api_key">API Key</string>
     <string name="ai_api_key_hint">粘贴你从服务方拿到的 Key</string>
-    <string name="ai_model">模型</string>
+    <string name="ai_model">模型名称</string>
     <string name="ai_model_hint">填写接口支持的模型名</string>
-    <string name="ai_temperature">采样温度</string>
-    <string name="ai_max_tokens">最大回复长度</string>
-    <string name="ai_test">测试连接</string>
+    <string name="ai_test">测试</string>
     <string name="ai_testing">正在测试…</string>
-    <string name="ai_test_ok">连接成功，模型回复：%1$s</string>
-    <string name="ai_save">保存</string>
-    <string name="ai_saved">已保存</string>
+    <string name="ai_test_text_ok">连接成功，支持文本输入</string>
+    <string name="ai_test_vision_ok">，支持图片识别</string>
+    <string name="ai_test_vision_no">，不支持图片识别</string>
+    <string name="ai_test_history">。此为历史测试结果，可重新测试。</string>
+    <string name="ai_test_history_changed">。此为历史测试结果（模型已更换），可重新测试。</string>
+    <string name="ai_test_failed">连接失败</string>
+    <string name="ai_test_vision_hint">这个模型不支持识图：图片记账需要本地 OCR 资源包或换多模态模型</string>
+    <string name="ai_vision_note">当前模型不支持识图：图片记账需要本地 OCR 资源包，或换一个支持识图的多模态模型。</string>
     <string name="ai_security_note">Key 仅保存在本机应用私有目录，只会发送到你填写的接口地址。</string>
     <string name="ai_not_configured">请先配置 AI 接口</string>
     <string name="ai_go_settings">去配置</string>
 
-    <!-- 本地规则解析 -->
-    <string name="offline_section">本地规则解析</string>
+    <!-- 本地规则 -->
+    <string name="offline_section">本地规则</string>
     <string name="offline_title">本地规则解析</string>
     <string name="offline_sub">在本机按规则解析，不联网、不上传</string>
-    <string name="offline_note">· 一句话按金额、时间、分类在本机解析，不需要下载模型。\n· 需要联网能力时关掉此开关，改走下面的在线接口。</string>
-    <string name="offline_online_off">已启用本地规则解析，下面的在线接口与模型配置暂不生效</string>
+    <string name="offline_note">· 一句话与 AI 对话在本机按规则解析，不需要下载模型。\n· 图片记账：装了下面的本地 OCR 资源包就优先本机识别，没装则走在线多模态模型（需要模型支持识图）。</string>
+    <string name="offline_online_off">已启用本地规则：一句话与 AI 对话在本机解析，图片记账看本地 OCR 资源包</string>
+
+    <!-- 本地 OCR 资源包（独立 APK，可下载可卸载） -->
+    <string name="ocr_pack_title">本地 OCR 资源包</string>
+    <string name="ocr_pack_source">资源包从 GitHub Releases 下载（github.com/noname-jiang/JsEasyCount），装完即删安装包，卸载不留文件。</string>
+    <string name="ocr_pack_absent">未安装 · 约 %1$s · 装完图片记账就不用联网</string>
+    <string name="ocr_pack_downloading">正在下载 %1$d%%（%2$s / %3$s）</string>
+    <string name="ocr_pack_installed">已安装 · 图片记账优先用本机识别</string>
+    <string name="ocr_pack_outdated">版本过旧，更新后才能用</string>
+    <string name="ocr_pack_bad_signature">签名不一致，先卸载再重新下载</string>
+    <string name="ocr_pack_installing">已下载，等待系统安装…</string>
+    <string name="ocr_pack_download">下载</string>
+    <string name="ocr_pack_update">更新</string>
+    <string name="ocr_pack_cancel">取消</string>
+    <string name="ocr_pack_uninstall">卸载</string>
+    <string name="ocr_pack_uninstall_failed">系统里没有卸载入口，请到「设置 → 应用」里卸载「姜易记账 OCR 资源包」</string>
+    <string name="ocr_pack_failed_network">下载失败，检查网络后重试</string>
+    <string name="ocr_pack_failed_signature">安装包校验没通过，请重新下载</string>
+    <string name="ocr_pack_failed_permission">需要允许「姜易记账」安装应用，开好后再回来</string>
+    <string name="ocr_pack_failed_install">安装没有完成，可以重新下载</string>
+    <string name="ocr_pack_failed_no_url">这个版本没有配置下载地址</string>
+    <string name="ocr_pack_failed_cancel">已取消下载</string>
+    <string name="image_local_missed">本地没认准，已改用在线模型</string>
+    <string name="image_local_missed_online_off">本地没认准，而且还没配置在线模型：装本地 OCR 资源包，或去设置里换个多模态模型</string>
+    <string name="image_local_missed_vision_off">本地没认准，当前在线模型也不支持识图：换个多模态模型，或再试一张清楚的截图</string>
 
     <string name="time_picker_title">修改时间</string>
     <string name="quick_record_currency">币种</string>
@@ -401,6 +429,17 @@
     <string name="quick_record_failed">没听懂这句话，换个说法再试</string>
     <string name="quick_record_note">原文会作为备注保存。</string>
     <string name="quick_record_ai_button">AI 记账</string>
+
+    <!-- 图片记账：桌面第三个圆按钮、选图后的确认卡、分享进来直接记账 -->
+    <string name="image_record_button">图片记账</string>
+    <string name="image_record_parsing">正在识别截图…</string>
+    <string name="image_record_review">从截图识别，核对字段后点「记账」</string>
+    <string name="image_record_note_default">图片记账</string>
+    <string name="image_record_failed">没认出这张图，换一张账单截图试试</string>
+    <string name="image_record_no_amount">这张图里没找到金额</string>
+    <string name="image_record_decode_failed">这张图打不开</string>
+    <string name="image_record_need_online">图片记账需要本地 OCR 资源包或在线多模态模型：到「设置 → 智能记账」填好接口，或在同一页下载资源包</string>
+    <string name="image_record_need_vision">图片记账需要本地 OCR 资源包或在线多模态模型：当前在线模型不支持识图，去「设置 → 智能记账」下载资源包，或换一个多模态模型</string>
     <string name="quick_record_pick_category">选择分类</string>
     <string name="quick_record_category_placeholder">分类</string>
     <string name="quick_record_pick_ledger">选择账本</string>
@@ -420,6 +459,18 @@
     <string name="ai_thinking">正在思考…</string>
     <string name="ai_tool_running">正在执行 %1$s…</string>
     <string name="ai_clear">清空对话</string>
+    <string name="ai_attach">添加图片或文件</string>
+    <string name="ai_attach_remove">移除</string>
+    <string name="ai_attach_label">将随消息发送：%1$s</string>
+    <string name="ai_attach_image_note">📎 图片：%1$s</string>
+    <string name="ai_attach_file_note">📎 文件：%1$s</string>
+    <string name="ai_attach_image_prompt">看看这张图，简单说说里面有什么</string>
+    <string name="ai_attach_file_prompt">读一下这个文件，简要总结要点</string>
+    <string name="ai_attach_file_body">文件「%1$s」的内容如下：</string>
+    <string name="ai_attach_unsupported">目前只支持图片和文本文件（txt / md / csv / json / log / xml）</string>
+    <string name="ai_attach_local_off">本地规则解析不支持图片和附件：先关掉「本地规则解析」再试</string>
+    <string name="ai_attach_no_vision">上次测试显示这个在线模型不支持识图：换一个多模态模型，或先下载本地 OCR 资源包</string>
+    <string name="ai_attach_failed">文件读不出来，换一个再试</string>
     <string name="ai_mode_online">在线模型</string>
     <string name="ai_mode_offline">本地规则</string>
     <string name="ai_suggestion_1">这个月花了多少？</string>

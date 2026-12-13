@@ -24,4 +24,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "JsEasyCount"
 include(":app")
+// 本地 OCR 资源包：独立 APK，按需下载安装，主包不背模型体积
+include(":ocrpack")
  

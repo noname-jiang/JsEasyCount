@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 系统安装器读资源包 APK 的入口：只开放缓存目录下的 ocrpack-*.apk -->
+<paths>
+    <cache-path name="ocr_pack" path="." />
+</paths>

@@ -36,6 +36,7 @@ import com.jseasycount.domain.Currencies;
 import com.jseasycount.domain.Money;
 import com.jseasycount.domain.Period;
 import com.jseasycount.ui.BaseActivity;
+import com.jseasycount.ui.RecordNotice;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
 import com.jseasycount.ui.currency.CurrencyPickerDialog;
@@ -692,7 +693,19 @@ public class RecordActivity extends BaseActivity {
 
         AppExecutors.get().disk().execute(() -> {
             txRepo.save(tx, tagIds);
+            // 提示文案要带分类名与账本名，两个都只能在后台线程查一次
+            String categoryName = "";
+            if (tx.categoryId != null) {
+                Category saved = categoryRepo.byId(tx.categoryId);
+                if (saved != null) {
+                    categoryName = saved.name;
+                }
+            }
+            final String shownCategory = categoryName;
+            final String shownLedger = ledger == null ? "" : ledger.name;
             AppExecutors.get().mainHandler().post(() -> {
+                RecordNotice.done(this, tx.type, tx.amount, tx.currency,
+                        shownCategory, shownLedger, tx.happenedAt);
                 UiState.bumpData();
                 finish();
             });

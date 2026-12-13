@@ -11,6 +11,21 @@
         android:clipToPadding="false" />
 
     <ImageButton
+        android:id="@+id/fabImage"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="156dp"
+        android:layout_marginBottom="80dp"
+        android:background="@drawable/bg_fab"
+        android:contentDescription="@string/image_record_button"
+        android:elevation="4dp"
+        android:padding="12dp"
+        android:scaleType="fitCenter"
+        app:srcCompat="@drawable/ic_glyph_image"
+        app:tint="@color/brand" />
+
+    <ImageButton
         android:id="@+id/fabRecord"
         android:layout_width="56dp"
         android:layout_height="56dp"

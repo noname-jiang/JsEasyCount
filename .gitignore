@@ -23,3 +23,7 @@ local.properties
 
 # 本地打包产物（发布时上传到 GitHub Release，不随仓库）
 /dist/
+
+# 各模块构建产物
+/build/
+/*/build/

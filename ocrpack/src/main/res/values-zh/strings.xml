@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pack_name">姜易记账 OCR 资源包</string>
+    <string name="pack_desc">供姜易记账图片记账使用的中文文字识别组件，离线可用、不需要账号，随时可卸载。</string>
+</resources>

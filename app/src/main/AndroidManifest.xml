@@ -6,6 +6,18 @@
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- 本地 OCR 资源包：下载完要拉起系统安装器；调用资源包用同签名权限 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- 卸载资源包：系统卸载器会检查调用方是否有这条权限，缺了确认页会一闪而过 -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+    <uses-permission android:name="com.jseasycount.permission.OCR" />
+
+    <!-- Android 11 起查别的包要先声明，否则拿不到资源包的安装状态 -->
+    <queries>
+        <package android:name="com.jseasycount.ocr" />
+    </queries>
+
     <application
         android:name=".App"
         android:allowBackup="true"
@@ -55,6 +67,23 @@
             android:taskAffinity=""
             android:theme="@style/Theme.JsEasyCount.Transparent" />
 
+        <!-- 图片记账：别的 App 分享截图给本 App，识别完直接落库，只回一条提示就退出。
+             和一句话记账的独立入口一样跑在空 affinity 的任务里：不把后台的主页带到前台，
+             用户分享完还停在相册/聊天里，只看见那条记账提示。 -->
+        <activity
+            android:name=".ui.ai.ShareImageActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/Theme.JsEasyCount.Invisible">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".ui.record.RecordActivity"
             android:windowSoftInputMode="adjustResize" />
@@ -92,6 +121,17 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <!-- 只给系统安装器读缓存里的资源包 APK，别的一概不给 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
     </application>
 

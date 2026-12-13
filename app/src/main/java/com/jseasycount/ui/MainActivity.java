@@ -11,6 +11,8 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
@@ -19,6 +21,7 @@ import com.jseasycount.R;
 import com.jseasycount.databinding.ActivityMainBinding;
 import com.jseasycount.ui.ai.AiSettingsActivity;
 import com.jseasycount.ui.ai.AssistantFragment;
+import com.jseasycount.ui.ai.BillImageRecord;
 import com.jseasycount.ui.ai.QuickRecordDialog;
 import com.jseasycount.ui.home.HomeFragment;
 import com.jseasycount.ui.insights.InsightsFragment;
@@ -46,6 +49,18 @@ public class MainActivity extends BaseActivity {
 
     private Fragment current;
 
+    /**
+     * 图片记账的选图入口：GetContent 走系统的图片选择器，不申请任何存储/相册权限，
+     * 用户在自己的相册里挑刚截的那张截图即可。
+     */
+    private final ActivityResultLauncher<String> imagePicker =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri == null) {
+                    return;
+                }
+                BillImageRecord.edit(this, uri, this::refreshData, null);
+            });
+
     /** 输入法是否可见；可见时底部胶囊导航收起，把高度让给输入栏 */
     private boolean imeVisible;
 
@@ -57,6 +72,8 @@ public class MainActivity extends BaseActivity {
 
         binding.fabRecord.setOnClickListener(v -> startActivity(new Intent(this, RecordActivity.class)));
         binding.fabAi.setOnClickListener(v -> QuickRecordDialog.show(this, this::refreshData));
+        // 图片记账：直接拉系统图片选择器；选完由 BillImageRecord 先本地 OCR 识别，认不出再回退在线
+        binding.fabImage.setOnClickListener(v -> imagePicker.launch("image/*"));
 
         binding.bottomNav.setItems(
                 new int[]{R.id.nav_home, R.id.nav_insights, R.id.nav_ai, R.id.nav_settings},
@@ -77,6 +94,7 @@ public class MainActivity extends BaseActivity {
             // 记账按钮只在明细页出现，避免遮挡其它页正文
             binding.fabRecord.setVisibility(id == R.id.nav_home ? View.VISIBLE : View.GONE);
             binding.fabAi.setVisibility(id == R.id.nav_home ? View.VISIBLE : View.GONE);
+            binding.fabImage.setVisibility(id == R.id.nav_home ? View.VISIBLE : View.GONE);
         });
 
         // 底部导航是一条浮在内容上的胶囊，容器要让出它的高度 + 外边距，
@@ -250,6 +268,7 @@ public class MainActivity extends BaseActivity {
         boolean homeVisible = current == home;
         binding.fabRecord.setVisibility(homeVisible ? View.VISIBLE : View.GONE);
         binding.fabAi.setVisibility(homeVisible ? View.VISIBLE : View.GONE);
+        binding.fabImage.setVisibility(homeVisible ? View.VISIBLE : View.GONE);
         binding.bottomNav.syncSelection(current == home ? R.id.nav_home
                 : current == insights ? R.id.nav_insights
                 : current == assistant ? R.id.nav_ai : R.id.nav_settings);

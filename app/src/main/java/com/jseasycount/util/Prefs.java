@@ -32,7 +32,23 @@ public final class Prefs {
     public static final String KEY_AI_MODEL = "ai_model";
     public static final String KEY_AI_TEMPERATURE = "ai_temperature";
     public static final String KEY_AI_MAX_TOKENS = "ai_max_tokens";
+
+    /** 关思考模式：默认开。识别这类任务只要一个 JSON，让模型先「思考」一遍纯属白等 */
+    public static final String KEY_AI_FAST_MODE = "ai_fast_mode";
     public static final String KEY_AI_CHAT_LOG = "ai_chat_log";
+
+    /** 上一次在线模型测试的能力结论：文本通不通、认不认得图，以及测试时间 */
+    public static final String KEY_AI_TEST_AT = "ai_test_at";
+
+    public static final String KEY_AI_TEST_TEXT_OK = "ai_test_text_ok";
+
+    public static final String KEY_AI_TEST_VISION_OK = "ai_test_vision_ok";
+
+    /** 测试失败的原因原文，只在文本测试失败时写，用来在下次进页面时还原那句话 */
+    public static final String KEY_AI_TEST_DETAIL = "ai_test_detail";
+
+    /** 测试时的「接口地址 + 模型名」，换了模型旧结论就不能再拿来拦图片记账 */
+    public static final String KEY_AI_TEST_SIG = "ai_test_sig";
 
     /** 本地规则解析开关：开着时一句话记账走本机规则，不发任何网络请求 */
     public static final String KEY_ON_DEVICE_ENABLED = "ondevice_enabled";
@@ -132,7 +148,13 @@ public final class Prefs {
                 .remove(KEY_AI_MODEL)
                 .remove(KEY_AI_TEMPERATURE)
                 .remove(KEY_AI_MAX_TOKENS)
+                .remove(KEY_AI_FAST_MODE)
                 .remove(KEY_AI_CHAT_LOG)
+                .remove(KEY_AI_TEST_AT)
+                .remove(KEY_AI_TEST_TEXT_OK)
+                .remove(KEY_AI_TEST_VISION_OK)
+                .remove(KEY_AI_TEST_DETAIL)
+                .remove(KEY_AI_TEST_SIG)
                 // 旧版本留下的两个键，一并清掉
                 .remove("ai_provider")
                 .remove("ai_name")
@@ -166,20 +188,13 @@ public final class Prefs {
         sp.edit().putString(KEY_AI_MODEL, model).apply();
     }
 
-    public float aiTemperature() {
-        return sp.getFloat(KEY_AI_TEMPERATURE, 0.2f);
+    /** 关思考模式，默认开启：一句话记账和图片记账都只要一个短 JSON，思考只会拖慢 */
+    public boolean aiFastMode() {
+        return sp.getBoolean(KEY_AI_FAST_MODE, true);
     }
 
-    public void setAiTemperature(float value) {
-        sp.edit().putFloat(KEY_AI_TEMPERATURE, value).apply();
-    }
-
-    public int aiMaxTokens() {
-        return sp.getInt(KEY_AI_MAX_TOKENS, 800);
-    }
-
-    public void setAiMaxTokens(int value) {
-        sp.edit().putInt(KEY_AI_MAX_TOKENS, value).apply();
+    public void setAiFastMode(boolean value) {
+        sp.edit().putBoolean(KEY_AI_FAST_MODE, value).apply();
     }
 
     /** AI 助手的对话记录（JSON 数组字符串），随备份一起走 */
@@ -194,6 +209,50 @@ public final class Prefs {
 
     public void clearAiChatLog() {
         sp.edit().remove(KEY_AI_CHAT_LOG).apply();
+    }
+
+    // ---- 在线模型测试结论（文本 / 识图） ----
+
+    public long aiTestAt() {
+        return sp.getLong(KEY_AI_TEST_AT, 0L);
+    }
+
+    public void setAiTestAt(long at) {
+        sp.edit().putLong(KEY_AI_TEST_AT, at).apply();
+    }
+
+    public boolean aiTestTextOk() {
+        return sp.getBoolean(KEY_AI_TEST_TEXT_OK, false);
+    }
+
+    public void setAiTestTextOk(boolean ok) {
+        sp.edit().putBoolean(KEY_AI_TEST_TEXT_OK, ok).apply();
+    }
+
+    public boolean aiTestVisionOk() {
+        return sp.getBoolean(KEY_AI_TEST_VISION_OK, false);
+    }
+
+    public void setAiTestVisionOk(boolean ok) {
+        sp.edit().putBoolean(KEY_AI_TEST_VISION_OK, ok).apply();
+    }
+
+    public String aiTestDetail() {
+        String value = sp.getString(KEY_AI_TEST_DETAIL, "");
+        return value == null ? "" : value;
+    }
+
+    public void setAiTestDetail(String detail) {
+        sp.edit().putString(KEY_AI_TEST_DETAIL, detail == null ? "" : detail).apply();
+    }
+
+    public String aiTestSig() {
+        String value = sp.getString(KEY_AI_TEST_SIG, "");
+        return value == null ? "" : value;
+    }
+
+    public void setAiTestSig(String sig) {
+        sp.edit().putString(KEY_AI_TEST_SIG, sig == null ? "" : sig).apply();
     }
 
     // ---- 本地规则解析 ----

@@ -16,29 +16,39 @@ import com.jseasycount.util.Prefs;
  */
 public final class AiConfig {
 
+    /** 用户可填的三项：地址、Key、模型名 */
     public final String baseUrl;
 
     public final String apiKey;
 
     public final String model;
 
-    public final float temperature;
+    /**
+     * 记账只要一个短 JSON：温度钉死 0，同一张图每次出来的结果一致。
+     * 这类参数不开放给用户填——填高了只会让字段乱跳，对速度也没帮助。
+     */
+    public final float temperature = 0f;
 
-    public final int maxTokens;
+    /**
+     * 单次回复上限。够放一个 JSON 或一段短回复；模型答完就停，
+     * 给得宽不会拖慢速度，倒是能避免长回复被截断。
+     */
+    public final int maxTokens = 800;
 
-    private AiConfig(String baseUrl, String apiKey, String model,
-                     float temperature, int maxTokens) {
+    /** 关思考模式：请求体带上各家的「别思考」字段，识别任务不用等模型推理一遍 */
+    public final boolean fastMode;
+
+    private AiConfig(String baseUrl, String apiKey, String model, boolean fastMode) {
         this.baseUrl = baseUrl;
         this.apiKey = apiKey;
         this.model = model;
-        this.temperature = temperature;
-        this.maxTokens = maxTokens;
+        this.fastMode = fastMode;
     }
 
     public static AiConfig load(Context context) {
         Prefs prefs = Prefs.get(context);
         return new AiConfig(trimUrl(prefs.aiBaseUrl()), prefs.aiApiKey().trim(),
-                prefs.aiModel().trim(), prefs.aiTemperature(), prefs.aiMaxTokens());
+                prefs.aiModel().trim(), prefs.aiFastMode());
     }
 
     /** 去掉末尾斜杠，避免拼出 //chat/completions */

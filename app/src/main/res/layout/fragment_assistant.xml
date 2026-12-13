@@ -145,6 +145,46 @@
         </LinearLayout>
     </FrameLayout>
 
+    <!-- 选好附件后的一条提示，和输入胶囊同宽，随时可移除 -->
+    <LinearLayout
+        android:id="@+id/attachBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_chip"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/attachName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:ellipsize="middle"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/btnRemoveAttach"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:text="@string/ai_attach_remove"
+            android:textColor="@color/text_hint"
+            android:textSize="12sp" />
+    </LinearLayout>
+
     <!-- 输入区做成浮在画布上的胶囊：左右缩进 12dp、四角 32dp，
          底部外边距由 AssistantFragment.setBottomInset() 叠加胶囊导航的高度 -->
     <LinearLayout
@@ -157,10 +197,20 @@
         android:background="@drawable/bg_input_pill"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="20dp"
+        android:paddingStart="8dp"
         android:paddingTop="6dp"
         android:paddingEnd="6dp"
         android:paddingBottom="6dp">
+
+        <!-- 通用加号：选图片或文本文件随消息一起发，不再用相片图标暗示只能发图 -->
+        <ImageButton
+            android:id="@+id/btnAttach"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ai_attach"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_glyph_plus" />
 
         <EditText
             android:id="@+id/input"
