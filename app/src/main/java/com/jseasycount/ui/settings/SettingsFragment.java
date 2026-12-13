@@ -100,32 +100,11 @@ public class SettingsFragment extends Fragment {
     }
 
     private View card(View... rows) {
-        LinearLayout card = UiKit.column(requireContext());
-        card.setBackgroundResource(R.drawable.bg_card);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.leftMargin = UiKit.dp(requireContext(), 16);
-        params.rightMargin = UiKit.dp(requireContext(), 16);
-        card.setLayoutParams(params);
-        for (View row : rows) {
-            card.addView(row);
-        }
-        return card;
+        return UiKit.card(requireContext(), 16, rows);
     }
 
     private View row(String title, String subtitle, View.OnClickListener click) {
-        View view = LayoutInflater.from(requireContext())
-                .inflate(R.layout.item_menu_row, binding.content, false);
-        ((TextView) view.findViewById(R.id.title)).setText(title);
-        TextView sub = view.findViewById(R.id.subtitle);
-        if (subtitle == null || subtitle.isEmpty()) {
-            sub.setVisibility(View.GONE);
-        } else {
-            sub.setVisibility(View.VISIBLE);
-            sub.setText(subtitle);
-        }
-        view.setOnClickListener(click);
-        return view;
+        return UiKit.menuRow(requireContext(), binding.content, title, subtitle, click);
     }
 
     private View ledgerRow() {

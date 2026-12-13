@@ -227,40 +227,15 @@ public class DataManagementActivity extends BaseActivity {
     }
 
     private View divider() {
-        View view = new View(this);
-        view.setBackgroundColor(getColor(R.color.divider));
-        view.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, UiKit.dp(this, 1)));
-        return view;
+        return UiKit.divider(this);
     }
 
     private View row(String title, String subtitle, View.OnClickListener click) {
-        return row(title, subtitle, R.color.text_primary, click);
+        return row(title, subtitle, 0, click);
     }
 
     private View row(String title, String subtitle, int titleColor, View.OnClickListener click) {
-        LinearLayout row = UiKit.row(this);
-        row.setPadding(UiKit.dp(this, 16), UiKit.dp(this, 14), UiKit.dp(this, 14), UiKit.dp(this, 14));
-        row.setBackgroundResource(android.R.drawable.list_selector_background);
-
-        LinearLayout column = UiKit.column(this);
-        column.setLayoutParams(new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        column.setPadding(0, 0, UiKit.dp(this, 10), 0);
-        TextView titleView = UiKit.body(this, title, titleColor, 15f);
-        column.addView(titleView);
-        if (subtitle != null) {
-            TextView subView = UiKit.body(this, subtitle, R.color.text_hint, 11f);
-            subView.setPadding(0, UiKit.dp(this, 3), 0, 0);
-            column.addView(subView);
-        }
-        row.addView(column);
-
-        TextView arrow = UiKit.body(this, "›", R.color.text_hint, 16f);
-        arrow.setGravity(Gravity.CENTER);
-        row.addView(arrow);
-        row.setOnClickListener(click);
-        return row;
+        return UiKit.menuRow(this, binding.content, title, subtitle, titleColor, click);
     }
 
     private void startCreate(String kind) {

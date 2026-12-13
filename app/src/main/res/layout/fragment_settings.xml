@@ -8,16 +8,8 @@
     <!-- 页头固定在顶部，只有下面的设置项滚动，与明细 / 分析 / AI 三页保持同一套结构 -->
     <TextView
         android:id="@+id/title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="18dp"
-        android:paddingTop="14dp"
-        android:paddingEnd="18dp"
-        android:paddingBottom="6dp"
-        android:text="@string/tab_settings"
-        android:textColor="@color/text_primary"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        style="@style/Widget.Js.PageHeader"
+        android:text="@string/tab_settings" />
 
     <ScrollView
         android:layout_width="match_parent"
