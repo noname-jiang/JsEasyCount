@@ -25,6 +25,7 @@ import com.jseasycount.ui.BaseActivity;
 import com.jseasycount.ui.UiState;
 import com.jseasycount.ui.record.RecordActivity;
 import com.jseasycount.ui.home.JournalAdapter;
+import com.jseasycount.ui.home.FilterSheet;
 import com.jseasycount.util.AppExecutors;
 
 /** 搜索：跨账本范围按关键词查备注/分类/账户。 */
@@ -44,6 +45,15 @@ public class SearchActivity extends BaseActivity implements JournalAdapter.Liste
     private JournalAdapter adapter;
 
     private long ledgerId;
+
+    /** 与明细页共用同一个筛选面板，条件在这里保存 */
+    private String filterType;
+
+    private Long filterAccountId;
+
+    private Long filterCategoryId;
+
+    private Long filterTagId;
 
     private com.jseasycount.data.entity.Ledger ledger;
 
@@ -67,7 +77,7 @@ public class SearchActivity extends BaseActivity implements JournalAdapter.Liste
         binding.list.setAdapter(adapter);
 
         binding.btnBack.setOnClickListener(v -> finish());
-        binding.btnFilter.setVisibility(android.view.View.GONE);
+        binding.btnFilter.setOnClickListener(v -> showFilterSheet());
         binding.keyword.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -107,7 +117,12 @@ public class SearchActivity extends BaseActivity implements JournalAdapter.Liste
     }
 
     private void search(String keyword) {
-        if (keyword.isEmpty()) {
+        // 没有关键词也没设筛选就什么都不查；只设了筛选，就按筛选列全部命中
+        if (keyword.isEmpty() && !hasFilter()) {
+            if (live != null) {
+                live.removeObserver(observer);
+                live = null;
+            }
             adapter.submit(null);
             binding.empty.setVisibility(View.GONE);
             return;
@@ -115,8 +130,29 @@ public class SearchActivity extends BaseActivity implements JournalAdapter.Liste
         if (live != null) {
             live.removeObserver(observer);
         }
-        live = repo.observe(ledgerId, null, null, null, null, null, null, "%" + keyword + "%");
+        String pattern = keyword.isEmpty() ? null : "%" + keyword + "%";
+        live = repo.observe(ledgerId, null, null, filterType, filterAccountId,
+                filterCategoryId, filterTagId, pattern);
         live.observe(this, observer);
+    }
+
+    private boolean hasFilter() {
+        return filterType != null || filterAccountId != null
+                || filterCategoryId != null || filterTagId != null;
+    }
+
+    /** 直接复用明细页的筛选面板，条件也走同一套取值 */
+    private void showFilterSheet() {
+        FilterSheet sheet = FilterSheet.newInstance(ledgerId, filterType, filterAccountId,
+                filterCategoryId, filterTagId);
+        sheet.setListener((type, accountId, categoryId, tagId) -> {
+            filterType = type;
+            filterAccountId = accountId;
+            filterCategoryId = categoryId;
+            filterTagId = tagId;
+            search(binding.keyword.getText().toString().trim());
+        });
+        sheet.show(getSupportFragmentManager(), "filter");
     }
 
     @Override
