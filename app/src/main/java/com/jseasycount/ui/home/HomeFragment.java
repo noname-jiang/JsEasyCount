@@ -20,7 +20,6 @@ import android.widget.PopupMenu;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.appcompat.view.ActionMode;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
@@ -108,6 +107,7 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
                 : now.get(Calendar.MONTH) + 1;
 
         adapter = new JournalAdapter(this);
+        adapter.setOnSelectionChanged(this::updateActionModeTitle);
         LinearLayoutManager layoutManager = new LinearLayoutManager(requireContext());
         binding.list.setLayoutManager(layoutManager);
         binding.list.setAdapter(adapter);
@@ -471,9 +471,15 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
     }
 
     private void updateActionModeTitle() {
-        if (actionMode != null) {
-            actionMode.setTitle(L10n.fmt(R.string.selected_count, adapter.selectedIds().size()));
+        if (actionMode == null) {
+            return;
         }
+        int count = adapter.selectedIds().size();
+        if (count == 0) {
+            actionMode.finish();
+            return;
+        }
+        actionMode.setTitle(L10n.fmt(R.string.selected_count, count));
     }
 
     private void confirmDeleteSelected() {
@@ -484,7 +490,7 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
             }
             return;
         }
-        new MaterialAlertDialogBuilder(requireContext())
+        new AlertDialog.Builder(requireContext())
                 .setTitle(L10n.fmt(R.string.delete_selected_title, ids.size()))
                 .setMessage(L10n.s(R.string.delete_irrecoverable))
                 .setNegativeButton(R.string.cancel, null)
@@ -534,7 +540,7 @@ public class HomeFragment extends Fragment implements JournalAdapter.Listener {
         binding.currencySymbol.setText(Money.symbol(currency));
         binding.monthLabel.setText(L10n.monthLabel(year, month));
 
-        AlertDialog dialog = new MaterialAlertDialogBuilder(context)
+        AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle(R.string.budget_settings)
                 .setView(binding.getRoot())
                 .create();

@@ -2,48 +2,23 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/canvas"
     android:orientation="vertical">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="6dp"
-        android:paddingTop="6dp"
-        android:paddingEnd="10dp">
+    <LinearLayout style="@style/Widget.Js.TopBar">
 
         <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/back"
-            android:src="@drawable/ic_back"
-            android:tint="@color/text_secondary" />
+            style="@style/Widget.Js.TopBar.Back" />
 
         <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="@string/ai_smart_record"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            style="@style/Widget.Js.TopBar.Title"
+            android:text="@string/ai_smart_record" />
 
         <TextView
             android:id="@+id/btnSaveTop"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingStart="10dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="6dp"
-            android:paddingBottom="8dp"
+            style="@style/Widget.Js.TopBar.Action"
             android:text="@string/ai_save"
             android:textColor="@color/accent"
-            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -69,7 +44,7 @@
                 android:paddingStart="4dp"
                 android:paddingTop="4dp"
                 android:paddingBottom="8dp"
-                android:text="@string/ondevice_section"
+                android:text="@string/offline_section"
                 android:textColor="@color/text_hint"
                 android:textSize="12sp" />
 
@@ -86,7 +61,7 @@
                 android:layout_height="wrap_content"
                 android:paddingStart="4dp"
                 android:paddingTop="10dp"
-                android:text="@string/ondevice_online_off"
+                android:text="@string/offline_online_off"
                 android:textColor="@color/text_hint"
                 android:textSize="11sp"
                 android:visibility="gone" />
@@ -126,6 +101,7 @@
                     android:textSize="13sp" />
 
                 <EditText
+                    android:importantForAutofill="no"
                     android:id="@+id/inputBaseUrl"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -158,6 +134,7 @@
                     android:orientation="horizontal">
 
                     <EditText
+                        android:importantForAutofill="no"
                         android:id="@+id/inputApiKey"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -218,6 +195,7 @@
                 android:paddingBottom="16dp">
 
                 <EditText
+                    android:importantForAutofill="no"
                     android:id="@+id/inputModel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -253,6 +231,7 @@
                             android:textSize="13sp" />
 
                         <EditText
+                            android:importantForAutofill="no"
                             android:id="@+id/inputTemperature"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -283,6 +262,7 @@
                             android:textSize="13sp" />
 
                         <EditText
+                            android:importantForAutofill="no"
                             android:id="@+id/inputMaxTokens"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"

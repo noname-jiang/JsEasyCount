@@ -12,7 +12,10 @@ import com.jseasycount.data.entity.Budget;
 import com.jseasycount.data.model.BudgetState;
 import com.jseasycount.domain.Period;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 月度预算。结转规则：
@@ -45,7 +48,7 @@ public class BudgetRepository {
             state.base = budget.amount;
             state.carryOver = budget.carryOver;
         }
-        state.carryIn = carryIn(ledgerId, year, month, startDay, MAX_CARRY_MONTHS);
+        state.carryIn = carryIn(ledgerId, year, month, startDay);
         state.exists = budget != null || state.carryIn > 0;
         state.used = expense(ledgerId, year, month, startDay);
         return state;
@@ -84,20 +87,37 @@ public class BudgetRepository {
         }
     }
 
-    /** 上月结转额：递归计算上月可用 − 上月支出，上月未开启结转则为 0 */
-    private long carryIn(long ledgerId, int year, int month, int startDay, int depth) {
-        if (depth <= 0) {
-            return 0;
+    /**
+     * 上月结转额：从本月往前逐月累加「可用 − 支出」，上月未开启结转或已花超则归零。
+     * 预算一次读全，最多再查 {@link #MAX_CARRY_MONTHS} 个月的支出。
+     */
+    private long carryIn(long ledgerId, int year, int month, int startDay) {
+        Map<String, Budget> budgets = new HashMap<>();
+        for (Budget budget : db.budgetDao().byLedger(ledgerId)) {
+            budgets.put(budget.year + "/" + budget.month, budget);
         }
-        int prevYear = month == 1 ? year - 1 : year;
-        int prevMonth = month == 1 ? 12 : month - 1;
-        Budget prev = db.budgetDao().byMonth(ledgerId, prevYear, prevMonth);
-        if (prev == null) {
-            return 0;
+        // 先按时间正序攒出连续的预算链，再从最早的一个往回结算，等效于原来的递归
+        List<Budget> chain = new ArrayList<>();
+        int cursorYear = year;
+        int cursorMonth = month;
+        for (int i = 0; i < MAX_CARRY_MONTHS; i++) {
+            int prevYear = cursorMonth == 1 ? cursorYear - 1 : cursorYear;
+            int prevMonth = cursorMonth == 1 ? 12 : cursorMonth - 1;
+            Budget prev = budgets.get(prevYear + "/" + prevMonth);
+            if (prev == null) {
+                break;
+            }
+            chain.add(prev);
+            cursorYear = prevYear;
+            cursorMonth = prevMonth;
         }
-        long prevTotal = prev.amount + carryIn(ledgerId, prevYear, prevMonth, startDay, depth - 1);
-        long left = prevTotal - expense(ledgerId, prevYear, prevMonth, startDay);
-        return prev.carryOver && left > 0 ? left : 0;
+        long carried = 0;
+        for (int i = chain.size() - 1; i >= 0; i--) {
+            Budget budget = chain.get(i);
+            long left = budget.amount + carried - expense(ledgerId, budget.year, budget.month, startDay);
+            carried = budget.carryOver && left > 0 ? left : 0;
+        }
+        return carried;
     }
 
     private long expense(long ledgerId, int year, int month, int startDay) {

@@ -6,6 +6,9 @@
 
 package com.jseasycount.ai;
 
+import com.jseasycount.R;
+import com.jseasycount.util.L10n;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -91,7 +94,7 @@ public final class AiClient {
                 body.put("tool_choice", "auto");
             }
         } catch (JSONException e) {
-            throw new AiException("请求参数构造失败：" + e.getMessage());
+            throw new AiException(L10n.fmt(R.string.ai_err_request_build, e.getMessage()));
         }
 
         HttpURLConnection connection = null;
@@ -122,13 +125,13 @@ public final class AiClient {
         } catch (AiException e) {
             throw e;
         } catch (UnknownHostException e) {
-            throw new AiException("无法解析接口地址，请检查网络或 Base URL");
+            throw new AiException(L10n.s(R.string.ai_err_bad_url));
         } catch (SocketTimeoutException e) {
-            throw new AiException("请求超时，请检查网络后重试");
+            throw new AiException(L10n.s(R.string.ai_err_timeout));
         } catch (IOException e) {
-            throw new AiException("网络请求失败：" + e.getMessage());
+            throw new AiException(L10n.fmt(R.string.ai_err_network, e.getMessage()));
         } catch (JSONException e) {
-            throw new AiException("返回内容解析失败：" + e.getMessage());
+            throw new AiException(L10n.fmt(R.string.ai_err_parse, e.getMessage()));
         } finally {
             if (connection != null) {
                 connection.disconnect();
@@ -141,15 +144,15 @@ public final class AiClient {
         if (!root.has("choices")) {
             // 部分服务商把错误塞在 200 里
             String message = root.optString("message", text);
-            throw new AiException("服务返回异常：" + message);
+            throw new AiException(L10n.fmt(R.string.ai_err_service, message));
         }
         JSONArray choices = root.optJSONArray("choices");
         if (choices == null || choices.length() == 0) {
-            throw new AiException("服务没有返回内容");
+            throw new AiException(L10n.s(R.string.ai_err_empty));
         }
         JSONObject message = choices.getJSONObject(0).optJSONObject("message");
         if (message == null) {
-            throw new AiException("服务返回内容为空");
+            throw new AiException(L10n.s(R.string.ai_err_empty_body));
         }
         Reply reply = new Reply();
         reply.content = message.optString("content", "");
@@ -208,33 +211,33 @@ public final class AiClient {
         String prefix;
         switch (code) {
             case 400:
-                prefix = "请求被拒绝（400），请检查模型名称";
+                prefix = L10n.s(R.string.ai_err_400);
                 break;
             case 401:
-                prefix = "API Key 无效或已过期（401）";
+                prefix = L10n.s(R.string.ai_err_401);
                 break;
             case 402:
-                prefix = "账户余额不足（402）";
+                prefix = L10n.s(R.string.ai_err_402);
                 break;
             case 403:
-                prefix = "没有访问权限（403），请确认 Key 与模型";
+                prefix = L10n.s(R.string.ai_err_403);
                 break;
             case 404:
-                prefix = "接口地址或模型不存在（404），请检查 Base URL";
+                prefix = L10n.s(R.string.ai_err_404);
                 break;
             case 429:
-                prefix = "请求过于频繁或超出额度（429），请稍后再试";
+                prefix = L10n.s(R.string.ai_err_429);
                 break;
             case 500:
             case 502:
             case 503:
             case 504:
-                prefix = "服务商暂时不可用（" + code + "），请稍后再试";
+                prefix = L10n.fmt(R.string.ai_err_5xx, code);
                 break;
             default:
-                prefix = "请求失败（" + code + "）";
+                prefix = L10n.fmt(R.string.ai_err_generic, code);
                 break;
         }
-        return detail.isEmpty() ? prefix : prefix + "：" + detail;
+        return detail.isEmpty() ? prefix : L10n.fmt(R.string.ai_err_with_detail, prefix, detail);
     }
 }

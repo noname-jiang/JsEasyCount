@@ -156,24 +156,6 @@ public class CategoryRepository {
         });
     }
 
-    /** 删除分类：子分类一并删除前先把流水挪到目标分类 */
-    public void deleteWithMoves(Category category, Long moveToId) {
-        db.runInTransaction(() -> {
-            if (category.isParent()) {
-                for (Category child : children(category.id)) {
-                    if (moveToId != null) {
-                        db.categoryDao().moveTransactions(child.id, moveToId);
-                    }
-                    db.categoryDao().delete(child);
-                }
-            }
-            if (moveToId != null) {
-                db.categoryDao().moveTransactions(category.id, moveToId);
-            }
-            db.categoryDao().delete(category);
-        });
-    }
-
     public int countTransactions(long categoryId) {
         return db.categoryDao().countTransactions(categoryId);
     }

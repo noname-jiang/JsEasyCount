@@ -18,7 +18,6 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.jseasycount.R;
@@ -174,7 +173,6 @@ public class CategoryManageActivity extends BaseActivity implements CategoryAdap
             }
         }
         adapter.submit(rows);
-        binding.hint.setVisibility(rows.isEmpty() ? View.VISIBLE : View.VISIBLE);
         if (rows.isEmpty()) {
             binding.hint.setText(L10n.s(R.string.category_hint_empty));
         } else {
@@ -240,7 +238,7 @@ public class CategoryManageActivity extends BaseActivity implements CategoryAdap
         actions.add(L10n.s(R.string.move_down));
         actions.add(L10n.s(R.string.delete));
 
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(category.name)
                 .setItems(actions.toArray(new String[0]), (dialog, which) -> {
                     String action = actions.get(which);
@@ -280,7 +278,7 @@ public class CategoryManageActivity extends BaseActivity implements CategoryAdap
             final int kids = childCount;
             AppExecutors.get().mainHandler().post(() -> {
                 if (total == 0) {
-                    new MaterialAlertDialogBuilder(this)
+                    new AlertDialog.Builder(this)
                             .setTitle(L10n.s(R.string.delete_category))
                             .setMessage(kids > 0
                                     ? L10n.fmt(R.string.delete_category_children, category.name, kids)
@@ -290,7 +288,7 @@ public class CategoryManageActivity extends BaseActivity implements CategoryAdap
                             .show();
                     return;
                 }
-                new MaterialAlertDialogBuilder(this)
+                new AlertDialog.Builder(this)
                         .setTitle(L10n.fmt(R.string.delete_category_named, category.name))
                         .setMessage(kids > 0
                                 ? L10n.fmt(R.string.delete_category_used_children, kids, total)
@@ -326,7 +324,7 @@ public class CategoryManageActivity extends BaseActivity implements CategoryAdap
             UiKit.toast(this, R.string.no_other_category);
             return;
         }
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(L10n.s(R.string.migrate_title))
                 .setItems(labels.toArray(new String[0]), (dialog, which) ->
                         doDelete(category, candidates.get(which).id))
@@ -396,7 +394,7 @@ public class CategoryManageActivity extends BaseActivity implements CategoryAdap
         }
         paintEditorSelection(grid, selected[0], context);
 
-        AlertDialog dialog = new MaterialAlertDialogBuilder(context)
+        AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle(existing == null
                         ? L10n.s(parentId == null ? R.string.new_category : R.string.new_subcategory)
                         : L10n.s(R.string.edit_category))

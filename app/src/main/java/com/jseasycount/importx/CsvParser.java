@@ -278,7 +278,7 @@ public final class CsvParser {
                 || value.contains("消费")) {
             return "expense";
         }
-        return cents < 0 ? "expense" : "expense";
+        return "expense";
     }
 
     private static long parseDate(String raw, String timeRaw) {

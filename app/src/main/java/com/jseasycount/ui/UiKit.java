@@ -21,12 +21,12 @@ import android.widget.Toast;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jseasycount.R;
 import com.jseasycount.databinding.DialogYearMonthBinding;
 import com.jseasycount.util.L10n;
 
 import java.util.Calendar;
+import androidx.appcompat.app.AlertDialog;
 
 /** 轻量 UI 工具：dp、圆形/圆角背景、分类色、动态 chip。 */
 public final class UiKit {
@@ -154,6 +154,75 @@ public final class UiKit {
         return params;
     }
 
+    /** 设置页 / 数据页共用的卡片容器：白底 20dp 圆角、竖向排列。 */
+    public static LinearLayout card(Context context) {
+        LinearLayout card = column(context);
+        card.setBackgroundResource(R.drawable.bg_card);
+        return card;
+    }
+
+    /** 带左右外边距的卡片，子行直接追加进来。 */
+    public static LinearLayout card(Context context, int horizontalMarginDp, View... rows) {
+        LinearLayout card = card(context);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        int margin = dp(context, horizontalMarginDp);
+        params.leftMargin = margin;
+        params.rightMargin = margin;
+        card.setLayoutParams(params);
+        for (View row : rows) {
+            card.addView(row);
+        }
+        return card;
+    }
+
+    /** 内边距卡片：内容自绘（图表、说明文字）时用，避免每处再写一遍 padding。 */
+    public static LinearLayout cardPadded(Context context, int horizontalPaddingDp,
+                                         int verticalPaddingDp, int bottomMarginDp) {
+        LinearLayout card = card(context);
+        card.setPadding(dp(context, horizontalPaddingDp), dp(context, verticalPaddingDp),
+                dp(context, horizontalPaddingDp), dp(context, verticalPaddingDp));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = dp(context, bottomMarginDp);
+        card.setLayoutParams(params);
+        return card;
+    }
+
+    /** 卡片内的一行菜单：左侧标题+副标题，右侧统一箭头，点击有水波纹。 */
+    public static View menuRow(Context context, ViewGroup parent, String title, String subtitle,
+                               int titleColorRes, View.OnClickListener click) {
+        View view = LayoutInflater.from(context).inflate(R.layout.item_menu_row, parent, false);
+        TextView titleView = view.findViewById(R.id.title);
+        titleView.setText(title);
+        if (titleColorRes != 0) {
+            titleView.setTextColor(ContextCompat.getColor(context, titleColorRes));
+        }
+        TextView sub = view.findViewById(R.id.subtitle);
+        if (subtitle == null || subtitle.isEmpty()) {
+            sub.setVisibility(View.GONE);
+        } else {
+            sub.setVisibility(View.VISIBLE);
+            sub.setText(subtitle);
+        }
+        view.setOnClickListener(click);
+        return view;
+    }
+
+    public static View menuRow(Context context, ViewGroup parent, String title, String subtitle,
+                               View.OnClickListener click) {
+        return menuRow(context, parent, title, subtitle, 0, click);
+    }
+
+    /** 卡片内的 1dp 分隔线，与 XML 里的分隔线同宽同色。 */
+    public static View divider(Context context) {
+        View view = new View(context);
+        view.setBackgroundColor(ContextCompat.getColor(context, R.color.divider));
+        view.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 1)));
+        return view;
+    }
+
     /** 图表配色：按分类 id 取稳定色相，避免相邻色过近 */
     public static int chartColor(long seed) {
         int index = (int) Math.abs(seed % 12);
@@ -196,7 +265,7 @@ public final class UiKit {
         yearPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
         monthPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
 
-        new MaterialAlertDialogBuilder(context)
+        new AlertDialog.Builder(context)
                 .setTitle(yearOnly ? R.string.year_picker_title : R.string.month_picker_title)
                 .setView(binding.getRoot())
                 .setNegativeButton(R.string.cancel, null)

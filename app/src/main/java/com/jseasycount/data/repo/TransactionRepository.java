@@ -38,31 +38,53 @@ public class TransactionRepository {
 
     /** 保存流水与标签关联，单事务完成；顺手按当前汇率算好账本币种基准金额。 */
     public long save(TransactionEntity tx, List<Long> tagIds) {
-        Ledger ledger = db.ledgerDao().byId(tx.ledgerId);
-        String ledgerCurrency = ledger == null || ledger.currency == null || ledger.currency.isEmpty()
+        prepare(tx, ledgerCurrencyOf(tx.ledgerId));
+        long[] result = new long[1];
+        db.runInTransaction(() -> result[0] = write(tx, tagIds));
+        return result[0];
+    }
+
+    /**
+     * 批量导入用：由调用方负责外层事务，这里只做折算与写入，不另开事务。
+     *
+     * @param ledgerCurrency 目标账本的币种，导入时已在内存里缓存，免得每条都去查账本
+     */
+    public void saveInTransaction(TransactionEntity tx, List<Long> tagIds, String ledgerCurrency) {
+        prepare(tx, ledgerCurrency);
+        write(tx, tagIds);
+    }
+
+    public String ledgerCurrencyOf(long ledgerId) {
+        Ledger ledger = db.ledgerDao().byId(ledgerId);
+        return ledger == null || ledger.currency == null || ledger.currency.isEmpty()
                 ? "CNY" : ledger.currency;
+    }
+
+    /** 补齐币种并按当前汇率折算基准金额 */
+    private void prepare(TransactionEntity tx, String ledgerCurrency) {
         if (tx.currency == null || tx.currency.isEmpty() || !Currencies.has(tx.currency)) {
             tx.currency = ledgerCurrency;
         }
         tx.baseAmount = Currencies.convert(tx.amount, tx.currency, ledgerCurrency);
-        long[] result = new long[1];
-        db.runInTransaction(() -> {
-            if (tx.id > 0) {
-                db.transactionDao().update(tx);
-                result[0] = tx.id;
-            } else {
-                result[0] = db.transactionDao().insert(tx);
+    }
+
+    private long write(TransactionEntity tx, List<Long> tagIds) {
+        long id;
+        if (tx.id > 0) {
+            db.transactionDao().update(tx);
+            id = tx.id;
+        } else {
+            id = db.transactionDao().insert(tx);
+        }
+        db.tagDao().clearLinks(id);
+        if (tagIds != null && !tagIds.isEmpty()) {
+            List<TransactionTag> links = new ArrayList<>();
+            for (Long tagId : tagIds) {
+                links.add(new TransactionTag(id, tagId));
             }
-            db.tagDao().clearLinks(result[0]);
-            if (tagIds != null && !tagIds.isEmpty()) {
-                List<TransactionTag> links = new ArrayList<>();
-                for (Long tagId : tagIds) {
-                    links.add(new TransactionTag(result[0], tagId));
-                }
-                db.tagDao().linkAll(links);
-            }
-        });
-        return result[0];
+            db.tagDao().linkAll(links);
+        }
+        return id;
     }
 
     public List<Long> tagIdsOf(long transactionId) {

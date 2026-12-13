@@ -126,7 +126,7 @@ public class DonutChartView extends View {
         arcPaint.setStrokeCap(Paint.Cap.BUTT);
 
         centerPaint.setTextAlign(Paint.Align.CENTER);
-        centerPaint.setTextSize(dp(CENTER_TEXT_SP));
+        centerPaint.setTextSize(sp(CENTER_TEXT_SP));
         centerPaint.setFakeBoldText(true);
         centerPaint.setColor(ContextCompat.getColor(context, R.color.text_primary));
 
@@ -147,6 +147,11 @@ public class DonutChartView extends View {
 
     private float dp(float value) {
         return value * getResources().getDisplayMetrics().density;
+    }
+
+    /** 画布文字跟随系统字号，dp 换算会让设置里的字号对图表失效 */
+    private float sp(float value) {
+        return value * getResources().getDisplayMetrics().scaledDensity;
     }
 
     public void setData(List<CatNode> data, long total, String currency, boolean hideAmounts) {
@@ -357,11 +362,20 @@ public class DonutChartView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        // 抬手时补一次 performClick，读屏等无障碍服务才拿得到点击事件
+        if (event.getAction() == MotionEvent.ACTION_UP) {
+            performClick();
+        }
         // 交给手势识别；ScrollView 在手指下拉时会照常接管滚动
         if (gestures.onTouchEvent(event)) {
             return true;
         }
         return super.onTouchEvent(event);
+    }
+
+    @Override
+    public boolean performClick() {
+        return super.performClick();
     }
 
     private void pick(float x, float y) {

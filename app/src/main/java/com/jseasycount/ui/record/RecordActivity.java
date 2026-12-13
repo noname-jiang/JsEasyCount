@@ -17,7 +17,6 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 
@@ -296,7 +295,7 @@ public class RecordActivity extends BaseActivity {
         for (int i = 0; i < accounts.size(); i++) {
             names[i] = accounts.get(i).name + "  " + Money.plain(accountRepo.balance(accounts.get(i), balances));
         }
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(primary ? L10n.s(R.string.select_account) : L10n.s(R.string.select_transfer_account))
                 .setItems(names, (dialog, which) -> {
                     if (primary) {
@@ -337,7 +336,7 @@ public class RecordActivity extends BaseActivity {
                 L10n.s(R.string.stats_included),
                 L10n.s(R.string.stats_excluded)
         };
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(L10n.s(R.string.stats_picker_title))
                 .setSingleChoiceItems(options, excludeFromStats ? 1 : 0, (dialog, which) -> {
                     excludeFromStats = which == 1;
@@ -499,7 +498,7 @@ public class RecordActivity extends BaseActivity {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(list);
 
-        holder[0] = new MaterialAlertDialogBuilder(this)
+        holder[0] = new AlertDialog.Builder(this)
                 .setTitle(parent.name)
                 .setView(scroll)
                 .setNegativeButton(R.string.cancel, null)
@@ -622,7 +621,7 @@ public class RecordActivity extends BaseActivity {
         if (editingId > 0) {
             actions.add(L10n.s(R.string.delete));
         }
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setItems(actions.toArray(new String[0]), (dialog, which) -> {
                     if (which == 0) {
                         save();
@@ -634,7 +633,7 @@ public class RecordActivity extends BaseActivity {
     }
 
     private void confirmDelete() {
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(L10n.s(R.string.delete_tx_title))
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (dialog, which) -> {

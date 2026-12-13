@@ -19,7 +19,6 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jseasycount.R;
 import com.jseasycount.data.entity.Ledger;
 import com.jseasycount.data.repo.CurrencyRepository;
@@ -36,6 +35,7 @@ import com.jseasycount.util.L10n;
 
 import java.util.ArrayList;
 import java.util.List;
+import androidx.appcompat.app.AlertDialog;
 
 /** 账本管理：新建、重命名、改月起始日、删除。 */
 public class LedgerManageActivity extends BaseActivity {
@@ -88,7 +88,7 @@ public class LedgerManageActivity extends BaseActivity {
         EditText name = form.editName;
         EditText startDay = form.editStartDay;
 
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(ledger == null ? L10n.s(R.string.new_ledger) : L10n.s(R.string.edit_ledger))
                 .setView(form.getRoot())
                 .setNegativeButton(R.string.cancel, null)
@@ -127,7 +127,7 @@ public class LedgerManageActivity extends BaseActivity {
     }
 
     private void confirmDelete(Ledger ledger) {
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(L10n.fmt(R.string.delete_ledger_named, ledger.name))
                 .setMessage(L10n.s(R.string.delete_ledger_warning))
                 .setNegativeButton(R.string.cancel, null)
@@ -178,7 +178,7 @@ public class LedgerManageActivity extends BaseActivity {
                 notifyDataSetChanged();
             });
             holder.itemView.setOnLongClickListener(v -> {
-                new MaterialAlertDialogBuilder(LedgerManageActivity.this)
+                new AlertDialog.Builder(LedgerManageActivity.this)
                         .setItems(new String[]{L10n.s(R.string.edit), L10n.s(R.string.delete)}, (dialog, which) -> {
                             if (which == 0) {
                                 edit(ledger);

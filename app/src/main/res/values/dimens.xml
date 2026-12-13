@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 全 App 的间距 / 尺寸令牌：页面只引用这里的值，避免每个布局各写一遍 dp -->
+<resources>
+
+    <!-- 间距阶梯（以 2dp 为最小刻度） -->
+    <dimen name="space_2">2dp</dimen>
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_6">6dp</dimen>
+    <dimen name="space_10">10dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_14">14dp</dimen>
+    <dimen name="space_18">18dp</dimen>
+
+    <!-- 页面左右边距：卡片与列表共用同一条竖线 -->
+    <dimen name="page_margin">16dp</dimen>
+
+    <dimen name="card_radius">20dp</dimen>
+
+    <!-- 交互尺寸：所有可点元素不小于 44dp -->
+    <dimen name="touch_target">44dp</dimen>
+    <dimen name="icon_small">18dp</dimen>
+
+    <!-- 空列表提示与内容顶部的距离 -->
+    <dimen name="empty_top_padding">48dp</dimen>
+
+</resources>

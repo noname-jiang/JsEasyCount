@@ -8,6 +8,7 @@ package com.jseasycount.ai;
 
 import android.content.Context;
 
+import com.jseasycount.util.Prefs;
 import com.jseasycount.data.entity.Account;
 import com.jseasycount.data.entity.Category;
 import com.jseasycount.data.entity.Currency;
@@ -22,7 +23,8 @@ import com.jseasycount.data.repo.TagRepository;
 import com.jseasycount.data.repo.TransactionRepository;
 import com.jseasycount.domain.Currencies;
 import com.jseasycount.util.Dates;
-import com.jseasycount.util.Prefs;
+
+
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -99,7 +101,7 @@ public final class QuickRecordService {
      * 不产生任何网络请求；否则走用户自己配置的在线接口。</p>
      */
     public Draft parse(String sentence) throws AiClient.AiException {
-        if (OnDeviceModel.ready(context)) {
+        if (Prefs.get(context).onDeviceEnabled()) {
             return fromJson(LocalQuickParser.parse(context, sentence), sentence);
         }
         AiConfig config = AiConfig.load(context);
@@ -219,10 +221,13 @@ public final class QuickRecordService {
         if (best != null) {
             return best;
         }
-        // 兜底：优先「其他」，否则第一个父分类
+        // 兜底：优先中英文的「其他」，否则第一个父分类
         for (Category category : all) {
-            if (category.parentId == null && normalize(category.name).equals("其他")) {
-                return category;
+            if (category.parentId == null) {
+                String name = normalize(category.name);
+                if ("其他".equals(name) || "other".equals(name)) {
+                    return category;
+                }
             }
         }
         for (Category category : all) {

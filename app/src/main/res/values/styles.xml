@@ -1,17 +1,119 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- 文字层级与通用控件样式：同类元素只在这里定义一次 -->
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- 一句话记账结果里的小胶囊：固定高度、单行省略，保证三行布局不随文字长度变高 -->
     <style name="QuickRecordChip">
         <item name="android:background">@drawable/bg_chip</item>
         <item name="android:gravity">center</item>
-        <item name="android:paddingStart">10dp</item>
-        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingStart">@dimen/space_10</item>
+        <item name="android:paddingEnd">@dimen/space_10</item>
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:textSize">12sp</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="android:maxWidth">108dp</item>
+    </style>
+
+    <!-- 字号收敛为 5 档：页面标题 20 / 顶栏标题 16 / 行标题 15 / 操作 14 / 副标题 11 -->
+    <style name="TextAppearance.Js.PageTitle" parent="">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="TextAppearance.Js.TopBarTitle" parent="">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="TextAppearance.Js.RowTitle" parent="">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="TextAppearance.Js.RowSubtitle" parent="">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/text_hint</item>
+    </style>
+
+    <style name="TextAppearance.Js.Action" parent="">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- 返回顶栏：12 个二级页共用，标题居中、返回键 44dp、右侧动作与标题同基线 -->
+    <style name="Widget.Js.TopBar" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">@dimen/space_6</item>
+        <item name="android:paddingTop">@dimen/space_6</item>
+        <item name="android:paddingEnd">@dimen/space_6</item>
+    </style>
+
+    <style name="Widget.Js.TopBar.IconAction" parent="">
+        <item name="android:layout_width">@dimen/touch_target</item>
+        <item name="android:layout_height">@dimen/touch_target</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="android:tint">@color/text_secondary</item>
+    </style>
+
+    <style name="Widget.Js.TopBar.Back" parent="Widget.Js.TopBar.IconAction">
+        <item name="android:contentDescription">@string/back</item>
+        <item name="android:src">@drawable/ic_back</item>
+    </style>
+
+    <style name="Widget.Js.TopBar.Title" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textAppearance">@style/TextAppearance.Js.TopBarTitle</item>
+    </style>
+
+    <style name="Widget.Js.TopBar.Action" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">@dimen/touch_target</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minWidth">@dimen/touch_target</item>
+        <item name="android:paddingStart">@dimen/space_10</item>
+        <item name="android:paddingEnd">@dimen/space_6</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:textAppearance">@style/TextAppearance.Js.Action</item>
+    </style>
+
+    <!-- 顶栏右侧留白：把标题顶回正中，没有动作时用它占位 -->
+    <style name="Widget.Js.TopBar.Spacer" parent="">
+        <item name="android:layout_width">@dimen/touch_target</item>
+        <item name="android:layout_height">@dimen/touch_target</item>
+    </style>
+
+    <!-- 列表空态：全 App 统一居中、13sp、提示色 -->
+    <style name="Widget.Js.Empty" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingTop">@dimen/empty_top_padding</item>
+        <item name="android:textColor">@color/text_hint</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <!-- 页面内的大标题（设置 / 明细 / 分析 / AI 四页共用） -->
+    <style name="Widget.Js.PageHeader" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/space_18</item>
+        <item name="android:paddingTop">@dimen/space_14</item>
+        <item name="android:paddingEnd">@dimen/space_18</item>
+        <item name="android:paddingBottom">@dimen/space_6</item>
+        <item name="android:textAppearance">@style/TextAppearance.Js.PageTitle</item>
     </style>
 
 </resources>

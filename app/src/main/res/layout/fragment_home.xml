@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/canvas"
     android:orientation="vertical">
 
     <LinearLayout
@@ -48,7 +47,7 @@
                     android:alpha="0.7"
                     android:contentDescription="@string/select_ledger"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="@color/text_hint" />
+                    app:tint="@color/text_hint" />
             </LinearLayout>
 
             <LinearLayout
@@ -78,7 +77,7 @@
                     android:layout_marginStart="4dp"
                     android:contentDescription="@string/period_month_pattern"
                     android:src="@drawable/ic_chevron_right"
-                    android:tint="@color/text_hint" />
+                    app:tint="@color/text_hint" />
             </LinearLayout>
         </LinearLayout>
 
@@ -89,7 +88,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/search"
             android:src="@drawable/ic_search"
-            android:tint="@color/text_secondary" />
+            app:tint="@color/text_secondary" />
 
         <ImageButton
             android:id="@+id/btnFilter"
@@ -98,7 +97,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/filter"
             android:src="@drawable/ic_filter"
-            android:tint="@color/text_secondary" />
+            app:tint="@color/text_secondary" />
 
         <ImageButton
             android:id="@+id/btnMore"
@@ -107,7 +106,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/more"
             android:src="@drawable/ic_more"
-            android:tint="@color/text_secondary" />
+            app:tint="@color/text_secondary" />
     </LinearLayout>
 
     <!-- 汇总卡片固定高度：预算条常驻，没有预算的月份显示置灰轨道 +「未设置预算」，
@@ -148,7 +147,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:maxLines="1"
-                    android:text="0.00"
+                    android:text="@string/placeholder_amount"
                     android:textColor="@color/text_primary"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -174,7 +173,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:maxLines="1"
-                    android:text="0.00"
+                    android:text="@string/placeholder_amount"
                     android:textColor="@color/income"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -203,7 +202,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:maxLines="1"
-                    android:text="0.00"
+                    android:text="@string/placeholder_amount"
                     android:textColor="@color/text_primary"
                     android:textSize="17sp"
                     android:textStyle="bold" />

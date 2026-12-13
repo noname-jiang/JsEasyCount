@@ -18,7 +18,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -101,7 +100,7 @@ public class AccountManageActivity extends BaseActivity {
         typeLabel.setPadding(0, UiKit.dp(this, 8), 0, 0);
         box.addView(typeLabel);
         String[] selectedType = {account == null ? AccountTypes.CASH : account.type};
-        typeLabel.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+        typeLabel.setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle(L10n.s(R.string.account_type))
                 .setItems(labels(), (dialog, which) -> {
                     selectedType[0] = AccountTypes.ORDER.get(which);
@@ -117,7 +116,7 @@ public class AccountManageActivity extends BaseActivity {
         }
         box.addView(balance);
 
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(account == null ? L10n.s(R.string.new_account) : L10n.s(R.string.edit_account))
                 .setView(box)
                 .setNegativeButton(R.string.cancel, null)
@@ -157,7 +156,7 @@ public class AccountManageActivity extends BaseActivity {
     }
 
     private void confirmDelete(Account account) {
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(L10n.fmt(R.string.delete_account_named, account.name))
                 .setMessage(L10n.s(R.string.delete_account_warning))
                 .setNegativeButton(R.string.cancel, null)
@@ -189,7 +188,7 @@ public class AccountManageActivity extends BaseActivity {
                     + (account.hidden ? L10n.s(R.string.hidden_suffix) : ""));
             holder.itemView.setOnClickListener(v -> edit(account));
             holder.itemView.setOnLongClickListener(v -> {
-                new MaterialAlertDialogBuilder(AccountManageActivity.this)
+                new AlertDialog.Builder(AccountManageActivity.this)
                         .setItems(new String[]{L10n.s(R.string.edit), L10n.s(R.string.delete)}, (dialog, which) -> {
                             if (which == 0) {
                                 edit(account);

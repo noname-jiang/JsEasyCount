@@ -3,52 +3,39 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/canvas"
     android:orientation="vertical">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="6dp"
-        android:paddingTop="6dp"
-        android:paddingEnd="10dp">
+    <LinearLayout style="@style/Widget.Js.TopBar">
 
         <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/back"
-            android:src="@drawable/ic_back"
-            android:tint="@color/text_secondary" />
+            style="@style/Widget.Js.TopBar.Back" />
 
         <EditText
             android:id="@+id/keyword"
             android:layout_width="0dp"
-            android:layout_height="42dp"
+            android:layout_height="@dimen/touch_target"
             android:layout_weight="1"
             android:background="@drawable/bg_chip"
             android:hint="@string/search_hint"
             android:importantForAutofill="no"
             android:inputType="text"
             android:maxLines="1"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
+            android:paddingStart="@dimen/space_14"
+            android:paddingEnd="@dimen/space_14"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_hint"
             android:textSize="14sp" />
 
         <ImageButton
             android:id="@+id/btnFilter"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_marginStart="4dp"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:layout_marginStart="@dimen/space_4"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/filter"
             android:src="@drawable/ic_filter"
-            android:tint="@color/text_secondary" />
+            app:tint="@color/text_secondary" />
     </LinearLayout>
 
     <FrameLayout
@@ -67,13 +54,10 @@
 
         <TextView
             android:id="@+id/empty"
-            android:layout_width="match_parent"
+            style="@style/Widget.Js.Empty"
             android:layout_height="match_parent"
-            android:gravity="center"
-            android:text="@string/search_no_match"
-            android:textColor="@color/text_hint"
-            android:textSize="13sp"
-            android:visibility="gone" />
+            android:paddingTop="0dp"
+            android:text="@string/search_no_match" />
     </FrameLayout>
 
 </LinearLayout>

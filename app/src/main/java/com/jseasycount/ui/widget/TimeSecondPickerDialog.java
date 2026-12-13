@@ -10,13 +10,13 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.widget.NumberPicker;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jseasycount.R;
 import com.jseasycount.databinding.DialogTimeSecondBinding;
 import com.jseasycount.util.L10n;
 
 import java.util.Calendar;
 import java.util.Locale;
+import androidx.appcompat.app.AlertDialog;
 
 /**
  * 时 / 分 / 秒三滚轮的时间弹窗。系统 TimePicker 只能选到分钟，这里单独做一套，
@@ -41,7 +41,7 @@ public final class TimeSecondPickerDialog {
         bindPicker(binding.minutePicker, 0, 59, calendar.get(Calendar.MINUTE));
         bindPicker(binding.secondPicker, 0, 59, calendar.get(Calendar.SECOND));
 
-        new MaterialAlertDialogBuilder(context)
+        new AlertDialog.Builder(context)
                 .setTitle(L10n.s(R.string.time_picker_title))
                 .setView(binding.getRoot())
                 .setNegativeButton(R.string.cancel, null)

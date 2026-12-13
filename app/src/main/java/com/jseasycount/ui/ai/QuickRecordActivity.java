@@ -12,9 +12,11 @@ import android.view.WindowManager;
 
 import androidx.annotation.Nullable;
 
+import com.jseasycount.util.Prefs;
 import com.jseasycount.R;
 import com.jseasycount.ai.AiConfig;
-import com.jseasycount.ai.OnDeviceModel;
+
+
 import com.jseasycount.ui.BaseActivity;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.util.L10n;
@@ -56,7 +58,7 @@ public class QuickRecordActivity extends BaseActivity {
             // 只摘掉 dim，独立入口背后是自己的暗底，不需要再压一层 60% 黑。
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         }
-        if (!AiConfig.load(this).configured() && !OnDeviceModel.ready(this)) {
+        if (!AiConfig.load(this).configured() && !Prefs.get(this).onDeviceEnabled()) {
             // 没配 AI 接口时没有「一句话」可解析，直接送去设置页，别让用户对着空透明页发呆
             UiKit.toastLong(getApplicationContext(), R.string.ai_not_configured);
             startActivity(new Intent(this, AiSettingsActivity.class)

@@ -21,7 +21,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jseasycount.R;
 import com.jseasycount.data.CurrencySearch;
 import com.jseasycount.data.ExchangeRates;
@@ -128,7 +127,7 @@ public class CurrencyManageActivity extends BaseActivity {
 
     private void showActions(Currency currency) {
         DialogCurrencyActionsBinding form = DialogCurrencyActionsBinding.inflate(getLayoutInflater());
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setView(form.getRoot())
                 .create();
         form.actionEdit.setOnClickListener(v -> {
@@ -158,7 +157,7 @@ public class CurrencyManageActivity extends BaseActivity {
         form.rate.setSelection(raw.length());
         form.rate.setImeOptions(EditorInfo.IME_ACTION_DONE);
 
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(R.string.currency_edit)
                 .setView(form.getRoot())
                 .setNegativeButton(R.string.cancel, null)
@@ -194,7 +193,7 @@ public class CurrencyManageActivity extends BaseActivity {
             UiKit.toast(this, R.string.currency_preset_undeletable);
             return;
         }
-        new MaterialAlertDialogBuilder(this)
+        new AlertDialog.Builder(this)
                 .setTitle(L10n.fmt(R.string.delete_currency_named, currency.name))
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (dialog, which) ->
@@ -217,7 +216,7 @@ public class CurrencyManageActivity extends BaseActivity {
 
     private void showAddDialog() {
         DialogCurrencyAddBinding form = DialogCurrencyAddBinding.inflate(getLayoutInflater());
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.add_currency)
                 .setView(form.getRoot())
                 .setNegativeButton(R.string.cancel, null)

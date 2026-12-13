@@ -480,15 +480,7 @@ public class InsightsFragment extends Fragment {
     }
 
     private LinearLayout card() {
-        LinearLayout card = UiKit.column(requireContext());
-        card.setBackgroundResource(R.drawable.bg_card);
-        card.setPadding(UiKit.dp(requireContext(), 16), UiKit.dp(requireContext(), 14),
-                UiKit.dp(requireContext(), 16), UiKit.dp(requireContext(), 14));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = UiKit.dp(requireContext(), 12);
-        card.setLayoutParams(params);
-        return card;
+        return UiKit.cardPadded(requireContext(), 16, 14, 12);
     }
 
     @Override
