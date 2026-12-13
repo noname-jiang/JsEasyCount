@@ -32,7 +32,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:textColor="@color/text_hint"
-                android:textSize="10sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
         <View style="@style/Widget.Js.TopBar.Spacer" />

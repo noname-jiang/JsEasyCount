@@ -233,7 +233,7 @@
 
     <!-- Ledger -->
     <string name="ledger_name">Ledger name</string>
-    <string name="month_start_hint">Month start day (1-28, default 1)</string>
+    <string name="month_start_hint">Month start day (1–28, default 1)</string>
     <string name="new_ledger">New ledger</string>
     <string name="edit_ledger">Edit ledger</string>
     <string name="ledger_name_required">Enter a ledger name</string>

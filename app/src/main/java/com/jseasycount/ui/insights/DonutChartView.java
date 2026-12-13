@@ -362,11 +362,20 @@ public class DonutChartView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        // 抬手时补一次 performClick，读屏等无障碍服务才拿得到点击事件
+        if (event.getAction() == MotionEvent.ACTION_UP) {
+            performClick();
+        }
         // 交给手势识别；ScrollView 在手指下拉时会照常接管滚动
         if (gestures.onTouchEvent(event)) {
             return true;
         }
         return super.onTouchEvent(event);
+    }
+
+    @Override
+    public boolean performClick() {
+        return super.performClick();
     }
 
     private void pick(float x, float y) {

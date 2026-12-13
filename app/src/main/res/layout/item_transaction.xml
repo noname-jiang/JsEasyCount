@@ -75,7 +75,7 @@
             android:layout_marginTop="2dp"
             android:gravity="end"
             android:textColor="@color/text_hint"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
     </LinearLayout>
 
 </LinearLayout>

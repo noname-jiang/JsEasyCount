@@ -137,7 +137,6 @@
     <string name="support_github">去 GitHub 点 Star</string>
     <string name="support_later">以后再说</string>
     <string name="support_no_browser">没有找到可用的浏览器</string>
-    <string name="about_github_url" translatable="false">https://github.com/noname-jiang/JsEasyCount</string>
     <string name="about_version">版本 %1$s</string>
     <string name="developer_name">Noname Jiang</string>
     <string name="about_developer">开发者：%1$s</string>
@@ -231,7 +230,7 @@
 
     <!-- Ledger -->
     <string name="ledger_name">账本名称</string>
-    <string name="month_start_hint">每月起始日（1-28，默认 1）</string>
+    <string name="month_start_hint">每月起始日（1–28，默认 1）</string>
     <string name="new_ledger">新建账本</string>
     <string name="edit_ledger">编辑账本</string>
     <string name="ledger_name_required">请输入账本名称</string>
