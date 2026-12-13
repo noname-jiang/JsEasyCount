@@ -381,12 +381,12 @@
     <string name="ai_not_configured">Set up the AI endpoint first</string>
     <string name="ai_go_settings">Configure</string>
 
-    <!-- On-device model -->
-    <string name="offline_section">Offline parsing</string>
-    <string name="offline_title">Offline parsing</string>
+    <!-- Local rule parsing -->
+    <string name="offline_section">Local rule parsing</string>
+    <string name="offline_title">Local rule parsing</string>
     <string name="offline_sub">Parsed on this device by rules — no network, nothing uploaded</string>
     <string name="offline_note">· Amount, time and category are parsed on this device — no model download needed.\n· Turn this off to use the endpoint below.</string>
-    <string name="offline_online_off">Offline parsing is on — the endpoint and model settings below are inactive</string>
+    <string name="offline_online_off">Local rule parsing is on — the endpoint and model settings below are inactive</string>
 
     <string name="time_picker_title">Edit time</string>
     <string name="quick_record_currency">Currency</string>
@@ -424,7 +424,7 @@
     <string name="ai_tool_running">Running %1$s…</string>
     <string name="ai_clear">Clear chat</string>
     <string name="ai_mode_online">Online model</string>
-    <string name="ai_mode_offline">Offline</string>
+    <string name="ai_mode_offline">Local rules</string>
     <string name="ai_suggestion_1">How much did I spend this month?</string>
     <string name="ai_suggestion_2">Add lunch 35 to Food</string>
     <string name="ai_suggestion_3">How much budget is left?</string>

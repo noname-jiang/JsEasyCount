@@ -378,12 +378,12 @@
     <string name="ai_not_configured">请先配置 AI 接口</string>
     <string name="ai_go_settings">去配置</string>
 
-    <!-- 端侧模型 -->
-    <string name="offline_section">离线解析</string>
-    <string name="offline_title">离线解析</string>
+    <!-- 本地规则解析 -->
+    <string name="offline_section">本地规则解析</string>
+    <string name="offline_title">本地规则解析</string>
     <string name="offline_sub">在本机按规则解析，不联网、不上传</string>
     <string name="offline_note">· 一句话按金额、时间、分类在本机解析，不需要下载模型。\n· 需要联网能力时关掉此开关，改走下面的在线接口。</string>
-    <string name="offline_online_off">已启用离线解析，下面的在线接口与模型配置暂不生效</string>
+    <string name="offline_online_off">已启用本地规则解析，下面的在线接口与模型配置暂不生效</string>
 
     <string name="time_picker_title">修改时间</string>
     <string name="quick_record_currency">币种</string>
@@ -421,7 +421,7 @@
     <string name="ai_tool_running">正在执行 %1$s…</string>
     <string name="ai_clear">清空对话</string>
     <string name="ai_mode_online">在线模型</string>
-    <string name="ai_mode_offline">离线</string>
+    <string name="ai_mode_offline">本地规则</string>
     <string name="ai_suggestion_1">这个月花了多少？</string>
     <string name="ai_suggestion_2">帮我把午饭 35 记在餐饮</string>
     <string name="ai_suggestion_3">预算还剩多少？</string>
