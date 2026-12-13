@@ -6,6 +6,7 @@
 - 包名：`com.jseasycount`　版本：**1.5.0**（versionCode 7）
 - 开发者：Noname Jiang　许可证：MIT
 - 仓库：https://github.com/noname-jiang/JsEasyCount
+- 下载：https://github.com/noname-jiang/JsEasyCount/releases/latest
 - 技术栈：Java 17、AppCompat（不依赖 Material）、Room、LiveData、自绘 Canvas 图表
 - 构建：AGP 9.4.0 / Gradle 9.6.0；minSdk 26 / target 37 / compileSdk 37
 - 签名包：**1,184,877 字节（约 1.2 MB）**
