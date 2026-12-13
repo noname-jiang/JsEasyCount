@@ -97,7 +97,7 @@ public final class QuickRecordService {
     /**
      * 一句话 → 结构化流水。
      *
-     * <p>启用了端侧模型（且模型已下载完整）时走 {@link LocalQuickParser}：整段解析留在本机，
+     * <p>启用了本地规则解析开关打开时走 {@link LocalQuickParser}：整段解析留在本机，
      * 不产生任何网络请求；否则走用户自己配置的在线接口。</p>
      */
     public Draft parse(String sentence) throws AiClient.AiException {

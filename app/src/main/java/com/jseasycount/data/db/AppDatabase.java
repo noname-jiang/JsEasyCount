@@ -32,7 +32,7 @@ import com.jseasycount.data.entity.TransactionTag;
 
 @Database(entities = {Ledger.class, Account.class, Category.class, TransactionEntity.class,
         Tag.class, TransactionTag.class, Budget.class, Currency.class},
-        version = 4, exportSchema = true)
+        version = 5, exportSchema = true)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static volatile AppDatabase instance;
@@ -120,6 +120,19 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /**
+     * v4 → v5：给分类、账户、账本加 {@code seedKey}，记录预设项的语言无关身份。
+     * 名称改由每次启动按当前语言同步，因此同一份数据在中英文界面下各自显示自己的文案。
+     */
+    static final Migration MIGRATION_4_5 = new Migration(4, 5) {
+        @Override
+        public void migrate(SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `categories` ADD COLUMN `seedKey` TEXT");
+            db.execSQL("ALTER TABLE `accounts` ADD COLUMN `seedKey` TEXT");
+            db.execSQL("ALTER TABLE `ledgers` ADD COLUMN `seedKey` TEXT");
+        }
+    };
+
     public abstract LedgerDao ledgerDao();
 
     public abstract AccountDao accountDao();
@@ -140,7 +153,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 if (instance == null) {
                     instance = Room.databaseBuilder(context.getApplicationContext(),
                                     AppDatabase.class, "jseasycount.db")
-                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                             .build();
                 }
             }

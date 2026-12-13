@@ -34,7 +34,7 @@ public final class Prefs {
     public static final String KEY_AI_MAX_TOKENS = "ai_max_tokens";
     public static final String KEY_AI_CHAT_LOG = "ai_chat_log";
 
-    /** 端侧模型开关：开着且模型已下载时，一句话记账走本机解析，不发任何网络请求 */
+    /** 本地规则解析开关：开着时一句话记账走本机规则，不发任何网络请求 */
     public static final String KEY_ON_DEVICE_ENABLED = "ondevice_enabled";
 
     public static final String KEY_AUTO_BACKUP_ENABLED = "auto_backup_enabled";
@@ -66,6 +66,15 @@ public final class Prefs {
 
     public void setLedgerId(long id) {
         sp.edit().putLong(KEY_LEDGER, id).apply();
+    }
+
+    /** 已补齐过的预设分类版本，见 {@code SeedData.SEED_VERSION} */
+    public int seedVersion() {
+        return sp.getInt("seed_version", 1);
+    }
+
+    public void setSeedVersion(int version) {
+        sp.edit().putInt("seed_version", version).apply();
     }
 
     public boolean hideAmounts() {
@@ -187,7 +196,7 @@ public final class Prefs {
         sp.edit().remove(KEY_AI_CHAT_LOG).apply();
     }
 
-    // ---- 端侧模型 ----
+    // ---- 本地规则解析 ----
 
     public boolean onDeviceEnabled() {
         return sp.getBoolean(KEY_ON_DEVICE_ENABLED, false);

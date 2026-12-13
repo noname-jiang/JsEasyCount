@@ -31,4 +31,7 @@ public class Ledger {
 
     /** 1-28，1 表示自然月 */
     public int monthStartDay = 1;
+
+    /** 预设项身份（文案资源名），用户自建账本为 null */
+    public String seedKey;
 }

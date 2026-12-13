@@ -49,4 +49,6 @@ public class Account {
     public String note;
 
     public long createdAt;
-}
+
+    /** 预设项身份（文案资源名），用户自建账户为 null */
+    public String seedKey;}

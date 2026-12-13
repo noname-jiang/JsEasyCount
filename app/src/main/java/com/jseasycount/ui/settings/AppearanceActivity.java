@@ -16,10 +16,12 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import com.jseasycount.R;
+import com.jseasycount.data.SeedData;
 import com.jseasycount.databinding.ActivityAppearanceBinding;
 import com.jseasycount.ui.BaseActivity;
 import com.jseasycount.ui.MainActivity;
 import com.jseasycount.ui.UiKit;
+import com.jseasycount.util.AppExecutors;
 import com.jseasycount.util.L10n;
 import com.jseasycount.util.Prefs;
 
@@ -87,17 +89,25 @@ public class AppearanceActivity extends BaseActivity {
         content.addView(languageCard);
     }
 
-    /** 语言切换：写入偏好 → 重建本地化上下文 → 重启主界面，让所有页面用新语言重建。 */
+    /** 语言切换：写入偏好 → 重建本地化上下文 → 同步预设名称 → 重建任务栈，让所有页面按新语言重新填充。 */
     private void applyLanguage(String language) {
         if (language.equals(prefs.language())) {
             return;
         }
         prefs.setLanguage(language);
         L10n.refresh();
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-        startActivity(intent);
-        finish();
+        // 预设分类/账户/账本的名称是库里的快照，必须在此刻改写，否则要等下次冷启动；
+        // Room 不允许主线程访问，改完再重建任务栈，让所有页面按新语言重新填充
+        android.content.Context app = getApplicationContext();
+        AppExecutors.get().query().execute(() -> {
+            SeedData.syncNow(app);
+            AppExecutors.get().mainHandler().post(() -> {
+                Intent intent = new Intent(app, MainActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                finishAffinity();
+                app.startActivity(intent);
+            });
+        });
     }
 
     private void applyNight(int mode) {

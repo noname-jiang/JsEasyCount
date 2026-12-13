@@ -30,9 +30,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 端侧模式的对话执行器：启用端侧模型后，AI 助手页不再请求在线接口，所有回答都在本机完成。
+ * 本地规则的对话执行器：启用本地规则解析后，AI 助手页不再请求在线接口，所有回答都在本机完成。
  *
- * <p>它并不加载 0.3B 权重（MNN 运行时尚未接入），而是用一套确定性规则把用户的句子映射到
+ * <p>它不加载任何模型权重，而是用一套确定性规则把用户的句子映射到
  * 与在线模型相同的工具集（{@link AiTools}）：查汇总、列流水、查/设预算、列分类账户标签、
  * 记账、跳页面，另带一个本地算式求值。好处是完全离线、结果可预期；代价是只认这些意图，
  * 其它话题会如实告诉用户当前能力边界，而不是编造答案。</p>
@@ -59,7 +59,7 @@ public final class LocalAgent {
         try {
             return answer(text, listener);
         } catch (Exception e) {
-            return t("端侧处理出错：" + describe(e), "On-device error: " + describe(e));
+            return t("本地规则处理出错：" + describe(e), "Local rule error: " + describe(e));
         }
     }
 
@@ -115,10 +115,10 @@ public final class LocalAgent {
         if (t.contains("打开") || t.contains("跳转") || t.contains("看看") || lower.contains("open")) {
             return open(t, listener);
         }
-        return t("端侧模式只认记账、查账、预算、分类账户标签这几件事，这句我没法在没有模型权重的情况下理解。"
+        return t("本地规则只认记账、查账、预算、分类账户标签这几件事，这句我理解不了。"
                         + "\n换个说法试试，比如「昨天打车 35 微信」「上个月支出多少」。",
-                "On-device mode handles entry, lookups, budgets and category/account/tag lists. "
-                        + "I can't understand this one without the model weights loaded.");
+                "Local rules handle entry, lookups, budgets and category/account/tag lists. "
+                        + "I can't understand this sentence.");
     }
 
     // ---- 意图判定 ----
@@ -433,7 +433,7 @@ public final class LocalAgent {
 
     private String capability() {
         if (chinese) {
-            return "端侧模式：完全在本机处理，不联网。可以做这些事——\n"
+            return "本地规则：完全在本机处理，不联网。可以做这些事——\n"
                     + "· 记账：「昨天晚上8点半打车 35 美元 #出差」「午饭 20」\n"
                     + "· 查账：「这个月花了多少」「最近 5 笔」\n"
                     + "· 预算：「预算还剩多少」「预算设置 3000」\n"
@@ -441,7 +441,7 @@ public final class LocalAgent {
                     + "· 算式：「(120-35)*0.8」\n"
                     + "闲聊和复杂推理目前理解不了，那部分需要在线模型或后续接入模型权重。";
         }
-        return "On-device mode: everything runs on this phone, no network. I can do:\n"
+        return "Local rules: everything runs on this phone, no network. I can do:\n"
                 + "· record: “taxi 35 USD yesterday 8:30pm”, “lunch 20”\n"
                 + "· look up: “how much did I spend this month”, “last 5 records”\n"
                 + "· budget: “budget left”, “set budget 3000”\n"

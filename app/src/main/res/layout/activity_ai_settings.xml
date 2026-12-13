@@ -48,7 +48,7 @@
                 android:textColor="@color/text_hint"
                 android:textSize="12sp" />
 
-            <!-- 端侧模型分区：开关 + 模型列表 + 说明，内容由 Activity 按下载状态动态生成 -->
+            <!-- 本地规则解析分区：开关 + 说明，内容由 Activity 动态生成 -->
             <LinearLayout
                 android:id="@+id/deviceSection"
                 android:layout_width="match_parent"

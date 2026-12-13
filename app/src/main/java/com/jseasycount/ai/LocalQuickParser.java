@@ -29,10 +29,10 @@ import java.util.regex.Pattern;
 import com.jseasycount.util.Dates;
 
 /**
- * 端侧解析：完全不联网，把一句话拆成金额、收支方向、日期、分类、账户与账本，
+ * 本地规则解析：完全不联网，把一句话拆成金额、收支方向、日期、分类、账户与账本，
  * 输出格式与模型返回的 JSON 一致，交给 {@link QuickRecordService#fromJson} 做名字到 id 的匹配。
  *
- * <p>这是启用了端侧模型之后实际使用的解析器：金额、日期、分类/账户名这些信息都在句子里，
+ * <p>这是启用本地规则解析后实际使用的解析器：金额、日期、分类/账户名这些信息都在句子里，
  * 规则匹配可以稳定覆盖「今天午饭花了 20 现金」这类日常表达；规则没把握的字段留空，
  * 由用户在弹出的结果卡里直接改，不会阻塞记账。</p>
  */
@@ -68,18 +68,43 @@ public final class LocalQuickParser {
      * 对不上就留空让用户自己选，不会写错分类。
      */
     private static final String[][] CATEGORY_ALIASES = {
-            {"早饭", "早餐"}, {"早点", "早餐"},
-            {"午饭", "午餐"}, {"中饭", "午餐"}, {"晚饭", "晚餐"}, {"夜宵", "晚餐"},
-            {"奶茶", "饮料"}, {"咖啡", "饮料"}, {"饮料", "饮料"},
-            {"水果", "水果"}, {"零食", "零食"}, {"聚餐", "聚餐"}, {"下馆子", "聚餐"},
-            {"买菜", "食材"}, {"菜钱", "食材"},
-            {"打车", "打车"}, {"滴滴", "打车"}, {"出租", "打车"}, {"网约车", "打车"},
-            {"地铁", "地铁"}, {"公交", "公交"}, {"加油", "车油电费"}, {"充电", "车油电费"},
-            {"电影", "电影"}, {"ktv", "KTV"}, {"KTV", "KTV"}, {"游戏", "电子游戏"},
-            {"按摩", "按摩"}, {"违章", "违章"}, {"罚款", "违章"},
-            {"衣服", "衣服"}, {"买衣服", "衣服"}, {"日用品", "日用品"},
-            {"工资", "工资"}, {"薪水", "工资"}, {"薪金", "工资"},
-            {"奖金", "奖金"}, {"红包", "奖金"}, {"利息", "投资收益"}, {"理财", "投资收益"},
+            {"早饭", "cat_breakfast"}, {"早点", "cat_breakfast"}, {"早餐", "cat_breakfast"},
+            {"午饭", "cat_lunch"}, {"中饭", "cat_lunch"}, {"午餐", "cat_lunch"},
+            {"晚饭", "cat_dinner"}, {"夜宵", "cat_dinner"}, {"晚餐", "cat_dinner"},
+            {"奶茶", "cat_drinks"}, {"咖啡", "cat_drinks"}, {"饮料", "cat_drinks"},
+            {"coffee", "cat_drinks"}, {"lunch", "cat_lunch"}, {"dinner", "cat_dinner"},
+            {"水果", "cat_fruit"}, {"零食", "cat_snacks"},
+            {"聚餐", "cat_gathering"}, {"下馆子", "cat_gathering"},
+            {"买菜", "cat_groceries"}, {"菜钱", "cat_groceries"},
+            {"打车", "cat_taxi"}, {"滴滴", "cat_taxi"}, {"出租", "cat_taxi"},
+            {"网约车", "cat_taxi"}, {"taxi", "cat_taxi"},
+            {"地铁", "cat_metro"}, {"metro", "cat_metro"}, {"subway", "cat_metro"},
+            {"公交", "cat_bus"}, {"加油", "cat_fuel"}, {"充电", "cat_fuel"},
+            {"电影", "cat_movie"}, {"movie", "cat_movie"},
+            {"ktv", "cat_ktv"}, {"KTV", "cat_ktv"},
+            {"游戏", "cat_games"}, {"按摩", "cat_massage"},
+            {"违章", "cat_traffic_fine"}, {"罚款", "cat_traffic_fine"},
+            {"旅游", "cat_travel"}, {"旅行", "cat_travel"}, {"机票", "cat_travel"},
+            {"酒店", "cat_travel"}, {"travel", "cat_travel"},
+            {"衣服", "cat_clothing"}, {"买衣服", "cat_clothing"}, {"日用品", "cat_daily"},
+            {"房租", "cat_rent"}, {"租房", "cat_rent"}, {"rent", "cat_rent"},
+            {"水电", "cat_utilities"}, {"燃气", "cat_utilities"}, {"水电费", "cat_utilities"},
+            {"物业", "cat_property"}, {"家居", "cat_home_goods"},
+            {"维修", "cat_repair"}, {"修理", "cat_repair"},
+            {"药", "cat_medicine"}, {"买药", "cat_medicine"}, {"medicine", "cat_medicine"},
+            {"挂号", "cat_clinic"}, {"门诊", "cat_clinic"}, {"住院", "cat_hospital"},
+            {"体检", "cat_checkup"}, {"看牙", "cat_dental"}, {"牙科", "cat_dental"},
+            {"红包", "cat_red_packet"}, {"礼物", "cat_gift"},
+            {"随礼", "cat_wedding_gift"}, {"份子钱", "cat_wedding_gift"},
+            {"请客", "cat_treat"}, {"孝敬", "cat_family_support"}, {"给爸妈", "cat_family_support"},
+            {"书", "cat_books"}, {"买书", "cat_books"}, {"books", "cat_books"},
+            {"课程", "cat_course"}, {"培训班", "cat_course"},
+            {"考试", "cat_exam"}, {"报名费", "cat_exam"}, {"文具", "cat_stationery"},
+            {"话费", "cat_phone_bill"}, {"流量", "cat_data"}, {"宽带", "cat_broadband"},
+            {"订阅", "cat_subscription"}, {"会员", "cat_subscription"},
+            {"工资", "cat_salary"}, {"薪水", "cat_salary"}, {"薪金", "cat_salary"},
+            {"奖金", "cat_bonus"}, {"礼金", "cat_gift_money"}, {"份子", "cat_gift_money"},
+            {"利息", "cat_invest_income"}, {"理财", "cat_invest_income"},
     };
 
     private LocalQuickParser() {
@@ -406,13 +431,14 @@ public final class LocalQuickParser {
         if (best != null) {
             return best;
         }
-        // 名字没直接出现时按口语别名再对一次：「午饭」→「午餐」
+        // 名字没直接出现时按口语别名再对一次：别名对应 seedKey，因此中英界面都能命中
+        String lower = text.toLowerCase(java.util.Locale.ROOT);
         for (String[] alias : CATEGORY_ALIASES) {
-            if (!text.contains(alias[0])) {
+            if (!text.contains(alias[0]) && !lower.contains(alias[0])) {
                 continue;
             }
             for (Category category : all) {
-                if (alias[1].equals(category.name)) {
+                if (alias[1].equals(category.seedKey) || alias[1].equals(category.name)) {
                     if (category.parentId != null) {
                         return category;
                     }

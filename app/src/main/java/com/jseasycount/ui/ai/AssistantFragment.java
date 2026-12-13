@@ -121,7 +121,7 @@ public class AssistantFragment extends Fragment {
         refreshMode();
     }
 
-    /** 标题旁的来源标识：端侧模型就绪时对话完全在本机跑，否则用配置的在线接口 */
+    /** 标题旁的来源标识：本地规则开启时对话完全在本机跑，否则用配置的在线接口 */
     private void refreshMode() {
         if (binding == null) {
             return;
@@ -170,7 +170,7 @@ public class AssistantFragment extends Fragment {
 
         running = true;
         setBusy(true);
-        // 端侧模型就绪时整轮对话都在本机跑，不产生网络请求；否则照旧走在线接口
+        // 本地规则开启时整轮对话都在本机跑，不产生网络请求；否则照旧走在线接口
         final boolean local = Prefs.get(requireContext()).onDeviceEnabled();
         final android.content.Context host = requireContext().getApplicationContext();
         AppExecutors.get().disk().execute(() -> {

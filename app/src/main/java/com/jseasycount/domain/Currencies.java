@@ -7,6 +7,7 @@
 package com.jseasycount.domain;
 
 import com.jseasycount.data.entity.Currency;
+import com.jseasycount.util.L10n;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -39,16 +40,32 @@ public final class Currencies {
 
         public final double rateToCny;
 
+        /** 预设币种的英文名；为空表示沿用 name */
+        public final String englishName;
+
         Info(String code, String name, String symbol, double rateToCny) {
+            this(code, name, symbol, rateToCny, null);
+        }
+
+        Info(String code, String name, String symbol, double rateToCny, String englishName) {
             this.code = code;
             this.name = name;
             this.symbol = symbol;
             this.rateToCny = rateToCny;
+            this.englishName = englishName;
+        }
+
+        /** 按当前界面语言取币种名：中文用 name，其余用 englishName。 */
+        public String displayName() {
+            if (englishName == null || englishName.isEmpty()) {
+                return name;
+            }
+            return L10n.locale().getLanguage().startsWith("zh") ? name : englishName;
         }
 
         /** 「人民币 ¥」「日元 JPY ¥」 */
         public String label() {
-            return name + " " + Currencies.symbol(code);
+            return displayName() + " " + Currencies.symbol(code);
         }
     }
 
@@ -60,13 +77,13 @@ public final class Currencies {
 
     /** 预设七种（固定顺序），也是全新安装时的初始数据。 */
     private static final Info[] PRESETS = {
-            new Info("CNY", "人民币", "¥", 1.0),
-            new Info("USD", "美元", "$", 7.10),
-            new Info("EUR", "欧元", "€", 8.30),
-            new Info("GBP", "英镑", "£", 9.55),
-            new Info("JPY", "日元", "¥", 0.0415),
-            new Info("HKD", "港元", "$", 0.8522),
-            new Info("AUD", "澳元", "$", 4.39),
+            new Info("CNY", "人民币", "¥", 1.0, "Chinese Yuan"),
+            new Info("USD", "美元", "$", 7.10, "US Dollar"),
+            new Info("EUR", "欧元", "€", 8.30, "Euro"),
+            new Info("GBP", "英镑", "£", 9.55, "British Pound"),
+            new Info("JPY", "日元", "¥", 0.0415, "Japanese Yen"),
+            new Info("HKD", "港元", "$", 0.8522, "Hong Kong Dollar"),
+            new Info("AUD", "澳元", "$", 4.39, "Australian Dollar"),
     };
 
     private static final String[] PRESET_ENGLISH = {
@@ -107,7 +124,7 @@ public final class Currencies {
             built.add(new Info(currency.code,
                     currency.name == null || currency.name.isEmpty() ? currency.code : currency.name,
                     currency.symbol == null || currency.symbol.isEmpty() ? currency.code : currency.symbol,
-                    currency.rateToCny));
+                    currency.rateToCny, currency.englishName));
         }
         infos = Collections.unmodifiableList(built);
         map = index(infos);
@@ -145,12 +162,12 @@ public final class Currencies {
     }
 
     public static String name(String code) {
-        return info(code).name;
+        return info(code).displayName();
     }
 
     /** 「人民币 ¥」「日元 JPY ¥」 */
     public static String label(String code) {
-        return info(code).name + " " + symbol(code);
+        return info(code).displayName() + " " + symbol(code);
     }
 
     /** 1 单位该币种折合多少人民币 */

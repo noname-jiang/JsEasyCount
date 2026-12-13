@@ -330,8 +330,8 @@
     <string name="cat_other">Other</string>
     <string name="cat_salary">Salary</string>
     <string name="cat_bonus">Bonus</string>
-    <string name="cat_invest_income">Investment income</string>
-    <string name="cat_other_income">Other income</string>
+    <string name="cat_invest_income">Investment</string>
+    <string name="cat_other_income">Other</string>
 
     <!-- Search / filter labels -->
     <string name="field_type">Type</string>
@@ -525,4 +525,35 @@
     <string name="placeholder_tag">#tag</string>
     <string name="placeholder_currency">¥</string>
     <string name="time_separator">:</string>
+    <!-- expanded default categories -->
+    <string name="cat_home">Home</string>
+    <string name="cat_medical">Medical</string>
+    <string name="cat_social">Gifts</string>
+    <string name="cat_study">Study</string>
+    <string name="cat_telecom">Telecom</string>
+    <string name="cat_rent">Rent</string>
+    <string name="cat_utilities">Utilities</string>
+    <string name="cat_property">Property fee</string>
+    <string name="cat_home_goods">Home goods</string>
+    <string name="cat_repair">Repair</string>
+    <string name="cat_medicine">Medicine</string>
+    <string name="cat_clinic">Clinic</string>
+    <string name="cat_hospital">Hospital</string>
+    <string name="cat_checkup">Checkup</string>
+    <string name="cat_dental">Dental</string>
+    <string name="cat_red_packet">Red packet</string>
+    <string name="cat_gift">Gift</string>
+    <string name="cat_wedding_gift">Wedding gift</string>
+    <string name="cat_treat">Treating</string>
+    <string name="cat_family_support">Family support</string>
+    <string name="cat_books">Books</string>
+    <string name="cat_course">Course</string>
+    <string name="cat_exam">Exam</string>
+    <string name="cat_stationery">Stationery</string>
+    <string name="cat_phone_bill">Phone bill</string>
+    <string name="cat_data">Data</string>
+    <string name="cat_broadband">Broadband</string>
+    <string name="cat_subscription">Subscription</string>
+    <string name="cat_travel">Travel</string>
+    <string name="cat_gift_money">Gift money</string>
 </resources>

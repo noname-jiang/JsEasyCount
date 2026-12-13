@@ -327,8 +327,8 @@
     <string name="cat_other">其他</string>
     <string name="cat_salary">工资</string>
     <string name="cat_bonus">奖金</string>
-    <string name="cat_invest_income">投资收益</string>
-    <string name="cat_other_income">其他收入</string>
+    <string name="cat_invest_income">投资</string>
+    <string name="cat_other_income">其他</string>
 
     <!-- 搜索 / 筛选字段名 -->
     <string name="field_type">类型</string>
@@ -521,4 +521,35 @@
     <string name="placeholder_tag">#tag</string>
     <string name="placeholder_currency">¥</string>
     <string name="time_separator">:</string>
+    <!-- 扩充后的默认分类：居家、医疗、人情、学习、通讯，以及旅游与礼金 -->
+    <string name="cat_home">居家</string>
+    <string name="cat_medical">医疗</string>
+    <string name="cat_social">人情</string>
+    <string name="cat_study">学习</string>
+    <string name="cat_telecom">通讯</string>
+    <string name="cat_rent">房租</string>
+    <string name="cat_utilities">水电燃气</string>
+    <string name="cat_property">物业</string>
+    <string name="cat_home_goods">家居</string>
+    <string name="cat_repair">维修</string>
+    <string name="cat_medicine">药品</string>
+    <string name="cat_clinic">门诊</string>
+    <string name="cat_hospital">住院</string>
+    <string name="cat_checkup">体检</string>
+    <string name="cat_dental">看牙</string>
+    <string name="cat_red_packet">红包</string>
+    <string name="cat_gift">礼物</string>
+    <string name="cat_wedding_gift">随礼</string>
+    <string name="cat_treat">请客</string>
+    <string name="cat_family_support">孝敬</string>
+    <string name="cat_books">书籍</string>
+    <string name="cat_course">课程</string>
+    <string name="cat_exam">考试</string>
+    <string name="cat_stationery">文具</string>
+    <string name="cat_phone_bill">话费</string>
+    <string name="cat_data">流量</string>
+    <string name="cat_broadband">宽带</string>
+    <string name="cat_subscription">订阅</string>
+    <string name="cat_travel">旅游</string>
+    <string name="cat_gift_money">礼金</string>
 </resources>

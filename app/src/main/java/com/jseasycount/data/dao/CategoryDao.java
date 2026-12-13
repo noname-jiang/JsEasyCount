@@ -66,6 +66,10 @@ public interface CategoryDao {
     @Query("UPDATE transactions SET categoryId = :targetId WHERE categoryId = :sourceId")
     void moveTransactions(long sourceId, long targetId);
 
+    /** 合并重复的父分类时，把子分类挂到保留的那条下 */
+    @Query("UPDATE categories SET parentId = :targetId WHERE parentId = :sourceId")
+    void moveChildren(long sourceId, long targetId);
+
     @Query("SELECT COUNT(*) FROM transactions WHERE categoryId = :categoryId")
     int countTransactions(long categoryId);
 

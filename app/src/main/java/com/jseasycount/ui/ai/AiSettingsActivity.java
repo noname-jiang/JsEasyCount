@@ -34,11 +34,11 @@ import java.util.List;
 import androidx.appcompat.app.AlertDialog;
 
 /**
- * 智能记账配置：端侧模型（第一分区）、基本信息（地址、密钥）、模型配置。
+ * 智能记账配置：本地规则解析（第一分区）、基本信息（地址、密钥）、模型配置。
  * 不内置任何服务商预设，地址与模型全部由用户填写；
  * 所有字段保存在本机 SharedPreferences，不上传任何服务器。
  *
- * <p>端侧模型开关打开后，一句话记账完全在本机解析，下面的在线接口不再参与。</p>
+ * <p>本地规则解析开关打开后，一句话记账完全在本机解析，下面的在线接口不再参与。</p>
  */
 public class AiSettingsActivity extends BaseActivity {
 
@@ -68,7 +68,7 @@ public class AiSettingsActivity extends BaseActivity {
     }
 
     /**
-     * 端侧模型开着的时候，下面「基本信息」「模型」两段是自定义在线接口的配置，
+     * 本地规则解析开着的时候，下面「基本信息」「模型」两段是自定义在线接口的配置，
      * 直接整段置灰并禁用输入，明确告诉用户当前不生效。
      */
     private void applyOnlineState() {
@@ -220,7 +220,7 @@ public class AiSettingsActivity extends BaseActivity {
 
     /** 已配置返回 true；未配置时弹窗引导到本页设置，调用方直接 return 即可 */
     public static boolean ensure(Activity activity) {
-        // 端侧模型已就绪时用不到在线接口，不需要再拦用户去填 Key
+        // 本地规则解析开着时用不到在线接口，不需要再拦用户去填 Key
         if (Prefs.get(activity).onDeviceEnabled() || AiConfig.load(activity).configured()) {
             return true;
         }

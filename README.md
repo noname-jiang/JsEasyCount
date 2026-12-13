@@ -1,357 +1,149 @@
-# 姜易记账・JsEasyCount
+# 姜易记账 · JsEasyCount
 
-纯 Java 原生 Android 记账应用。界面用 Android View + Material 3 自绘，数据层用 Room，状态用 LiveData + 轻量 `UiState` 总线，不依赖任何跨平台框架。
+本地优先的 Android 记账 App：账目只存在手机里，一句话就能记一笔。
 
+- 应用名：中文「姜易记账」/ 英文 `JsEasyCount`
+- 包名：`com.jseasycount`　版本：**1.4.0**（versionCode 6）
+- 开发者：Noname Jiang　许可证：MIT
+- 仓库：https://github.com/noname-jiang/JsEasyCount
+- 技术栈：Java 17、AppCompat（不依赖 Material）、Room、LiveData、自绘 Canvas 图表
+- 构建：AGP 9.4.0 / Gradle 9.6.0；minSdk 26 / target 37 / compileSdk 37
+- 签名包：**1,177,669 字节（约 1.1 MB）**
 
+## 一句话记账
 
-* 应用名：中文「姜易记账」/ 英文 `JsEasyCount`
+这是本 App 最主要的特点：不用翻分类、不用点加号，**打一句话就成一条流水**。
 
-* 包名 /namespace：`com.jseasycount`
+首页右下角闪光按钮 → 输入「今天午饭花了 20 现金」→ 自动拆出金额、收支方向、日期、分类、账户，生成一条待确认的草稿；原句作为备注保存，任何一个字段都能改完再存。
 
-* 版本：**V1.3.0**（versionName `1.3.0`，versionCode `5`，数据库 version `4`）
+解析有两种模式，在「设置 → 其他 → 智能记账」切换：
 
-* 开发者：**Noname Jiang**・许可证：**MIT**
+- **在线模型**（默认）：走自己填的 OpenAI 兼容接口，理解能力更强，能处理口语化长句。
+- **本地规则解析**：完全在本机跑，不联网、不上传、不需要下载任何模型，只认「金额 + 时间 + 分类 + 账户 + 备注」这类记账句式。
 
-* 仓库：[https://github.com/noname-jiang/JsEasyCount](https://github.com/noname-jiang/JsEasyCount)
+英文界面下叫 *Quick record*，入口、逻辑、文案与中文一致。
 
-* 技术栈：Java 17、AppCompat、ViewBinding、Room、LiveData、自绘 Canvas 图表
-
-* 构建：AGP 9.4.0 / Gradle 9.6.0；minSdk 26 /targetSdk 37 /compileSdk 37
-
-* 依赖：appcompat 1.7.0、recyclerview 1.3.2、lifecycle 2.8.7、room 2.8.5；无 material、无 work-runtime（定期备份用 AlarmManager）
-
-* 规模：103 个 Java 文件约 19.2k 行、41 个布局、35 个 drawable、479 条中英字符串（每个 key 中英各一份）
-
-## V1.4.0 更新
-
-这一版不动功能，只做「全应用长得一样、代码更少、包更小」：统一顶栏/卡片/菜单行/空态四种骨架，去掉重复的底色与自造尺寸，列表改局部刷新，包体缩了两成。
-
-| 类别 | 变化 |
-| --- | --- |
-| 设计令牌 | 抽出 `space_2/4/6/10/12/14/18`、`page_margin`、`card_radius`、`touch_target`、`icon_small`，全部布局改用令牌；删掉 8 个无人使用的自造 dimens |
-| 组件复用 | 新增 `Widget.Js.TopBar` 系列、`Widget.Js.Empty`、`Widget.Js.PageHeader`、`item_menu_row`、`item_category_row`、`TextAppearance.Js.*`；17 个根布局去掉重复底色，标签/分类/搜索/数据管理等页共用同一套标题与空态 |
-| 搜索 | 输入改 280ms 防抖；筛选面板直接复用首页 `FilterSheet`，类型/账户/分类/标签条件与首页一致 |
-| 图表 | 坐标轴与图例字号由 dp 改 sp，跟随系统字号缩放 |
-| 导入与预算 | CSV 导入合并为单个事务（2000 行 2.6s → 1.9s）；预算结转改为一次读全表后按链回算，去掉了递归版本 |
-| 汇总口径 | 账户余额改为单条 SQL 聚合（`UNION ALL` 求和），不再 Java 侧逐条累加；AI 账户余额同样聚合 |
-| 列表刷新 | 记账列表的隐藏金额/切币种/进出多选改为范围刷新，勾选单条只重绑该行；多选标题实时同步，选中数归零自动退出 |
-| 中英一致 | AI 请求错误文案（超时、401/402/429 等 16 条）接入字符串资源，英文界面不再冒中文 |
-| 包体 | 关闭 v1 签名（minSdk 26 起系统均支持 v2/v3）+ 只保留 zh/en 资源：release 3,386,974 → 2,678,163 字节（−20.9%），`resources.arsc` 1,235,548 → 607,724 |
-| 静态检查 | lint 142 → 93，无 error；`UseAppTint`/`SmallSp`/`ClickableViewAccessibility` 等 5 类清零 |
-## V1.3.0 更新
-
-这一版修掉「备份失败了没人知道」和「卡片高度随月份抽搐」两件事：定期备份失败会在弹窗里写明原因并按退避重试，备份包可以直接在应用里翻出来恢复；明细页汇总卡片改成固定高度，预算条重画成一条胶囊轨道。
-
-| 类别 | 变化 |
-| --- | --- |
-| 定期备份修复 | 目录授权失效 / 文件夹被移走后，备份原来每分钟静默失败：现在失败原因写进设置，弹窗直接显示「备份失败：原因 + 最近尝试时间」；连续失败按 1 → 2 → 4 分钟退避，封顶 6 小时或一个周期，不再每分钟唤醒设备 |
-| 保存前探针 | 点「保存」前先在所选目录里写一个临时文件再删掉，不可写就原地提示原因、弹窗不关，不会再出现「保存成功但每次备份都失败」 |
-| 查看所有备份 | 定期备份弹窗新增入口：列出该目录下的备份包（名称、时间、大小），选中后二次确认，可直接用这一份恢复 |
-| 备份不搬运行态 | 全量备份跳过「上次备份时间 / 最近尝试 / 失败次数 / 失败原因」，换机恢复不会把时间拨回过去，也不会把下一次备份推迟一整个周期 |
-| 汇总卡片 | 三个金额都限制单行；预算条改成常驻，没有预算的月份显示置灰轨道 +「未设置预算」，卡片高度在任何月份都一样，下面的流水列表不再被卡片推着走 |
-| 预算进度条 | 新增自绘 `BudgetStripView`：左段已用、右段剩余各是独立圆角胶囊，中缝百分比跟着进度点走；超支变红，0% 与 100% 时文字都被夹在轨道内 |
-| 年月选择 | 明细页左上角的年月弹窗改用布局滚轮（只显示数字，权重 1.4 : 1），不再拼单位小字 |
-| 一句话记账背景 | 桌面快捷方式入口改成不透明暗底：ColorOS 启动时会用本页上一次的画面做「启动遮罩」（logcat 里的 `OplusStartingSurface`，约 2 秒后销毁），窗口全透明时那张带黑底的快照会一路透出来，看着像"黑底 + 两个弹窗"；实心底色第一帧就把它盖住，单实例守卫保留 |
-| 代码整理 | 删除被 `BudgetStripView` 取代的 `bg_budget_track` / `bg_budget_fill` 与 `budget_total_with_carry`；`prune` 复用 `listBackups` 不再自己排序；闹钟接收器不再重复打一遍 runNow 已打的日志 |
-
-## V1.2.5 更新
-
-这一版把「最后几处不好用」的地方收紧了：一句话记账结果不再是一张大表格，流水点开直接就是记账页，设置也按真实使用顺序重新分组；同时补齐了 AI 对币种、时间、标签的理解。
-
-| 类别 | 变化 |
-| --- | --- |
-| 一句话记账 | 解析结果改为固定两行胶囊：第一行「金额、账本、分类」，第二行「标签、日期、时间」；每颗胶囊固定占位，没解析出来也显示默认值，弹窗不再忽大忽小；金额字号与其它胶囊一致 |
-| 就地编辑 | 金额弹窗改为圆角矩形输入框，可选支出 / 收入、可选币种；分类选择先列父分类，点父分类展开子分类；标签、日期、时间同样点胶囊即改；时间精确到秒 |
-| 流水明细 | 点击流水不再进独立的「流水详情」，直接复用普通记账页修改全部字段；删除 `TransactionDetailActivity` 与对应布局 |
-| 时间 | 普通记账与一句话记账统一秒级时间弹窗；日期 / 时间设置后立即写入本次编辑，避免异步加载旧流水覆盖刚选的值 |
-| 分类 | 已选中父分类时再点一次直接进入子分类选择；取消子分类弹窗后，下次点击也能一次打开，不再需要点两次 |
-| 预算弹窗 | 底部按钮改为同一排：删除预算、取消、保存 |
-| 设置 | 分区「账本」改为「记账」，顺序为账本管理、币种管理、账户管理、分类管理、标签管理；「功能管理」改为「其他」，顺序为智能记账、数据管理、外观设置；「关于」新增「支持我」GitHub 弹窗 |
-| AI 币种 | 一句话记账和 AI 助手的 `add_transaction` 都支持币种、时间、标签；币种默认跟随账本，标签只匹配已有标签；AI 可列币种与汇率 |
-| 代码整理 | 日期 / 时间、分类选择复用同一套弹窗；删除流水详情遗留的 Activity、布局、字符串与无用字段 / import |
-
-## V1.2 更新
-
-这一版把「钱」的口径补齐：一笔流水可以用不同币种记，账本按自己的币种汇总。
-
-
-
-| 类别      | 变化                                                                                                                           |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 多币种流水   | 记账页第二行第一个胶囊是币种，默认人民币；可为这一笔单独选币种。流水保留原币金额，另存一份折算到账本币种的金额，支出 / 收入 / 预算 / 余额都按折算金额统计 |
-| 账本币种    | 「编辑账本」的币种改为单选，只列「币种管理」里的币种；换币种后自动重算该账本历史流水的折算金额                                                                          |
-| 币种管理    | 「设置 → 记账 → 币种管理」：预设人民币、美元、欧元、英镑、日元、港元、澳元七种并固定排序；人民币/美元/欧元/英镑只显示符号，日元/港元/澳元用「国际代码 + 符号」避免重名；自建币种符号重复时也自动补代码 |
-| 汇率      | 每行右侧显示「1 美元 ≈ 6.68 人民币」，统一两位小数；长按币种可编辑汇率或删除（预设只能编辑，删除置灰）；右上角三点菜单里的「更新汇率」联网拉取，失败提示且不改动旧值 |
-| 添加币种    | 同一弹窗内输入名称 → 联网搜索（本地词库 + 在线币种名，支持模糊匹配多条）→ 点候选即添加；添加时顺手取一次汇率，取不到按 1:1 落库并提示 |
-| 记账页调整   | 备注输入框移到金额下面；键盘上方胶囊分两行：第一行日期、时间，第二行币种、现金、标签、记入统计（可点开切换「记入统计 / 不记入统计」）                     |
-| 账本入口    | 明细页左上角点账本名直接进「账本管理」，返回即回明细页，不再先弹选择框                                                                                        |
-| 数据兼容    | Room v2 → v4 迁移：新增币种表、流水币种与折算金额；全量备份 / 恢复与 CSV 导入导出都带上币种                                                              |
-| 代码整理    | 币种符号与标签收敛到 `Currencies`，汇率格式化、币种单选用同一份实现；清理重复 import、未使用的 DAO / 字符串资源                                                |
-
-## V1.1 更新
-
-这一版把「记账」做完整了：本机也能算账，不联网、不花钱。
-
-
-
-| 类别      | 变化                                                                                                                           |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 端侧模型    | 新增 `MNN-Pocket-0.3B`（约 173 MB）离线解析。智能记账页第一分区即「端侧模型」：总开关 + 模型行（名称 / 大小 / 下载或卸载）。模型资源不进 APK，点下载从官方仓库获取，支持断点续传、取消与卸载；模型没下完开关打不开 |
-| 离线能力    | 开启端侧模型后，「基本信息」「模型」两段在线配置整段置灰；一句话记账与 AI 助手对话都改走本机规则引擎，飞行模式下可正常记账、查汇总、做四则运算                                                    |
-| 导航改名    | 「我的」改为「设置」，底部 Tab 的图标换成与「分析」「AI」同风格的圆润实心齿轮；页头只显示「设置」，各分区标题增加左内边距                                                             |
-| 明细菜单精简  | 右上角回到三点菜单，只保留「预算设置」「隐藏金额」；账本管理、账户管理、批量选择、清除筛选的重复入口移除                                                                         |
-| 智能记账入口  | AI 助手页右上角新增三点按钮，单击直达「设置 → 智能记账」，返回键回到 AI 助手页                                                                                 |
-| 未来流水区分  | 日期在今天之后的流水整行压暗（日期头、正文、金额一起降透明），当天算当前流水；置灰只影响观感，点击、编辑、删除照常                                                                    |
-| 备份数量    | 定期备份新增「备份数量」（默认 5）：按 `jseasycount-yyyyMMdd-HHmm.zip` 的时间戳排序，每次备份先删超出数量的旧包再写新包；也可在数据管理页手动触发一次清理                               |
-| 返回栈修复   | 四个主页面改为同一实例复用，多入口进入后返回不再需要连按多次才能退出                                                                                           |
-| 代码整理    | Toast 统一走 `UiKit.toast`、日期格式收敛到 `Dates`、备份文件名常量复用、清理已废弃的字符串与 import                                                          |
-
-## 安装
-
-从 [Releases](https://github.com/noname-jiang/JsEasyCount/releases) 下载 `app-release.apk`（约 3.4 MB，R8 压缩后），或本地 `./gradlew assembleRelease` 自行出包。
-
-
-
-| 项          | 值                                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------------------- |
-| 签名方案       | v1 + v2 + v3 全开（v3.1 /v4 关闭，兼容 Android 8–16）                                                      |
-| 证书主体       | `CN=JsEasyCount, OU=Personal Developer, O=JsEasyCount, L=Shanghai, ST=Shanghai, C=CN`             |
-| 证书 SHA-256 | `F7:89:22:7D:4F:78:FA:31:6A:CA:2A:50:1F:B2:FC:97:F1:BE:93:71:84:D2:AA:FF:2D:0C:99:BF:3C:3A:59:8D` |
-| 证书有效期      | 10000 天（自 2026 年起）                                                                                |
-| 私钥         | **不在仓库内**：`keystore/` 与 `keystore.properties` 已列入 `.gitignore`，仅保存在发布者本机                          |
-
-验签命令（可选，确认下载的包未被改动）：
-
-
-
-```
-apksigner verify --print-certs app-release.apk
-# 输出中的 SHA-256 应与上表一致
-```
-
-关于「未知来源」：这是 Android 对**所有非应用商店渠道**安装包的系统级策略，APK 自身无法去掉该提示，只能由分发方式规避 ——
-
-
-
-1. 应用商店 / 企业 MDM 分发（系统视为可信来源）；
-
-2. 侧载时由用户在「设置 → 应用 → 特殊权限 → 安装未知应用」里给文件管理器或浏览器授予权限，之后弹窗只出现一次；
-
-3. 开发者调试用 `adb install -r -t app-release.apk`，adb 通道不弹该提示。
-
-换签名证书会导致无法覆盖升级（签名不一致），正式发布后请妥善备份私钥。
+<img src="shots/09_quick.png" width="300" alt="一句话记账">
 
 ## 功能
 
-
-
-| 模块     | 内容                                                                                                                                                                                                                                                                                                |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 明细（首页） | 顶部第一行当前账本、第二行「年 + 月」（点各自切换）；汇总卡（支出 / 收入 / 结余）；按日分组流水，每条显示到秒的时间；**未来日期（按天判断，当天算当前）的日期头与流水整行压暗**，功能照常；向下滚动可无限回溯历史月份，年月标题同步跟随；点任意一行直接进入普通记账页修改；长按批量选择删除；搜索、筛选（类型 / 账户 / 分类 / 标签）、隐藏金额；右上角三点菜单只放「预算设置」与「隐藏金额」 |
-| 记账     | 支出 / 收入 / 转账分段；分类一行五个父分类，**点一次选中父分类、已选中后再点一次弹窗选子分类**（取消后下次点击也能一次打开）；备注紧挨金额输入框；键盘上方胶囊两行：第一行日期、时间，第二行币种、现金、标签、记入统计；日期与时间都精确到秒；四则运算金额键盘 |
-| 一句话记账  | 明细页右下角星形入口或桌面快捷方式；输入「今天午饭花了 20 现金」后停顿即自动解析，结果固定为两行胶囊：第一行金额、账本、分类，第二行标签、日期、时间；没解析出来也显示默认值，弹窗尺寸稳定；每颗胶囊都能点开直接改；「记账」按钮任何时候都能点；记账完成 / 解析失败 / 保存失败都有一条 Toast 回报；原文作为备注 |
-| 分析     | 月 / 年 / 全部 / 自定义账期；支出 / 收入 / 结余切换；汇总卡（合计、笔数、日均）；趋势柱状图（可点柱子看数值、含均值虚线）；分类占比环形图 |
-| AI 助手  | 底部第 3 个 Tab；OpenAI 兼容协议对话，用 13 个工具操作整个应用（查汇总 / 查流水 / 记账 / 建分类 / 建标签 / 查改预算 / 列账本、账户、标签、币种 / 跳转页面），不局限于单个账本；开启端侧模型后改为本机规则引擎应答，断网可用；标题栏显示当前「端侧模式 / 在线模型」；右上角三点按钮直达「设置 → 其他 → 智能记账」，返回键回到对话；对话记录持久化，可清空 |
-| 智能记账配置 | 「设置 → 其他 → 智能记账」：**端侧模型**（第一分区：开关 + 模型列表 + 下载 / 卸载）、基本信息（Base URL、API Key）、模型配置（模型、温度、最大长度），可一键测试连接；未配置时各 AI 入口统一弹窗引导 |
-| 端侧模型   | 目前支持 MNN-Pocket-0.3B（约 173 MB）：**模型资源不进 APK**，点「下载」从官方仓库（ModelScope / Hugging Face 的 MNN 镜像）拉取到应用私有目录，支持断点续传、取消与卸载；开关只有在模型下载完成后才能打开，打开后「基本信息」「模型」两段在线配置整段置灰；启用后一句话记账完全在本机解析、不联网（解析器为内置离线规则引擎，接入 MNN 运行库后可换成本机模型推理） |
-| 设置     | 页头只显示「设置」；分区「记账」按顺序包含账本管理、币种管理、账户管理、分类管理、标签管理；分区「其他」按顺序包含智能记账、数据管理、外观设置；「关于」包含开发者、版本、许可证、隐私说明与「支持我」（GitHub 项目页 + 简短介绍） |
-| 分类管理   | 支出 / 收入切换；两级分类树，父分类展开箭头向下、收起向右；右上角「新建父分类」，每行父分类左侧有 ＋ 直接加子分类；长按改名 / 换图标 / 排序 / 删除（有流水时三选：取消 / 标为未分类 / 迁移到其他分类）；默认五个父分类：餐饮、购物、娱乐、交通、其他                                                                                                                                                              |
-| 标签管理   | 标签列表（配色圆点 + 使用笔数）、新建 / 改名换色（8 色两行）、删除（解绑流水但保留流水）、标签详情                                                                                                                                                                                                                                             |
-| 预算     | 明细页右上角菜单进入；按账本 + 月份设置预算，可选「结余结转到下月」并自动叠加到下一月；汇总卡显示预算进度与结余口径；可删除某月预算                                                                                                                                                                                                                               |
-| 数据管理   | ① 账单导入 / 导出：导入 CSV（表头别名识别、UTF-8/GBK 自动判别、识别「账本」「币种」列、导入前预览与校验）、导出 CSV（UTF-8，日期时间按手机时区精确到秒，含币种列）；② 备份：全量备份 ZIP（所有账本、流水、分类、标签、预算、币种与设置打包）、全量恢复（覆盖全部数据含设置、AI 配置与对话）、定期备份（设定目录、周期天数与**备份数量**：默认保留 5 份，每次备份先按 `jseasycount-yyyyMMdd-HHmm.zip` 命名排序、删掉超出的旧包再存新包；保存前会先探一次目录能不能写，失败原因直接显示在弹窗里；另有「查看所有备份」可列出全部备份包并挑选任意一份恢复）；③ 其他：清空数据（红色、二次确认，币种与 AI 相关设置、对话一并清空） |
-| 外观     | 深色模式三档（跟随系统 / 浅色 / 深色）、字号四档、界面语言（跟随系统 / 简体中文 / English）；资源以英文为默认、中文为翻译                                                                                                                                                                                                                            |
-| 桌面快捷方式 | 长按图标：普通记账、一句话记账；一句话记账走独立入口，点开就直接弹窗，不加载主页，关掉弹窗即回到桌面；入口窗口自带一层不透明暗底，不会再闪出"黑底 + 上一次的旧弹窗"；两个入口图标风格统一（灰底 + 主题色内容）                                                                                                                                                                                                     |
-| 导航     | 底部胶囊导航浮在面板之上（不是把面板挡在上面），选中时同时圈住图标与文字；四项：明细、分析、AI、设置（圆润实心齿轮，与其余三项同粗细、同尺寸）                                                                                                                                                                                                                          |
-
-## 一句话记账与 AI 对话
-
-这两个功能共用同一套解析思路：端侧模型开着就在本机算，关着就走你自己填的在线接口。账目数据始终留在本机，在线模式下离开设备的只有你打的那一句话。
-
-### 一句话记账
-
-三个入口：明细页右下角的星形按钮、桌面长按图标选「一句话记账」、或者在 AI 对话里顺口说一句。输入「今天午饭花了 20 现金」，停顿一下即自动解析；结果固定为两行胶囊：第一行金额、账本、分类，第二行标签、日期、时间，没解析出来也显示默认值，弹窗尺寸不会随着解析忽大忽小。每颗胶囊都能点开直接改 —— 解析偏了不用重来；金额、币种、分类、时间都能就地调整，原文整句作为备注保存。
-
-「记账」按钮任何时候都能按：还没解析完就等后台解析回来再落库；成功、解析失败、保存失败各有一条 Toast 回报。桌面快捷方式走的是独立入口（一层不透明暗底 + 弹窗），关掉即回桌面，连点也不会叠出第二个。
-
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/03_quick.png"
-       width="320" alt="一句话记账">
-</p>
-
-
-### AI 对话
-
-底部第三个 Tab。在线模式走 OpenAI 兼容的 `/chat/completions`，模型手里有 13 个工具，能查汇总、查流水、记账、建分类、建标签、改预算、列账本/账户/标签/币种、跳转页面 —— 可操作的范围是整个应用，不局限当前账本。记账工具支持币种、时间与已有标签，金额按所选币种单位解析。
-
-开启端侧模型后同一页切换为「端侧模式」：标题栏标签跟着变，请求不出设备，断网可用。飞行模式下问「这个月花了多少」「预算还剩多少」、说一句「午饭 35 记在餐饮」都能正常应答并落库。右上角三点按钮直达「设置 → 其他 → 智能记账」，返回键回到对话页。
-
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/05_ai.png"
-       width="320" alt="AI 助手">
-</p>
-
-
-
-### 端侧模型 MNN-Pocket-0.3B
-
-智能记账页的第一分区就是它：一个总开关加一行模型（左名称与大小，右「下载」/「卸载」）。**模型资源不进 APK**，点下载才从官方仓库拉取（约 173 MB），支持断点续传与取消；没下完开关打不开。开关打开后，「基本信息」「模型」两段在线配置整段置灰 —— 既然不用在线模型，就不该还能改它。
-
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/06_ondevice.png"
-       width="320" alt="智能记账 · 端侧模型">
-</p>
-
+| 模块 | 说明 |
+| --- | --- |
+| 记账 | 类型、金额（支持 `12+3.5` 这类算式）、分类网格（默认 10 个支出父分类 / 5 个收入父分类，各带子分类）、账户、标签、时间精确到秒 |
+| 明细 | 按日分组、日小计、月汇总卡、预算进度、搜索、筛选、多选批量删除、点击进详情 |
+| 分析 | 月 / 年 / 全部 / 自定义周期，支出收入结余切换，分类占比环图 + 趋势柱图 |
+| AI 助手 | 底部第 3 个 Tab；OpenAI 兼容对话，可调用工具查汇总、查流水、记账、建分类标签、查改预算；标题栏显示「在线模型 / 本地规则」 |
+| 预算 | 总预算按周期滚动，首页显示进度与结余 |
+| 组织 | 账本、账户（现金 / 银行卡 / 信用卡…）、两级分类、标签，均可增删改排序 |
+| 数据 | 本地备份与恢复、定时备份、CSV 导入导出 |
+| 外观 | 深色 / 浅色 / 跟随系统、四档字号、中英双语 |
 
 ## 截图
 
-全部取自真机（OPPO Find x9spro / Android 16），浅色模式、标准字号、简体中文，已裁掉系统状态栏。
+深色 · 简体中文（首页、一句话记账、记一笔、分析、AI 助手、智能记账、设置、数据管理、分类、关于）：
 
+<table>
+<tr>
+<td><img src="shots/01_home.png" width="180"></td>
+<td><img src="shots/09_quick.png" width="180"></td>
+<td><img src="shots/10_record.png" width="180"></td>
+<td><img src="shots/02_insights.png" width="180"></td>
+</tr>
+<tr>
+<td><img src="shots/03_ai.png" width="180"></td>
+<td><img src="shots/05_ai_settings.png" width="180"></td>
+<td><img src="shots/04_settings.png" width="180"></td>
+<td><img src="shots/06_data.png" width="180"></td>
+</tr>
+<tr>
+<td><img src="shots/07_categories.png" width="180"></td>
+<td><img src="shots/08_about.png" width="180"></td>
+<td></td>
+<td></td>
+</tr>
+</table>
 
+浅色 · English：
 
-| 明细（未来流水压暗）                                                                                    | 记账                                                                                              | 分析                                                                                                |
-| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| ![明细](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/01_home.png) | ![记账](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/02_record.png) | ![分析](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/04_insights.png) |
-
-第一张里 12 月 16 日与 12 月 9 日两条未来流水整行压暗，今天（12 月 8 日）及以前保持正常亮度，点击、编辑、删除都不受影响。
-
-
-
-| 设置                                                                                                | 数据管理                                                                                            | 定期备份                                                                                              |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| ![设置](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/07_settings.png) | ![数据管理](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/08_data.png) | ![定期备份](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/09_backup.png) |
-
-
-
-| 分类管理                                                                                                  | 外观设置                                                                                                  | 流水编辑（历史截图）                                                                                              |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| ![分类管理](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/10_categories.png) | ![外观设置](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/11_appearance.png) | ![流水详情](https://raw.githubusercontent.com/noname-jiang/JsEasyCount/main/shots/v1.1/12_detail.png) |
-
-流水编辑的交互在 V1.2.5 起改为：点明细任意一行直接复用普通记账页，日期、时间、分类、币种、账户、标签与备注都在同一页修改，不再单独打开「流水详情」。上表最后一张是 V1.1 的历史截图，仅用于对照。
-
-## 构建
-
-前置：JDK 17+（Android Studio 自带 JBR 即可）、Android SDK Platform 37。
-
-
-
-```
-# 必须在当前会话显式指定 JAVA_HOME，否则 gradle 报 "JAVA_HOME is not set"
-$env:JAVA_HOME = "D:\Program Files\Android Studio\jbr"
-
-./gradlew.bat assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
-./gradlew.bat assembleRelease   # app/build/outputs/apk/release/app-release.apk（已签名）
-./gradlew.bat lint              # 静态检查（发布构建不跑 lintVital，见 build.gradle.kts 注释）
-```
-
-`local.properties` 里的 `sdk.dir` 指向本机 SDK；换机时改这一行即可。首次构建需联网拉取 Room / AppCompat（Room 只在 Google Maven 提供）。签名参数从根目录 `keystore.properties` 读取，缺失时 release 退回 debug 签名，因此 clone 后不改任何配置也能编译出可安装的包。
-
-装机小贴士：ColorOS 下直接 `adb install` 会弹确认页，改用下面的方式可静默安装。
-
-
-
-```
-adb push app\build\outputs\apk\release\app-release.apk /data/local/tmp/app.apk
-adb shell "pm install -r -t /data/local/tmp/app.apk"
-```
+<img src="shots/11_home_en_light.png" width="260" alt="Home (light, English)">
 
 ## 代码结构
 
-
+`app/src/main/java/com/jseasycount/`
 
 ```
-com.jseasycount
-├── App.java                     启动装配：数据库、种子数据、语言与外观初始化
-├── domain/                      纯逻辑：Money（分/元）、Period（账期）、AmountExpression（键盘求值）、AccountTypes
-├── data/
-│   ├── entity/                  Ledger、Account、Category、TransactionEntity、Tag、TransactionTag、Budget
-│   ├── dao/                     LedgerDao、AccountDao、CategoryDao、TransactionDao、TagDao、BudgetDao
-│   ├── model/                   TxRow、SummaryRow、CategoryTotal、BucketRow、BucketPoint、CatNode、InsightsData、BudgetState 等查询投影
-│   ├── db/AppDatabase.java      Room 数据库（version 4，schema 输出到 app/schemas）
-│   ├── repo/                    Transaction / Stats / Category / Account / Ledger / Tag / Budget 仓库
-│   ├── SeedData.java            默认分类与账户种子
-│   └── DataReset.java           清空数据（数据表 + 偏好 + AI 对话）
-├── ui/
-│   ├── MainActivity + UiState + UiKit + BaseActivity   壳、当前账本、刷新信号、通用视图构造与配色（Toast 也统一在 UiKit）
-│   ├── widget/                  PillNavBar（自绘胶囊导航）、MaxHeightScrollView、TimeSecondPickerDialog（秒级时间选择）
-│   ├── home/                    明细页：Fragment + ViewModel + Adapter + 筛选面板 + 预算/月份弹窗
-│   ├── record/                  记账页：金额键盘、分类网格、标签选择、CategoryPickerDialog（父分类展开选子分类）
-│   ├── insights/                分析页：BarChartView / DonutChartView 自绘图表
-│   ├── ai/                      智能记账配置、一句话记账（QuickRecordDialog + 独立入口 QuickRecordActivity，不透明暗底）、AI 助手对话
-│   ├── search/                  搜索
-│   ├── currency/                币种管理、币种单选弹窗
-│   ├── ledger/ account/         账本管理、账户管理
-│   ├── category/ tag/           分类管理（两级树、排序、删除迁移）、标签管理
-│   ├── data/                    数据管理、CSV 导入
-│   └── settings/                设置页（SettingsFragment）、外观设置
-├── ai/                          AiConfig（配置与密钥）、AiClient（OpenAI 兼容 HTTP）、
-│                                AiAgent/AiTools（13 个工具）、QuickRecordService（一句话解析）、
-│                                OnDeviceModel + OnDeviceDownloader（端侧模型状态/单例下载器）、
-│                                LocalQuickParser（一句话离线解析）、LocalAgent（对话离线规则引擎）、
-│                                OnDeviceModelPanel（端侧分区 UI）、AiChatStore（对话持久化）
-├── export/                      FullBackup（全量 ZIP 打包/恢复）、CsvWriter、PeriodicBackup + BackupAlarmReceiver
-├── importx/CsvParser            CSV 解析 + 文本解码（UTF-8/GBK）+ 导入行模型，集中在一个文件
-└── util/                        Prefs（偏好）、L10n（中英切换）、Dates（日期格式与解析）、AppExecutors（磁盘/查询双线程池）
+ai/       AiClient · AiTools · AiAgent · AiConfig · LocalAgent · LocalQuickParser · QuickRecordService
+data/     entity · dao · repo · db · model（查询结果行）
+domain/   Money · AmountExpression · Period · Currencies · AccountTypes
+export/   FullBackup · CsvWriter · PeriodicBackup
+importx/  CsvParser
+ui/       home · record · insights · ai · search · settings · data · category · tag · account · currency · ledger · widget
+util/     Prefs · Dates · L10n · AppExecutors
 ```
 
-数据流：UI → Repository → Room（LiveData / 同步查询）→ 写入后 `UiState.bumpData()` 发信号 → 各页观察者重查。所有数据库访问都在 `AppExecutors` 的后台线程执行，主线程只做渲染。一次性弹窗与编辑器（分类、标签、预算、月份、AI 引导）就近放在各自的宿主类里，不再单独占文件。
+依赖只有五项：appcompat、recyclerview、lifecycle（livedata / viewmodel）、room；测试用 junit。
 
-## 数据约定
+预设分类、账户、账本带 `seedKey`（值等于文案资源名，如 `cat_dining`），每次启动按当前语言同步名称，因此同一份数据在中英文界面下各显示各的文案；用户自建项 `seedKey` 为空，永不被翻译。
 
+## 构建
 
+```bash
+./gradlew :app:assembleDebug          # 调试包
+./gradlew :app:assembleRelease        # 签名包（读取 keystore.properties）
+./gradlew :app:testDebugUnitTest      # 48 个 JVM 单测
+./gradlew :app:lintRelease            # 静态检查
+```
 
-* **金额一律用&#x20;**`long`**&#x20;分**存储与计算，只在格式化边界转 `BigDecimal`；`Money.parse / format / signed` 是唯一出入口。
+## 验证
 
-* 账期统一半开区间 `[start, end)`，支持自定义月起始日（1–28），集中在 `Period`。
+每次发包前的最小回归（真机 1216×2640 / 560dpi，深色 + 简体中文，再切一次 English）：
 
-* 统计口径：剔除 `excludeFromStats = 1` 的流水与 `transfer` 类型；平均分母按账期天数（年视图固定 12、全部视图取系列长度）。
+1. 首页：切月份；长按进多选，勾 3 条标题显示「3 selected」，取消到 0 条自动退出。
+2. 一句话记账：输入「今天午饭花了 20 现金」，取出金额 20 / 现金 / 今天，原句存为备注。
+3. 本地规则解析开着、飞行模式下同一句话仍能出草稿。
+4. 搜索：关键词 280ms 防抖；筛选选「支出」后结果金额全为负，返回首页状态不变。
+5. 数据：导入 2000 行 CSV，日分组与小计正确，账户余额与 CSV 汇总一致。
+6. 外观：深色下箭头与分隔线可见；字号 1.30 时分析页轴标签随 sp 放大；切 English 后设置页、AI 报错、空态无中文残留，预设分类/账户/账本同步变成 Dining / Cash / Daily ledger。
 
-* 预算：`base`（本月设定）+ `carryIn`（上月结转，按开关累积）= `total`；`remaining = total - used`，超额时显示超出金额。
+- 单测 48 项：`Money 9 / AmountExpression 7 / Period 10 / Currencies 9 / CsvParser 13`，命令 `./gradlew :app:testDebugUnitTest`。
+- lint 基线 68 项、0 error。其中 `ContentDescription ×12`（`contentDescription` 写在样式里，lint 不解析样式）、`PluralsCandidate ×20`（多数是百分比、时间的误报）、`SetTextI18n ×7`、`RtlSymmetry`、`UselessParent` 等已判定不必处理，动手前先确认为新问题。
+- 已知限制：筛选面板无下滑关闭手势（点遮罩、返回键、Apply/Reset 仍可关）；本地规则解析是确定性规则引擎，不加载任何模型权重。
 
-* 备份：ZIP 里的 `backup.json` 包含全部数据表与偏好设置（含 AI 配置与对话）；全量恢复是**覆盖**式，CSV 导入是**追加**式，两者不混用。
+## 开发术语表（中英对照）
 
-## 实现取舍
+给人和 AI 共用同一套叫法：**英文贴近代码里的标识符**，方便按名字检索；中文是英文的映射，AI 用中文检索不到时，用这张表换成英文再搜。
 
+| 中文 | English | 代码里的位置 |
+| --- | --- | --- |
+| 账本 | Ledger | `Ledger` · `LedgerRepository` · `LedgerManageActivity` |
+| 流水 / 交易 | Transaction | `TransactionEntity` · `TransactionRepository` · `TransactionDao` |
+| 分类 / 子分类 | Category / Subcategory | `Category` · `CategoryRepository` · `CategoryGridAdapter` |
+| 账户 | Account | `Account` · `AccountRepository` · `AccountManageActivity` |
+| 标签 | Tag | `Tag` · `TagRepository` · `TagManageActivity` · `TagDetailActivity` |
+| 预算 | Budget | `Budget` · `BudgetRepository` · `BudgetStripView` |
+| 币种 | Currency | `Currency` · `Currencies` · `CurrencyRepository` |
+| 周期 | Period | `Period` · `HomeQuery` |
+| 金额 / 分 | Money / cents | `Money`（一律以分为单位存 `long`） |
+| 算式输入 | Amount expression | `AmountExpression` |
+| 一句话记账 | Quick record | `QuickRecordService` · `QuickRecordDialog` · `QuickRecordActivity` |
+| 本地规则解析 | Local rule parsing | `LocalQuickParser` · `OfflineParsePanel` |
+| 在线模型 | Online model | `AiClient` · `AiConfig` |
+| AI 助手 | AI assistant | `AssistantFragment` · `AiAgent` · `AiTools` |
+| 明细 / 流水列表 | Records | `HomeFragment` · `JournalAdapter` |
+| 汇总 | Summary | `SummaryRow` · `HomeViewModel` |
+| 分析 | Insights | `InsightsFragment` · `InsightsData` |
+| 筛选面板 | Filter sheet | `FilterSheet` · `HomeQuery` |
+| 多选态 | Selection mode | `JournalAdapter`（`setSelectionMode`） |
+| 数据管理 | Data management | `DataManagementActivity` · `FullBackup` |
+| CSV 导入导出 | CSV import / export | `CsvParser` · `CsvWriter` · `ImportActivity` |
+| 定时备份 | Periodic backup | `PeriodicBackup` · `BackupAlarmReceiver` |
+| 外观设置 | Appearance | `AppearanceActivity` · `Prefs` |
+| 通用控件 | UI kit | `UiKit`（row / column / title / body / dp） |
+| 顶部栏 | Top bar | `Widget.Js.TopBar`（样式） |
+| 胶囊导航 | Pill nav bar | `PillNavBar` |
+| 环图 / 柱图 | Donut / bar chart | `DonutChartView` · `BarChartView` |
+| 文案 / 多语言 | Strings / L10n | `L10n` · `values/strings.xml` · `values-zh/strings.xml` |
 
+## 许可
 
-1. 底部导航四项（明细 / 分析 / AI / 设置），记账改为右下 FAB 进入全屏编辑页；明细页两个圆形入口等大，图标沿用桌面快捷方式的设计。
-
-2. 数据库结构自行设计，不做旧数据迁移；数据交换只走 CSV / ZIP。
-
-3. 图表用自绘 View，不引入第三方图表库；主题色固定为琥珀金，不提供换色。
-
-4. CSV 导入不做去重，重复导入会产生重复流水（页面已明示）；导入的「转账」行按支出落库。
-
-5. AI 只走 OpenAI 兼容 `/chat/completions`，不含流式输出、语音与图片输入；服务商不做预设，全部由用户填写。
-
-6. 定期备份用 AlarmManager（不引入 work-runtime），周期以「天」为单位，写入用户经 SAF 选定的目录。
-
-7. 一句话记账的透明窗口依赖 `android:windowShowWallpaper`：只有让系统保留壁纸层，弹窗底下才不会是黑的。冷启动最初约 1 秒仍由系统启动动画接管，这一段应用改不了；不为此去申请读壁纸权限（Android 13+ 需要相册权限，代价不划算）。
-
-8. 端侧模型目前只做到「下载管理 + 内置规则引擎」：模型文件按官方仓库清单下载、校验、落盘，对话与一句话解析走本机规则（意图映射到 `AiTools`，含自写四则运算解析器），**尚未加载 0.3B 权重做推理**；接入 MNN 运行库后可直接替换这一层，接口已按「`OnDeviceModel.ready()` 为真就走本机」预留。
-
-9. 四个主页面共用同一 Fragment 实例（`hide/show`，不 `replace` 重建），多入口跳转后返回键一次即可退出，不会出现「连按多次才退出」。
-
-10. V1.0 / V1.1 / V1.2.5 均不附带自动化测试工程：单元测试与 instrumentation 测试已从源码树移除，功能验收全部在真机手工完成（记录见 VERIFICATION.md）。
-
-## 验证状态
-
-V1.4.0：48 项 JVM 单测全绿，`assembleRelease` 与 `lintRelease` 通过；模拟器逐页复测首页多选/搜索筛选/CSV 导入 2000 条/深色/大字号/中英文切换。细节见 [VERIFICATION.md](VERIFICATION.md)。
-
-V1.2.5：`compileReleaseJavaWithJavac`、`lintDebug`、`assembleRelease` 通过；签名 release 包覆盖安装到同一台真机（OPPO PME110 / Android 16，API 37，`firstInstallTime` 仍为 2026-12-07，首页支出仍为 `¥314.13`，数据无损）。真机验证：日期改到 12 月 16 日、时间改到 01:55:25 均正确显示；父分类选中后再点一次进入子分类，取消后下一次点击仍一次打开；一句话记账能识别 `$` 币种与 `20:30` 时间。上述测试均为编辑后退出、不保存，没有新增或改动流水。
-
-V1.1：`assembleRelease` 通过（R8 全量压缩），签名 release 包以覆盖安装方式装回同一台真机（OPPO PME110 / Android 16，API 37，`firstInstallTime` 未变，数据无损）后逐项核验 —— 端侧模型下载与卸载、开关置灰联动、飞行模式下 AI 对话与一句话记账、设置页改名与图标、明细三点菜单、AI 页三点直达、未来流水置灰、备份数量、快捷方式透明背景、多入口返回栈。V1.0 的历史验收项（记账闭环、两级分类、标签、预算与结转、全量备份恢复、CSV 导入导出、清空数据）一并复测通过。细节见 [VERIFICATION.md](VERIFICATION.md)。
-
-已知限制：定期备份的「超出数量自动删除旧包」逻辑只做了代码走查与空目录场景验证，未在设备上真删过历史备份包（避免动到用户的真实备份）。
-
-## 文档
-
-
-
-* [VERIFICATION.md](VERIFICATION.md) —— 验证基线：构建命令、单测清单、包体与 lint 现状、冒烟路径
-
-* [LICENSE](LICENSE) —— MIT 许可全文
-
-  
+MIT License，见 `LICENSE`。

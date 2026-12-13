@@ -34,6 +34,12 @@ public class Category {
 
     public int level = 1;
 
+    /**
+     * 预设项的语言无关身份（值等于文案资源名，如 {@code cat_dining}）。
+     * 每次启动按当前语言把预设项改写成对应文案；用户自建分类为 null，永不被翻译。
+     */
+    public String seedKey;
+
     public Category() {
     }
 
