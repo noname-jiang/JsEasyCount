@@ -16,7 +16,9 @@ import com.jseasycount.domain.Period;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * 语言与文案：中英文双语文案 + 本地化日期格式。
@@ -126,8 +128,25 @@ public final class L10n {
         return context == null ? "" : context.getString(resId);
     }
 
+    /**
+     * 日期格式器按「模式 + 语言」缓存到线程内：列表每行都要格式化日期与时间，
+     * 每次 new SimpleDateFormat 在长列表滚动时是明显开销；SimpleDateFormat 非线程安全，
+     * 因此按线程各存一份。
+     */
+    private static final ThreadLocal<Map<String, SimpleDateFormat>> FORMATS =
+            ThreadLocal.withInitial(HashMap::new);
+
     private static String format(int patternRes, long time) {
-        return new SimpleDateFormat(pattern(patternRes), locale()).format(new Date(time));
+        String text = pattern(patternRes);
+        Locale current = locale();
+        String key = text + '@' + current.toLanguageTag();
+        Map<String, SimpleDateFormat> cache = FORMATS.get();
+        SimpleDateFormat format = cache.get(key);
+        if (format == null) {
+            format = new SimpleDateFormat(text, current);
+            cache.put(key, format);
+        }
+        return format.format(new Date(time));
     }
 
     /** 2026年12月 / December 2026 */

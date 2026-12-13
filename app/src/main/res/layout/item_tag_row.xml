@@ -1,15 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="14dp"
-    android:paddingTop="14dp"
-    android:paddingEnd="8dp"
-    android:paddingBottom="14dp">
+    style="@style/Widget.Js.Row">
 
     <View
         android:id="@+id/dot"
@@ -29,23 +21,22 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp" />
+            android:textAppearance="@style/TextAppearance.Js.RowTitle" />
 
         <TextView
             android:id="@+id/subtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/text_hint"
-            android:textSize="11sp" />
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Js.RowSubtitle" />
     </LinearLayout>
 
     <ImageView
-        android:layout_width="18dp"
-        android:layout_height="18dp"
-        android:contentDescription="@string/more"
+        android:layout_width="@dimen/icon_small"
+        android:layout_height="@dimen/icon_small"
+        android:contentDescription="@null"
         android:src="@drawable/ic_chevron_right"
         app:tint="@color/text_hint" />
-
 </LinearLayout>

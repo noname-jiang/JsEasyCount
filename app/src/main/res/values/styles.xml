@@ -43,6 +43,19 @@
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
+    <!-- 设置/管理页的列表行：统一内边距与点击反馈，行内标题副标题走上面两档字号 -->
+    <style name="Widget.Js.Row" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:paddingStart">@dimen/page_margin</item>
+        <item name="android:paddingTop">@dimen/space_14</item>
+        <item name="android:paddingEnd">@dimen/space_12</item>
+        <item name="android:paddingBottom">@dimen/space_14</item>
+    </style>
+
     <!-- 返回顶栏：12 个二级页共用，标题居中、返回键 44dp、右侧动作与标题同基线 -->
     <style name="Widget.Js.TopBar" parent="">
         <item name="android:layout_width">match_parent</item>
@@ -99,6 +112,8 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:gravity">center</item>
+        <item name="android:paddingStart">@dimen/empty_side_padding</item>
+        <item name="android:paddingEnd">@dimen/empty_side_padding</item>
         <item name="android:paddingTop">@dimen/empty_top_padding</item>
         <item name="android:textColor">@color/text_hint</item>
         <item name="android:textSize">13sp</item>

@@ -23,4 +23,7 @@
     <!-- 空列表提示与内容顶部的距离 -->
     <dimen name="empty_top_padding">48dp</dimen>
 
+    <!-- 空态文案左右留白：长句换行时不贴屏幕边 -->
+    <dimen name="empty_side_padding">32dp</dimen>
+
 </resources>
