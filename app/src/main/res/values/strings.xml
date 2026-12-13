@@ -513,4 +513,22 @@
     <plurals name="record_count_plural">
         <item quantity="one">%1$d record</item>
         <item quantity="other">%1$d records</item>
-    </plurals></resources>
+    </plurals>    <!-- AI 请求错误 -->
+    <string name="ai_err_request_build">Request build failed: %1$s</string>
+    <string name="ai_err_bad_url">Cannot resolve the endpoint, check network or Base URL</string>
+    <string name="ai_err_timeout">Request timed out, check network and retry</string>
+    <string name="ai_err_network">Network request failed: %1$s</string>
+    <string name="ai_err_parse">Failed to parse the response: %1$s</string>
+    <string name="ai_err_service">Service returned an error: %1$s</string>
+    <string name="ai_err_empty">Service returned no content</string>
+    <string name="ai_err_empty_body">Service returned an empty body</string>
+    <string name="ai_err_400">Request rejected (400), check the model name</string>
+    <string name="ai_err_401">API key invalid or expired (401)</string>
+    <string name="ai_err_402">Insufficient balance (402)</string>
+    <string name="ai_err_403">No permission (403), check the key and model</string>
+    <string name="ai_err_404">Endpoint or model not found (404), check Base URL</string>
+    <string name="ai_err_429">Too many requests (429), try again later</string>
+    <string name="ai_err_5xx">Provider temporarily unavailable (%1$d), try again later</string>
+    <string name="ai_err_generic">Request failed (%1$d)</string>
+    <string name="ai_err_with_detail">%1$s: %2$s</string>
+</resources>

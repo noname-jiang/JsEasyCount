@@ -509,4 +509,22 @@
     <string name="restart_now">重启</string>
     <plurals name="record_count_plural">
         <item quantity="other">%1$d 笔</item>
-    </plurals></resources>
+    </plurals>    <!-- AI 请求错误 -->
+    <string name="ai_err_request_build">请求参数构造失败：%1$s</string>
+    <string name="ai_err_bad_url">无法解析接口地址，请检查网络或 Base URL</string>
+    <string name="ai_err_timeout">请求超时，请检查网络后重试</string>
+    <string name="ai_err_network">网络请求失败：%1$s</string>
+    <string name="ai_err_parse">返回内容解析失败：%1$s</string>
+    <string name="ai_err_service">服务返回异常：%1$s</string>
+    <string name="ai_err_empty">服务没有返回内容</string>
+    <string name="ai_err_empty_body">服务返回内容为空</string>
+    <string name="ai_err_400">请求被拒绝（400），请检查模型名称</string>
+    <string name="ai_err_401">API Key 无效或已过期（401）</string>
+    <string name="ai_err_402">账户余额不足（402）</string>
+    <string name="ai_err_403">没有访问权限（403），请确认 Key 与模型</string>
+    <string name="ai_err_404">接口地址或模型不存在（404），请检查 Base URL</string>
+    <string name="ai_err_429">请求过于频繁或超出额度（429），请稍后再试</string>
+    <string name="ai_err_5xx">服务商暂时不可用（%1$d），请稍后再试</string>
+    <string name="ai_err_generic">请求失败（%1$d）</string>
+    <string name="ai_err_with_detail">%1$s：%2$s</string>
+</resources>
