@@ -44,7 +44,7 @@
                 android:paddingStart="4dp"
                 android:paddingTop="4dp"
                 android:paddingBottom="8dp"
-                android:text="@string/ondevice_section"
+                android:text="@string/offline_section"
                 android:textColor="@color/text_hint"
                 android:textSize="12sp" />
 
@@ -61,7 +61,7 @@
                 android:layout_height="wrap_content"
                 android:paddingStart="4dp"
                 android:paddingTop="10dp"
-                android:text="@string/ondevice_online_off"
+                android:text="@string/offline_online_off"
                 android:textColor="@color/text_hint"
                 android:textSize="11sp"
                 android:visibility="gone" />

@@ -20,7 +20,8 @@ import androidx.annotation.Nullable;
 import com.jseasycount.R;
 import com.jseasycount.ai.AiClient;
 import com.jseasycount.ai.AiConfig;
-import com.jseasycount.ai.OnDeviceModel;
+
+
 import com.jseasycount.databinding.ActivityAiSettingsBinding;
 import com.jseasycount.ui.BaseActivity;
 import com.jseasycount.ui.UiKit;
@@ -45,7 +46,7 @@ public class AiSettingsActivity extends BaseActivity {
 
     private boolean keyVisible;
 
-    private OnDeviceModelPanel devicePanel;
+    private OfflineParsePanel devicePanel;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -59,7 +60,7 @@ public class AiSettingsActivity extends BaseActivity {
         binding.btnTest.setOnClickListener(v -> testConnection());
         binding.btnToggleKey.setOnClickListener(v -> toggleKey());
 
-        devicePanel = new OnDeviceModelPanel(this, binding.deviceSection, this::applyOnlineState);
+        devicePanel = new OfflineParsePanel(this, binding.deviceSection, this::applyOnlineState);
         devicePanel.render();
 
         load();
@@ -71,7 +72,7 @@ public class AiSettingsActivity extends BaseActivity {
      * 直接整段置灰并禁用输入，明确告诉用户当前不生效。
      */
     private void applyOnlineState() {
-        boolean onDevice = OnDeviceModel.isEnabled(this);
+        boolean onDevice = Prefs.get(this).onDeviceEnabled();
         binding.onlineOffHint.setVisibility(onDevice ? View.VISIBLE : View.GONE);
         setSectionEnabled(binding.basicSection, !onDevice);
         setSectionEnabled(binding.modelSection, !onDevice);
@@ -101,7 +102,6 @@ public class AiSettingsActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         if (devicePanel != null) {
-            devicePanel.release();
         }
         super.onDestroy();
     }
@@ -221,7 +221,7 @@ public class AiSettingsActivity extends BaseActivity {
     /** 已配置返回 true；未配置时弹窗引导到本页设置，调用方直接 return 即可 */
     public static boolean ensure(Activity activity) {
         // 端侧模型已就绪时用不到在线接口，不需要再拦用户去填 Key
-        if (OnDeviceModel.ready(activity) || AiConfig.load(activity).configured()) {
+        if (Prefs.get(activity).onDeviceEnabled() || AiConfig.load(activity).configured()) {
             return true;
         }
         new AlertDialog.Builder(activity)

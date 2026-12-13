@@ -24,12 +24,14 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.jseasycount.util.Prefs;
 import com.jseasycount.R;
 import com.jseasycount.ai.AiAgent;
 import com.jseasycount.ai.AiChatStore;
 import com.jseasycount.ai.AiClient;
 import com.jseasycount.ai.LocalAgent;
-import com.jseasycount.ai.OnDeviceModel;
+
+
 import com.jseasycount.databinding.FragmentAssistantBinding;
 import com.jseasycount.ui.UiState;
 import com.jseasycount.util.AppExecutors;
@@ -124,8 +126,8 @@ public class AssistantFragment extends Fragment {
         if (binding == null) {
             return;
         }
-        boolean local = OnDeviceModel.ready(requireContext());
-        binding.modeTag.setText(local ? R.string.ai_mode_ondevice : R.string.ai_mode_online);
+        boolean local = Prefs.get(requireContext()).onDeviceEnabled();
+        binding.modeTag.setText(local ? R.string.ai_mode_offline : R.string.ai_mode_online);
         binding.modeTag.setVisibility(View.VISIBLE);
     }
 
@@ -169,7 +171,7 @@ public class AssistantFragment extends Fragment {
         running = true;
         setBusy(true);
         // 端侧模型就绪时整轮对话都在本机跑，不产生网络请求；否则照旧走在线接口
-        final boolean local = OnDeviceModel.ready(requireContext());
+        final boolean local = Prefs.get(requireContext()).onDeviceEnabled();
         final android.content.Context host = requireContext().getApplicationContext();
         AppExecutors.get().disk().execute(() -> {
             String answer;

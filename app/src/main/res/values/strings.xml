@@ -382,23 +382,11 @@
     <string name="ai_go_settings">Configure</string>
 
     <!-- On-device model -->
-    <string name="ondevice_section">On-device model</string>
-    <string name="ondevice_switch_title">On-device model</string>
-    <string name="ondevice_switch_sub">Parsed on this device — no network, nothing uploaded</string>
-    <string name="ondevice_need_download">Download the model before turning this on</string>
-    <string name="ondevice_installed">Downloaded, works offline</string>
-    <string name="ondevice_not_installed">Not downloaded</string>
-    <string name="ondevice_download">Download</string>
-    <string name="ondevice_downloading">Downloading %1$d%%</string>
-    <string name="ondevice_uninstall">Remove</string>
-    <string name="ondevice_uninstall_title">Remove the on-device model?</string>
-    <string name="ondevice_uninstall_msg">One-sentence entry goes back to your online endpoint; download again to use it offline.</string>
-    <string name="ondevice_uninstall_done">On-device model removed</string>
-    <string name="ondevice_download_done">Model downloaded — offline entry is ready</string>
-    <string name="ondevice_download_failed">Download failed: %1$s</string>
-    <string name="ondevice_download_canceled">Download canceled</string>
-    <string name="ondevice_online_off">On-device model is on — the endpoint and model settings below are inactive</string>
-    <string name="ondevice_note">· The model is not bundled in the APK; tap “Download” to fetch it from the official repository.\n· Once downloaded, one-sentence entry works fully offline.\n· Only MNN-Pocket-0.3B (~173 MB) is supported for now; it stays in app-private storage and is removed with the app.</string>
+    <string name="offline_section">Offline parsing</string>
+    <string name="offline_title">Offline parsing</string>
+    <string name="offline_sub">Parsed on this device by rules — no network, nothing uploaded</string>
+    <string name="offline_note">· Amount, time and category are parsed on this device — no model download needed.\n· Turn this off to use the endpoint below.</string>
+    <string name="offline_online_off">Offline parsing is on — the endpoint and model settings below are inactive</string>
 
     <string name="time_picker_title">Edit time</string>
     <string name="quick_record_currency">Currency</string>
@@ -436,7 +424,7 @@
     <string name="ai_tool_running">Running %1$s…</string>
     <string name="ai_clear">Clear chat</string>
     <string name="ai_mode_online">Online model</string>
-    <string name="ai_mode_ondevice">On-device</string>
+    <string name="ai_mode_offline">Offline</string>
     <string name="ai_suggestion_1">How much did I spend this month?</string>
     <string name="ai_suggestion_2">Add lunch 35 to Food</string>
     <string name="ai_suggestion_3">How much budget is left?</string>
