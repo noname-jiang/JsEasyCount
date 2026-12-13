@@ -20,8 +20,24 @@
 
 * 依赖：appcompat 1.7.0、material 1.12.0、recyclerview 1.3.2、lifecycle 2.8.7、room 2.8.5；无 work-runtime（定期备份用 AlarmManager）
 
-* 规模：102 个 Java 文件约 15.6k 行、40 个布局、33 个 drawable、456 条中英字符串（每个 key 中英各一份）
+* 规模：103 个 Java 文件约 19.2k 行、41 个布局、35 个 drawable、479 条中英字符串（每个 key 中英各一份）
 
+## V1.4.0 更新
+
+这一版不动功能，只做「全应用长得一样、代码更少、包更小」：统一顶栏/卡片/菜单行/空态四种骨架，去掉重复的底色与自造尺寸，列表改局部刷新，包体缩了两成。
+
+| 类别 | 变化 |
+| --- | --- |
+| 设计令牌 | 抽出 `space_2/4/6/10/12/14/18`、`page_margin`、`card_radius`、`touch_target`、`icon_small`，全部布局改用令牌；删掉 8 个无人使用的自造 dimens |
+| 组件复用 | 新增 `Widget.Js.TopBar` 系列、`Widget.Js.Empty`、`Widget.Js.PageHeader`、`item_menu_row`、`item_category_row`、`TextAppearance.Js.*`；17 个根布局去掉重复底色，标签/分类/搜索/数据管理等页共用同一套标题与空态 |
+| 搜索 | 输入改 280ms 防抖；筛选面板直接复用首页 `FilterSheet`，类型/账户/分类/标签条件与首页一致 |
+| 图表 | 坐标轴与图例字号由 dp 改 sp，跟随系统字号缩放 |
+| 导入与预算 | CSV 导入合并为单个事务（2000 行 2.6s → 1.9s）；预算结转改为一次读全表后按链回算，去掉了递归版本 |
+| 汇总口径 | 账户余额改为单条 SQL 聚合（`UNION ALL` 求和），不再 Java 侧逐条累加；AI 账户余额同样聚合 |
+| 列表刷新 | 记账列表的隐藏金额/切币种/进出多选改为范围刷新，勾选单条只重绑该行；多选标题实时同步，选中数归零自动退出 |
+| 中英一致 | AI 请求错误文案（超时、401/402/429 等 16 条）接入字符串资源，英文界面不再冒中文 |
+| 包体 | 关闭 v1 签名（minSdk 26 起系统均支持 v2/v3）+ 只保留 zh/en 资源：release 3,386,974 → 2,678,163 字节（−20.9%），`resources.arsc` 1,235,548 → 607,724 |
+| 静态检查 | lint 142 → 93，无 error；`UseAppTint`/`SmallSp`/`ClickableViewAccessibility` 等 5 类清零 |
 ## V1.3.0 更新
 
 这一版修掉「备份失败了没人知道」和「卡片高度随月份抽搐」两件事：定期备份失败会在弹窗里写明原因并按退避重试，备份包可以直接在应用里翻出来恢复；明细页汇总卡片改成固定高度，预算条重画成一条胶囊轨道。
@@ -322,6 +338,8 @@ com.jseasycount
 
 ## 验证状态
 
+V1.4.0：48 项 JVM 单测全绿，`assembleRelease` 与 `lintRelease` 通过；模拟器逐页复测首页多选/搜索筛选/CSV 导入 2000 条/深色/大字号/中英文切换。细节见 [VERIFICATION.md](VERIFICATION.md)。
+
 V1.2.5：`compileReleaseJavaWithJavac`、`lintDebug`、`assembleRelease` 通过；签名 release 包覆盖安装到同一台真机（OPPO PME110 / Android 16，API 37，`firstInstallTime` 仍为 2026-12-07，首页支出仍为 `¥314.13`，数据无损）。真机验证：日期改到 12 月 16 日、时间改到 01:55:25 均正确显示；父分类选中后再点一次进入子分类，取消后下一次点击仍一次打开；一句话记账能识别 `$` 币种与 `20:30` 时间。上述测试均为编辑后退出、不保存，没有新增或改动流水。
 
 V1.1：`assembleRelease` 通过（R8 全量压缩），签名 release 包以覆盖安装方式装回同一台真机（OPPO PME110 / Android 16，API 37，`firstInstallTime` 未变，数据无损）后逐项核验 —— 端侧模型下载与卸载、开关置灰联动、飞行模式下 AI 对话与一句话记账、设置页改名与图标、明细三点菜单、AI 页三点直达、未来流水置灰、备份数量、快捷方式透明背景、多入口返回栈。V1.0 的历史验收项（记账闭环、两级分类、标签、预算与结转、全量备份恢复、CSV 导入导出、清空数据）一并复测通过。细节见 [VERIFICATION.md](VERIFICATION.md)。
@@ -332,7 +350,7 @@ V1.1：`assembleRelease` 通过（R8 全量压缩），签名 release 包以覆�
 
 
 
-* [VERIFICATION.md](VERIFICATION.md) —— 逐批改动、真机验证记录、踩坑与取舍
+* [VERIFICATION.md](VERIFICATION.md) —— 验证基线：构建命令、单测清单、包体与 lint 现状、冒烟路径
 
 * [LICENSE](LICENSE) —— MIT 许可全文
 
