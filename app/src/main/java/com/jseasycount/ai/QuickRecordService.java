@@ -73,6 +73,9 @@ public final class QuickRecordService {
 
         public String categoryName = "";
 
+        /** 带父级的展示名：餐饮-午餐，顶层分类就是分类名 */
+        public String categoryPath = "";
+
         public long ledgerId;
 
         public String ledgerName = "";
@@ -229,6 +232,7 @@ public final class QuickRecordService {
         if (category != null) {
             draft.categoryId = category.id;
             draft.categoryName = category.name;
+            draft.categoryPath = pathOf(category);
         }
 
         Account account = resolveAccount(object.optString("account", ""));
@@ -258,6 +262,18 @@ public final class QuickRecordService {
     }
 
     // ---- 名称匹配（模型不返回 id，只返回名字） ----
+
+    /** 带父级的展示名：餐饮-午餐；顶层分类直接就是分类名 */
+    private String pathOf(Category category) {
+        if (category == null) {
+            return "";
+        }
+        if (category.parentId == null) {
+            return category.name;
+        }
+        Category parent = categoryRepo.byId(category.parentId);
+        return parent == null ? category.name : parent.name + "-" + category.name;
+    }
 
     public Category resolveCategory(String kind, String query) {
         List<Category> all = categoryRepo.byKind(kind);
@@ -677,6 +693,7 @@ public final class QuickRecordService {
         if (category != null) {
             draft.categoryId = category.id;
             draft.categoryName = category.name;
+            draft.categoryPath = pathOf(category);
         }
         Ledger ledger = resolveLedger(ledgerName);
         draft.ledgerId = ledger == null ? Prefs.get(context).ledgerId() : ledger.id;

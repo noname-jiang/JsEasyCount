@@ -139,11 +139,11 @@
     <string name="notify_system">系统通知</string>
     <string name="notify_state_on">已开启</string>
     <string name="notify_state_off">去开启</string>
-    <string name="notify_image_record">图片记账</string>
+    <string name="notify_record">记账通知</string>
     <string name="notify_test">发一条测试通知</string>
     <string name="notify_test_sent">已发送</string>
-    <string name="notify_test_text">这是一条测试通知：分享截图给姜易记账后，结果就长这样</string>
-    <string name="notify_hint">关闭「图片记账」后，分享截图仍会照常识别并记账，只是不再发通知。系统通知关掉时，通知栏里看不到任何提示。</string>
+    <string name="notify_test_text">这是一条测试通知：以后每记一笔账，都会这样提示你</string>
+    <string name="notify_hint">关闭「记账通知」后，记账仍会照常保存，只是不再提示。系统通知关掉时，通知栏里看不到任何提示。</string>
     <string name="notify_no_settings">没有找到系统通知设置</string>
     <string name="developer_name">Noname Jiang</string>
     <string name="about_developer">开发者：%1$s</string>
@@ -400,7 +400,6 @@
     <string name="quick_record_edit_amount">编辑金额</string>
     <string name="quick_record_confirm">记账</string>
     <string name="quick_record_saving">正在记账…</string>
-    <string name="quick_record_toast_done">已记账：%1$s</string>
     <string name="quick_record_empty">先输入一句话再记账</string>
     <string name="quick_record_no_amount">没听出金额，点「金额」补一下吧</string>
     <string name="quick_record_save_failed">记账失败，请稍后再试</string>
@@ -417,9 +416,9 @@
     <string name="image_record_decode_failed">这张图打不开</string>
     <string name="image_record_need_online">图片记账需要在线模型</string>
     <string name="image_record_local_only">「只用本地」不支持图片记账</string>
-    <string name="image_record_notify_title">图片记账</string>
-    <string name="image_record_notify_channel">图片记账</string>
-    <string name="image_record_notify_channel_desc">分享截图给姜易记账后，用它提示解析进度与结果</string>
+    <string name="record_notify_title">已记账</string>
+    <string name="record_notify_channel">记账通知</string>
+    <string name="record_notify_channel_desc">每记一笔账后提示金额、分类与时间</string>
     <string name="quick_record_pick_category">选择分类</string>
     <string name="quick_record_category_placeholder">分类</string>
     <string name="quick_record_pick_ledger">选择账本</string>

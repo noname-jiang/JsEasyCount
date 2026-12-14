@@ -22,6 +22,7 @@ import com.jseasycount.ai.AiConfig;
 import com.jseasycount.ai.AiMode;
 import com.jseasycount.ai.QuickRecordService;
 import com.jseasycount.ui.RecordNotice;
+import com.jseasycount.ui.RecordNotify;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
 import com.jseasycount.util.AppExecutors;
@@ -82,7 +83,7 @@ public final class BillImageRecord {
         final AlertDialog progress = autoSave ? null : showProgress((Activity) context);
         // 分享进来时前台还停在别的 App，后台 Toast 会被系统丢掉，改用一条通知回报进度与结果
         if (autoSave) {
-            ImageRecordNotify.progress(appContext);
+            RecordNotify.progress(appContext);
         }
         final Handler handler = AppExecutors.get().mainHandler();
         AppExecutors.get().disk().execute(() -> {
@@ -113,9 +114,9 @@ public final class BillImageRecord {
                 if (autoSave) {
                     if (didSave && result != null) {
                         UiState.bumpData();
-                        ImageRecordNotify.result(appContext, RecordNotice.text(result));
+                        RecordNotify.done(appContext, RecordNotice.text(result));
                     } else {
-                        ImageRecordNotify.result(appContext, message == null
+                        RecordNotify.failed(appContext, message == null
                                 ? L10n.s(R.string.image_record_failed) : message);
                     }
                     if (onFinish != null) {

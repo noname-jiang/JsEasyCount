@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 import com.jseasycount.data.SeedData;
 import com.jseasycount.data.db.AppDatabase;
 import com.jseasycount.data.entity.Ledger;
+import com.jseasycount.ui.RecordNotify;
 import com.jseasycount.ui.UiState;
 import com.jseasycount.util.AppExecutors;
 import com.jseasycount.util.L10n;
@@ -29,6 +30,7 @@ public class App extends Application {
         super.onCreate();
         instance = this;
         L10n.init(this);
+        RecordNotify.cleanupOldChannel(this);
         Prefs prefs = Prefs.get(this);
         AppCompatDelegate.setDefaultNightMode(prefs.nightMode());
 

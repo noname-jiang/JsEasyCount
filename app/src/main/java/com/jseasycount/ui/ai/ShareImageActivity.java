@@ -15,6 +15,7 @@ import androidx.annotation.Nullable;
 
 import com.jseasycount.R;
 import com.jseasycount.ui.BaseActivity;
+import com.jseasycount.ui.RecordNotify;
 import com.jseasycount.util.L10n;
 
 import java.io.File;
@@ -60,7 +61,7 @@ public class ShareImageActivity extends BaseActivity {
         // 后台线程再去 content:// 读只会拿到“打不开”
         Uri local = cacheCopy(uri);
         if (local == null) {
-            ImageRecordNotify.result(getApplicationContext(),
+            RecordNotify.failed(getApplicationContext(),
                     L10n.s(R.string.image_record_decode_failed));
             return;
         }

@@ -15,18 +15,19 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.app.NotificationManagerCompat;
 
 import com.jseasycount.R;
 import com.jseasycount.databinding.ActivityNotifySettingsBinding;
 import com.jseasycount.ui.BaseActivity;
+import com.jseasycount.ui.RecordNotify;
 import com.jseasycount.ui.UiKit;
-import com.jseasycount.ui.ai.ImageRecordNotify;
 import com.jseasycount.util.L10n;
 import com.jseasycount.util.Prefs;
 
 /**
- * 通知管理：系统通知状态（关了就跳系统设置）、图片记账通知开关、发一条测试通知。
+ * 通知管理：系统通知状态（关了就跳系统设置）、记账通知开关、发一条测试通知。
  *
  * <p>只有一类通知，所以不做「按类型分组」的花架子：三行能说清的事不摊成三页。</p>
  */
@@ -64,20 +65,17 @@ public class NotifySettingsActivity extends BaseActivity {
                 L10n.s(allowed ? R.string.notify_state_on : R.string.notify_state_off),
                 () -> openSystemSettings()));
         systemCard.addView(UiKit.divider(this));
-        boolean imageRecord = prefs.imageRecordNotify();
-        systemCard.addView(option(L10n.s(R.string.notify_image_record),
-                imageRecord ? "✓" : "",
-                () -> {
-                    prefs.setImageRecordNotify(!imageRecord);
-                    build();
-                }));
+        systemCard.addView(switchRow(L10n.s(R.string.notify_record), () -> {
+            prefs.setRecordNotify(!prefs.recordNotify());
+            build();
+        }));
         content.addView(systemCard);
 
         content.addView(UiKit.sectionTitle(this, L10n.s(R.string.notify_section_test)));
         LinearLayout testCard = UiKit.column(this);
         testCard.setBackgroundResource(R.drawable.bg_card);
         testCard.addView(option(L10n.s(R.string.notify_test), "", () -> {
-            ImageRecordNotify.test(this);
+            RecordNotify.test(this);
             UiKit.toast(this, R.string.notify_test_sent);
         }));
         content.addView(testCard);
@@ -105,6 +103,30 @@ public class NotifySettingsActivity extends BaseActivity {
                 UiKit.toast(this, R.string.notify_no_settings);
             }
         }
+    }
+
+    /** 一行：左边标题，右边开关；点整行或直接拨开关都算一次切换 */
+    private View switchRow(String label, Runnable onToggle) {
+        LinearLayout row = UiKit.row(this);
+        row.setPadding(UiKit.dp(this, 16), UiKit.dp(this, 10),
+                UiKit.dp(this, 10), UiKit.dp(this, 10));
+        row.setBackgroundResource(android.R.drawable.list_selector_background);
+
+        TextView text = UiKit.body(this, label, R.color.text_primary, 14f);
+        text.setLayoutParams(new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(text);
+
+        SwitchCompat toggle = new SwitchCompat(this);
+        toggle.setChecked(prefs.recordNotify());
+        toggle.setPadding(0, 0, UiKit.dp(this, 6), 0);
+        toggle.setOnCheckedChangeListener((button, checked) -> onToggle.run());
+        row.addView(toggle);
+
+        row.setOnClickListener(v -> {
+            toggle.toggle();
+        });
+        return row;
     }
 
     /** 一行：左边标题，右边状态或勾，点击水波纹 */

@@ -774,14 +774,18 @@ public class RecordActivity extends BaseActivity {
         AppExecutors.get().disk().execute(() -> {
             txRepo.save(tx, tagIds);
             // 提示文案要带分类名与账本名，两个都只能在后台线程查一次
-            String categoryName = "";
+            StringBuilder categoryPath = new StringBuilder();
             if (tx.categoryId != null) {
                 Category saved = categoryRepo.byId(tx.categoryId);
                 if (saved != null) {
-                    categoryName = saved.name;
+                    categoryPath.append(saved.name);
+                    Category parent = saved.parentId == null ? null : categoryRepo.byId(saved.parentId);
+                    if (parent != null) {
+                        categoryPath.insert(0, parent.name + "-");
+                    }
                 }
             }
-            final String shownCategory = categoryName;
+            final String shownCategory = categoryPath.toString();
             final String shownLedger = ledger == null ? "" : ledger.name;
             AppExecutors.get().mainHandler().post(() -> {
                 RecordNotice.done(this, tx.type, tx.amount, tx.currency,

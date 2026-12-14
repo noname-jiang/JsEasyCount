@@ -58,11 +58,11 @@ public final class Prefs {
     /** 老版本的「本地规则解析」布尔开关，只用于把老用户的选择迁到新档位 */
     private static final String KEY_ON_DEVICE_ENABLED = "ondevice_enabled";
 
-    /** 已经为「图片记账通知」弹过一次权限申请，别每次启动都弹 */
+    /** 已经为「记账通知」弹过一次权限申请，别每次启动都弹 */
     public static final String KEY_NOTIFY_ASKED = "notify_permission_asked";
 
-    /** 图片记账的系统通知开关（默认开），在「设置 → 通知管理」里改 */
-    public static final String KEY_NOTIFY_IMAGE_RECORD = "notify_image_record";
+    /** 记账的系统通知开关（默认开），在「设置 → 通知管理」里改 */
+    public static final String KEY_NOTIFY_RECORD = "notify_record";
 
     public static final String KEY_AUTO_BACKUP_ENABLED = "auto_backup_enabled";
     public static final String KEY_AUTO_BACKUP_TREE = "auto_backup_tree";
@@ -121,13 +121,13 @@ public final class Prefs {
         sp.edit().putBoolean(KEY_NOTIFY_ASKED, asked).apply();
     }
 
-    /** 图片记账的通知开关，默认开 */
-    public boolean imageRecordNotify() {
-        return sp.getBoolean(KEY_NOTIFY_IMAGE_RECORD, true);
+    /** 记账的通知开关，默认开 */
+    public boolean recordNotify() {
+        return sp.getBoolean(KEY_NOTIFY_RECORD, true);
     }
 
-    public void setImageRecordNotify(boolean enabled) {
-        sp.edit().putBoolean(KEY_NOTIFY_IMAGE_RECORD, enabled).apply();
+    public void setRecordNotify(boolean enabled) {
+        sp.edit().putBoolean(KEY_NOTIFY_RECORD, enabled).apply();
     }
 
     public int nightMode() {

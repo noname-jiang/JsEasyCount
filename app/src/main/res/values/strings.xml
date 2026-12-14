@@ -142,11 +142,11 @@
     <string name="notify_system">System notifications</string>
     <string name="notify_state_on">On</string>
     <string name="notify_state_off">Turn on</string>
-    <string name="notify_image_record">Photo entry</string>
+    <string name="notify_record">Entry notifications</string>
     <string name="notify_test">Send a test notification</string>
     <string name="notify_test_sent">Sent</string>
-    <string name="notify_test_text">A test notification — this is what you\'ll see after sharing a screenshot to JsEasyCount</string>
-    <string name="notify_hint">With \"Photo entry\" off, shared screenshots are still recognized and saved — you just get no notification. If system notifications are off, nothing appears in the shade at all.</string>
+    <string name="notify_test_text">A test notification — every entry you add will look like this</string>
+    <string name="notify_hint">With \"Entry notifications\" off, entries are still saved — you just get no notification. If system notifications are off, nothing appears in the shade at all.</string>
     <string name="notify_no_settings">System notification settings not found</string>
     <string name="developer_name">Noname Jiang</string>
     <string name="about_developer">Developer: %1$s</string>
@@ -403,7 +403,6 @@
     <string name="quick_record_edit_amount">Edit amount</string>
     <string name="quick_record_confirm">Add entry</string>
     <string name="quick_record_saving">Saving…</string>
-    <string name="quick_record_toast_done">Recorded: %1$s</string>
     <string name="quick_record_empty">Type a sentence first</string>
     <string name="quick_record_no_amount">No amount found — tap Amount to fill it in</string>
     <string name="quick_record_save_failed">Couldn\'t save the entry. Try again.</string>
@@ -420,9 +419,9 @@
     <string name="image_record_decode_failed">This image can\'t be opened</string>
     <string name="image_record_need_online">Image entry needs an online model</string>
     <string name="image_record_local_only">“Local only” can\'t do image entry</string>
-    <string name="image_record_notify_title">Image entry</string>
-    <string name="image_record_notify_channel">Image entry</string>
-    <string name="image_record_notify_channel_desc">Shows parsing progress and the result after you share a screenshot to JsEasyCount</string>
+    <string name="record_notify_title">Recorded</string>
+    <string name="record_notify_channel">Entry notifications</string>
+    <string name="record_notify_channel_desc">Amount, category and time after every saved entry</string>
     <string name="quick_record_pick_category">Pick category</string>
     <string name="quick_record_category_placeholder">Category</string>
     <string name="quick_record_pick_ledger">Pick ledger</string>
