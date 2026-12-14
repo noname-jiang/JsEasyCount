@@ -89,6 +89,8 @@
 
         <activity android:name=".ui.settings.AppearanceActivity" />
 
+        <activity android:name=".ui.settings.NotifySettingsActivity" />
+
         <activity android:name=".ui.ledger.LedgerManageActivity" />
 
         <activity android:name=".ui.currency.CurrencyManageActivity" />

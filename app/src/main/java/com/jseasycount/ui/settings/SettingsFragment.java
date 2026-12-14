@@ -21,11 +21,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.jseasycount.R;
-import com.jseasycount.data.entity.Ledger;
-import com.jseasycount.data.repo.LedgerRepository;
 import com.jseasycount.databinding.FragmentSettingsBinding;
 import com.jseasycount.ui.UiKit;
-import com.jseasycount.ui.UiState;
 import com.jseasycount.ui.account.AccountManageActivity;
 import com.jseasycount.ui.ai.AiSettingsActivity;
 import com.jseasycount.ui.category.CategoryManageActivity;
@@ -33,12 +30,11 @@ import com.jseasycount.ui.currency.CurrencyManageActivity;
 import com.jseasycount.ui.data.DataManagementActivity;
 import com.jseasycount.ui.ledger.LedgerManageActivity;
 import com.jseasycount.ui.tag.TagManageActivity;
-import com.jseasycount.util.AppExecutors;
 import com.jseasycount.util.L10n;
 
 /**
- * 设置：「记账」放账本 / 币种 / 账户 / 分类 / 标签，「其他」放智能记账 / 数据 / 外观，
- * 「关于」放版本信息与「支持我」。
+ * 设置：「记账」放账本 / 币种 / 账户 / 分类 / 标签，「其他」放智能记账 / 数据 / 外观 / 通知管理，
+ * 「关于」放版本信息与「支持我」。所有行只留标题，说明都收进各自页面里。
  */
 public class SettingsFragment extends Fragment {
 
@@ -46,9 +42,6 @@ public class SettingsFragment extends Fragment {
     private static final int SECTION_START_DP = 16;
 
     private FragmentSettingsBinding binding;
-
-    /** 当前账本，只用于「账本管理」这行的小字 */
-    private Ledger ledger;
 
     @Nullable
     @Override
@@ -61,21 +54,7 @@ public class SettingsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        UiState.currentLedgerId.observe(getViewLifecycleOwner(), id -> {
-            if (id != null) {
-                loadLedger(id);
-            }
-        });
-    }
-
-    private void loadLedger(long id) {
-        AppExecutors.get().query().execute(() -> {
-            Ledger loaded = new LedgerRepository().byId(id);
-            AppExecutors.get().mainHandler().post(() -> {
-                ledger = loaded;
-                render();
-            });
-        });
+        render();
     }
 
     private void render() {
@@ -89,7 +68,7 @@ public class SettingsFragment extends Fragment {
         content.addView(card(ledgerRow(), currencyRow(), accountRow(), categoryRow(), tagRow()));
 
         content.addView(sectionTitle(R.string.section_features));
-        content.addView(card(aiRow(), dataRow(), appearanceRow()));
+        content.addView(card(aiRow(), dataRow(), appearanceRow(), notifyRow()));
 
         content.addView(sectionTitle(R.string.section_about));
         content.addView(card(aboutRow(), supportRow()));
@@ -108,12 +87,12 @@ public class SettingsFragment extends Fragment {
     }
 
     private View ledgerRow() {
-        return row(L10n.s(R.string.ledger_manage), ledger == null ? "" : ledger.name,
+        return row(L10n.s(R.string.ledger_manage), "",
                 v -> startActivity(new Intent(requireContext(), LedgerManageActivity.class)));
     }
 
     private View currencyRow() {
-        return row(L10n.s(R.string.currency_manage), L10n.s(R.string.currency_manage_sub), v ->
+        return row(L10n.s(R.string.currency_manage), "", v ->
                 startActivity(new Intent(requireContext(), CurrencyManageActivity.class)));
     }
 
@@ -128,8 +107,13 @@ public class SettingsFragment extends Fragment {
     }
 
     private View aiRow() {
-        return row(L10n.s(R.string.ai_smart_record), L10n.s(R.string.ai_smart_record_sub), v ->
+        return row(L10n.s(R.string.ai_smart_record), "", v ->
                 startActivity(new Intent(requireContext(), AiSettingsActivity.class)));
+    }
+
+    private View notifyRow() {
+        return row(L10n.s(R.string.notify_manage), "", v ->
+                startActivity(new Intent(requireContext(), NotifySettingsActivity.class)));
     }
 
     private View categoryRow() {
@@ -148,21 +132,32 @@ public class SettingsFragment extends Fragment {
     }
 
     private View aboutRow() {
-        String version = versionName();
-        return row(L10n.s(R.string.about_title),
-                version.isEmpty() ? "" : L10n.fmt(R.string.about_version, version), v ->
+        return row(L10n.s(R.string.about_title), "", v -> showAbout());
+    }
+
+    /** 关于：版本、开发者、许可、隐私各一行，不再铺技术栈介绍 */
+    private void showAbout() {
+        View content = LayoutInflater.from(requireContext())
+                .inflate(R.layout.dialog_about, binding.content, false);
+        ((TextView) content.findViewById(R.id.aboutName)).setText(L10n.s(R.string.app_name));
+        ((TextView) content.findViewById(R.id.aboutVersion))
+                .setText(L10n.fmt(R.string.about_version_build, versionName(), versionCode()));
+        ((TextView) content.findViewById(R.id.aboutDeveloper))
+                .setText(L10n.fmt(R.string.about_developer, L10n.s(R.string.developer_name)));
+        ((TextView) content.findViewById(R.id.aboutLicense))
+                .setText(L10n.fmt(R.string.about_license, L10n.s(R.string.about_license_name)));
+        ((TextView) content.findViewById(R.id.aboutPrivacy))
+                .setText(L10n.s(R.string.about_privacy));
+        androidx.appcompat.app.AlertDialog dialog =
                 new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                        .setTitle(L10n.s(R.string.about_title))
-                        .setMessage(L10n.s(R.string.about_message) + "\n\n"
-                                + L10n.fmt(R.string.about_developer, L10n.s(R.string.developer_name)) + "\n"
-                                + L10n.fmt(R.string.about_license, L10n.s(R.string.about_license_name)) + "\n\n"
-                                + L10n.s(R.string.about_privacy))
-                        .setPositiveButton(R.string.confirm, null)
-                        .show());
+                        .setView(content)
+                        .create();
+        content.findViewById(R.id.btnAboutClose).setOnClickListener(v1 -> dialog.dismiss());
+        dialog.show();
     }
 
     private View supportRow() {
-        return row(L10n.s(R.string.support_me), L10n.s(R.string.support_sub), v -> {
+        return row(L10n.s(R.string.support_me), "", v -> {
             View content = LayoutInflater.from(requireContext())
                     .inflate(R.layout.dialog_support, binding.content, false);
             ((TextView) content.findViewById(R.id.supportMessage))
@@ -201,12 +196,13 @@ public class SettingsFragment extends Fragment {
         }
     }
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        Long id = UiState.currentLedgerId.getValue();
-        if (id != null) {
-            loadLedger(id);
+    /** 构建号一起给出来：反馈问题时能直接对上是第几个包 */
+    private int versionCode() {
+        try {
+            return requireContext().getPackageManager()
+                    .getPackageInfo(requireContext().getPackageName(), 0).versionCode;
+        } catch (Exception e) {
+            return 0;
         }
     }
 

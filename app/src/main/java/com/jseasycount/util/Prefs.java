@@ -61,6 +61,9 @@ public final class Prefs {
     /** 已经为「图片记账通知」弹过一次权限申请，别每次启动都弹 */
     public static final String KEY_NOTIFY_ASKED = "notify_permission_asked";
 
+    /** 图片记账的系统通知开关（默认开），在「设置 → 通知管理」里改 */
+    public static final String KEY_NOTIFY_IMAGE_RECORD = "notify_image_record";
+
     public static final String KEY_AUTO_BACKUP_ENABLED = "auto_backup_enabled";
     public static final String KEY_AUTO_BACKUP_TREE = "auto_backup_tree";
     public static final String KEY_AUTO_BACKUP_DAYS = "auto_backup_days";
@@ -116,6 +119,15 @@ public final class Prefs {
 
     public void setNotifyAsked(boolean asked) {
         sp.edit().putBoolean(KEY_NOTIFY_ASKED, asked).apply();
+    }
+
+    /** 图片记账的通知开关，默认开 */
+    public boolean imageRecordNotify() {
+        return sp.getBoolean(KEY_NOTIFY_IMAGE_RECORD, true);
+    }
+
+    public void setImageRecordNotify(boolean enabled) {
+        sp.edit().putBoolean(KEY_NOTIFY_IMAGE_RECORD, enabled).apply();
     }
 
     public int nightMode() {

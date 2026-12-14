@@ -19,6 +19,7 @@ import androidx.core.app.NotificationCompat;
 import com.jseasycount.R;
 import com.jseasycount.ui.MainActivity;
 import com.jseasycount.util.L10n;
+import com.jseasycount.util.Prefs;
 
 /**
  * 分享图片记账的两条系统通知：解析中挂一条进度，结束后换成结果。
@@ -28,6 +29,9 @@ import com.jseasycount.util.L10n;
  * 于是用户什么都看不到。通知在后台照样能出。</p>
  *
  * <p>两条用同一个 id：进度那条被结果原地替换，用户不会收到两条堆在一起的通知。</p>
+ *
+ * <p>进度那条安静（调了也不该响），结果那条走渠道默认提示音、按高优先级弹横幅——
+ * 只在通知栏留一条「静默通知」等于没提示。</p>
  */
 public final class ImageRecordNotify {
 
@@ -38,24 +42,43 @@ public final class ImageRecordNotify {
     private ImageRecordNotify() {
     }
 
-    /** 解析开始：一条不可划掉的进度通知 */
+    /** 解析开始：一条不可划掉的进度通知，不响不弹 */
     public static void progress(Context context) {
+        if (!Prefs.get(context).imageRecordNotify()) {
+            return;
+        }
         ensureChannel(context);
         NotificationCompat.Builder builder = builder(context)
                 .setContentText(L10n.s(R.string.image_record_parsing))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
+                .setSilent(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setProgress(0, 0, true);
         post(context, builder.build());
     }
 
-    /** 解析结束：进度那条原地换成结果，点一下回 App */
+    /** 解析结束：进度那条原地换成结果，带提示音弹出横幅，点一下回 App */
     public static void result(Context context, String text) {
+        if (!Prefs.get(context).imageRecordNotify()) {
+            return;
+        }
         ensureChannel(context);
         NotificationCompat.Builder builder = builder(context)
                 .setContentText(text)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
                 .setOngoing(false)
+                .setAutoCancel(true);
+        post(context, builder.build());
+    }
+
+    /** 通知管理页的「发送一条测试通知」，内容与真实结果长得一样 */
+    public static void test(Context context) {
+        ensureChannel(context);
+        String text = L10n.s(R.string.notify_test_text);
+        NotificationCompat.Builder builder = builder(context)
+                .setContentText(text)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
                 .setAutoCancel(true);
         post(context, builder.build());
     }
@@ -66,7 +89,6 @@ public final class ImageRecordNotify {
                 .setContentTitle(L10n.s(R.string.image_record_notify_title))
                 .setColor(0xFFFFC53D)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setSilent(true)
                 .setContentIntent(openApp(context));
     }
 
@@ -92,7 +114,7 @@ public final class ImageRecordNotify {
     }
 
     /** 渠道文案写死在中英两套资源里，跟着 App 语言走 */
-    private static void ensureChannel(Context context) {
+    static void ensureChannel(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             return;
         }
@@ -106,6 +128,7 @@ public final class ImageRecordNotify {
                 NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription(L10n.s(R.string.image_record_notify_channel_desc));
         channel.setShowBadge(false);
+        channel.enableVibration(true);
         manager.createNotificationChannel(channel);
     }
 }

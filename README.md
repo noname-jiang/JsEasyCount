@@ -9,7 +9,7 @@
 - 下载：https://github.com/noname-jiang/JsEasyCount/releases/latest
 - 技术栈：Java 17、AppCompat（不依赖 Material）、Room、LiveData、自绘 Canvas 图表
 - 构建：AGP 9.4.0 / Gradle 9.6.0；minSdk 26 / target 37 / compileSdk 37
-- 签名包：**1,087,215 字节（约 1.04 MB）**（主包不含任何识别模型，R8 全量优化 + 混淆）
+- 签名包：**1,090,555 字节（约 1.04 MB）**（主包不含任何识别模型，R8 全量优化 + 混淆）
 
 ## 一句话记账
 
@@ -32,7 +32,7 @@
 
 明细页底部一排三个等大按钮：**图片记账**（相册选图）、**一句话记账**（闪光）、**记一笔**（加号）。选一张账单截图，App 直接解析出金额、分类、时间，弹出可逐项修改的草稿卡，点「记账」落库——和一句话记账走同一套确认与提示（统一 Toast「已记录」）。
 
-- **分享即记账**：在相册或微信里把账单截图「分享」给姜易记账，解析全程在后台，**不留任何窗口**、也不进最近任务，前台还停在原来那个 App；识别完直接落库，进度与结果只由一条系统通知回报（`图片记账 / 正在识别截图…` → `图片记账 / 已记账：-¥77.77 · 日用品 · 日常账本`），点通知回到明细页。用通知而不是 Toast 是因为分享时 App 在后台，系统会直接丢掉后台应用的 Toast。没认出金额、档位不支持识图等失败情形同样只提示、不写脏数据。
+- **分享即记账**：在相册或微信里把账单截图「分享」给姜易记账，解析全程在后台，**不留任何窗口**、也不进最近任务，前台还停在原来那个 App；识别完直接落库，进度与结果只由一条系统通知回报（`图片记账 / 正在识别截图…` → `图片记账 / 已记账：-¥77.77 · 日用品 · 日常账本`），点通知回到明细页。用通知而不是 Toast 是因为分享时 App 在后台，系统会直接丢掉后台应用的 Toast。结果通知按高优先级弹出横幅并带渠道提示音（只在通知栏留一条静默通知等于没提示），进度那条则安静不响。没认出金额、档位不支持识图等失败情形同样只提示、不写脏数据。
 - **图片不落盘**：选中的图在内存里长边压到 1280、JPEG 质量 80（超过 700 KB 再压一档），解码后立即 `recycle`；应用内选图全程不写缓存，识别完除了解析结果什么都不留。分享路径例外——分享给的读权限绑在那个任务上，任务一移除就失效，所以关闭页面前会把图整份读进私有缓存（`cache/share_bill`，下次分享覆盖），后台再从缓存解析。
 - **只走在线**：本地 OCR 已下线（资源包方案识别效果不稳定，还得让用户多装一个 APK），图片记账统一交给在线多模态模型；「只用本地」这一档会直接说清不支持识图，不会偷偷联网。
 - **能力前置判断**：设置页「测试」会顺手用运行时画的一张探针图（不打包图片）确认模型识不识图；结论落库，换模型/地址自动失效。已知不支持识图时，图片记账直接提示「需要在线多模态模型」，不白传图、不白等超时。
@@ -177,6 +177,7 @@ util/     Prefs · Dates · L10n · AppExecutors
 | 一句话记账 | Quick record | `QuickRecordService` · `QuickRecordDialog` · `QuickRecordActivity` |
 | 图片记账 | Image record | `BillImageRecord` · `BillImage` · `QuickRecordService.parseImage` |
 | 图片记账通知 | Image record notification | `ImageRecordNotify`（渠道 `image_record`） |
+| 通知管理 | Notification settings | `NotifySettingsActivity` |
 | 识别方式 | Recognition mode | `AiMode`（LOCAL_ONLY / ONLINE_ONLY / LOCAL_FIRST / ONLINE_FIRST） · `AiModePanel` |
 | 本地规则 | Local rules | `LocalQuickParser` · `LocalAgent` |
 | 在线模型 | Online model | `AiClient` · `AiConfig` · `AiChatService` |
@@ -209,6 +210,10 @@ util/     Prefs · Dates · L10n · AppExecutors
 - 分享图片记账改成纯后台：原来分享后会浮一张「正在识别截图…」的小卡，现在 `ShareImageActivity` 拿完图就 `finishAndRemoveTask`，不留窗口也不进最近任务，前台始终停在相册或聊天里。
 - 分享结果改用系统通知：新增「图片记账」通知渠道与 `POST_NOTIFICATIONS` 权限，解析中挂一条进度，结束后原地换成「已记账：…」或失败原因，点一下回明细页——后台 Toast 会被系统直接丢掉（真机日志里就是 `Suppressing toast`），所以必须换成通知。
 - 分享的图先落私有缓存再解析：分享给的读权限绑在任务上，任务移除后就失效，后台线程再读 `content://` 只会拿到「这张图打不开」。
+- 设置页改成单行：账本当前名、币种说明、智能记账说明、关于的版本号、支持我的一句话全部去掉，只剩标题与箭头；同名说明已经写进各自页面，列表再挂一遍只是噪音。
+- 「关于 姜易记账」换成自定义紧凑弹窗：应用名 + `版本 1.6.2（10）` 一行（版本号与构建号都取自安装包），下面开发者 / 许可证 / 隐私各一行，底部一个按钮；原来那段技术栈介绍删掉，`about_message`、`support_sub`、`currency_manage_sub`、`ai_smart_record_sub` 四条文案随之删除。
+- 设置 → 其他新增「通知管理」：一行看系统通知是否开启（关着点进去就是系统的应用通知设置），一行开关「图片记账」通知（关掉后照常识别记账，只是不发通知），再加一个「发一条测试通知」当场验证横幅；开关存在 `Prefs.KEY_NOTIFY_IMAGE_RECORD`。
+- 图片记账的结果通知改为会弹出：去掉 `setSilent(true)`，走渠道高优先级 + 默认提示音弹出横幅；进度那条显式 `setSilent(true)` + `PRIORITY_LOW`，解析时不响。
 
 **1.6.1**
 

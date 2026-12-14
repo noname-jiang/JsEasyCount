@@ -128,18 +128,28 @@
     <string name="section_about">关于</string>
     <string name="about_title">关于 姜易记账</string>
     <string name="support_me">支持我</string>
-    <string name="support_sub">GitHub · 给个项目点个 Star</string>
     <string name="support_message">姜易记账是一个完全开源、无广告、数据只留在这台手机上的记账应用。\n\n如果它帮你把账记清楚了，欢迎到 GitHub 给项目点一个 Star，或把它推荐给需要的朋友。你的每一个 Star，都是继续更新下去的动力。</string>
     <string name="support_github">去 GitHub 点 Star</string>
     <string name="support_later">以后再说</string>
     <string name="support_no_browser">没有找到可用的浏览器</string>
-    <string name="about_version">版本 %1$s</string>
+    <string name="about_version_build">版本 %1$s（%2$d）</string>
+    <string name="notify_manage">通知管理</string>
+    <string name="notify_section_system">通知</string>
+    <string name="notify_section_test">测试</string>
+    <string name="notify_system">系统通知</string>
+    <string name="notify_state_on">已开启</string>
+    <string name="notify_state_off">去开启</string>
+    <string name="notify_image_record">图片记账</string>
+    <string name="notify_test">发一条测试通知</string>
+    <string name="notify_test_sent">已发送</string>
+    <string name="notify_test_text">这是一条测试通知：分享截图给姜易记账后，结果就长这样</string>
+    <string name="notify_hint">关闭「图片记账」后，分享截图仍会照常识别并记账，只是不再发通知。系统通知关掉时，通知栏里看不到任何提示。</string>
+    <string name="notify_no_settings">没有找到系统通知设置</string>
     <string name="developer_name">Noname Jiang</string>
     <string name="about_developer">开发者：%1$s</string>
     <string name="about_license_name">MIT</string>
     <string name="about_license">许可证：%1$s</string>
     <string name="about_privacy">账目只存在本机；只有你主动使用 AI 功能时，相关文本才会发到你配置的接口。</string>
-    <string name="about_message">纯 Java 原生 Android 应用：数据层 Room，界面 AppCompat，图表自绘。\n明细、记账、一句话记账、分析、预算、AI 助手、备份与 CSV、外观设置。</string>
 
     <!-- Categories -->
     <string name="category_manage">分类管理</string>
@@ -236,7 +246,6 @@
 
     <!-- Currency -->
     <string name="currency_manage">币种管理</string>
-    <string name="currency_manage_sub">以人民币为基准 · 支持联网更新汇率</string>
     <string name="update_rates">更新汇率</string>
     <string name="updating_rates">更新中…</string>
     <string name="rates_updated">汇率已更新（%1$d 种）</string>
@@ -351,7 +360,6 @@
     <string name="language_en">English</string>
     <!-- AI -->
     <string name="ai_smart_record">智能记账</string>
-    <string name="ai_smart_record_sub">一句话生成流水；填入你自己的 AI 接口</string>
     <string name="ai_online">在线模型</string>
     <string name="ai_base_url">接口地址（Base URL）</string>
     <string name="ai_base_url_hint">https://api.example.com/v1</string>

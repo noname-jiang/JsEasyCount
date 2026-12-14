@@ -130,19 +130,29 @@
     <string name="section_about">About</string>
     <string name="about_title">About JsEasyCount</string>
     <string name="support_me">Support me</string>
-    <string name="support_sub">GitHub · Star the project</string>
     <string name="support_message">JsEasyCount is a fully open-source, ad-free ledger app, and your data never leaves this phone.\n\nIf it helps you keep your books in order, please give it a Star on GitHub, or share it with a friend who needs it. Every Star keeps this project going.</string>
     <string name="support_github">Star on GitHub</string>
     <string name="support_later">Maybe later</string>
     <string name="support_no_browser">No browser available</string>
     <string name="about_github_url" translatable="false">https://github.com/noname-jiang/JsEasyCount</string>
-    <string name="about_version">Version %1$s</string>
+    <string name="about_version_build">Version %1$s (%2$d)</string>
+    <string name="notify_manage">Notifications</string>
+    <string name="notify_section_system">Notifications</string>
+    <string name="notify_section_test">Test</string>
+    <string name="notify_system">System notifications</string>
+    <string name="notify_state_on">On</string>
+    <string name="notify_state_off">Turn on</string>
+    <string name="notify_image_record">Photo entry</string>
+    <string name="notify_test">Send a test notification</string>
+    <string name="notify_test_sent">Sent</string>
+    <string name="notify_test_text">A test notification — this is what you\'ll see after sharing a screenshot to JsEasyCount</string>
+    <string name="notify_hint">With \"Photo entry\" off, shared screenshots are still recognized and saved — you just get no notification. If system notifications are off, nothing appears in the shade at all.</string>
+    <string name="notify_no_settings">System notification settings not found</string>
     <string name="developer_name">Noname Jiang</string>
     <string name="about_developer">Developer: %1$s</string>
     <string name="about_license_name">MIT</string>
     <string name="about_license">License: %1$s</string>
     <string name="about_privacy">Data lives only on this device; only the text you send is ever forwarded, and only to the endpoint you configured.</string>
-    <string name="about_message">A native Android app in plain Java: Room for storage, AppCompat for UI, hand-drawn charts.\nJournal, entry, quick entry, analysis, budget, AI assistant, backup and CSV, appearance.</string>
 
     <!-- Categories -->
     <string name="category_manage">Categories</string>
@@ -239,7 +249,6 @@
 
     <!-- Currency -->
     <string name="currency_manage">Currencies</string>
-    <string name="currency_manage_sub">Based on CNY · rates updatable online</string>
     <string name="update_rates">Update rates</string>
     <string name="updating_rates">Updating…</string>
     <string name="rates_updated">Rates updated (%1$d currencies)</string>
@@ -354,7 +363,6 @@
     <string name="language_en">English</string>
     <!-- AI -->
     <string name="ai_smart_record">Smart entry</string>
-    <string name="ai_smart_record_sub">Turn one sentence into an entry with your own AI endpoint</string>
     <string name="ai_online">Online model</string>
     <string name="ai_base_url">API base URL</string>
     <string name="ai_base_url_hint">https://api.example.com/v1</string>
