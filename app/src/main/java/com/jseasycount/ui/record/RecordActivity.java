@@ -88,7 +88,7 @@ public class RecordActivity extends BaseActivity {
     private String txCurrency = "CNY";
 
     /** 编辑已有流水时的原金额：用户不动金额就直接沿用，不必再敲一遍 */
-    private long editingAmountCents;
+    private boolean amountPrefilled;
 
     private List<Account> accounts = new ArrayList<>();
 
@@ -216,9 +216,10 @@ public class RecordActivity extends BaseActivity {
                 // 转账本身不计入统计，回到支出/收入时按“记入”处理，避免状态串味
                 excludeFromStats = tx.excludeFromStats && !"transfer".equals(tx.type);
                 binding.noteInput.setText(tx.note);
-                // 编辑时不把原金额顶到金额区（列表/详情里已经看过），没改金额保存时沿用这笔的原值
+                // 编辑时把原金额填进金额区，第一次按键就清空重输
                 expression.setLength(0);
-                editingAmountCents = tx.amount;
+                expression.append(Money.toDecimal(tx.amount).toPlainString());
+                amountPrefilled = true;
                 tagIds.clear();
                 tagIds.addAll(tags);
                 bindSegments();
@@ -600,6 +601,13 @@ public class RecordActivity extends BaseActivity {
     }
 
     private void onKey(String key) {
+        // 编辑流水时金额区是预填的原金额：按数字直接重输，按退格只删最后一位
+        if (amountPrefilled) {
+            amountPrefilled = false;
+            if (!"⌫".equals(key)) {
+                expression.setLength(0);
+            }
+        }
         if ("⌫".equals(key)) {
             if (expression.length() > 0) {
                 expression.deleteCharAt(expression.length() - 1);
@@ -648,18 +656,23 @@ public class RecordActivity extends BaseActivity {
         if (raw.isEmpty()) {
             binding.amountText.setText("0.00");
             binding.amountPreview.setText("");
+            binding.amountPreview.setVisibility(View.GONE);
             return;
         }
         binding.amountText.setText(raw);
         boolean hasOperator = raw.contains("+") || raw.contains("-")
                 || raw.contains("×") || raw.contains("÷");
         Long cents = AmountExpression.evalToCents(raw);
+        // 只有算式和非法输入才需要第二行，纯数字不再重复一遍
         if (cents == null) {
             binding.amountPreview.setText(L10n.s(R.string.amount_invalid));
+            binding.amountPreview.setVisibility(View.VISIBLE);
         } else if (hasOperator) {
             binding.amountPreview.setText("= " + Money.format(cents, txCurrency));
+            binding.amountPreview.setVisibility(View.VISIBLE);
         } else {
-            binding.amountPreview.setText(Money.format(cents, txCurrency));
+            binding.amountPreview.setText("");
+            binding.amountPreview.setVisibility(View.GONE);
         }
     }
 
@@ -697,9 +710,7 @@ public class RecordActivity extends BaseActivity {
     }
 
     private void save() {
-        // 编辑时用户没动金额，就沿用这笔原来的金额
-        Long cents = expression.length() == 0 && editingAmountCents > 0
-                ? editingAmountCents : AmountExpression.evalToCents(expression.toString());
+        Long cents = AmountExpression.evalToCents(expression.toString());
         if (cents == null || cents <= 0) {
             UiKit.toast(this, R.string.enter_amount);
             return;
