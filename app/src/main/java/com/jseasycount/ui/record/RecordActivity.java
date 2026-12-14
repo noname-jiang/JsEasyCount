@@ -585,19 +585,52 @@ public class RecordActivity extends BaseActivity {
             pad.addView(row);
         }
 
-        TextView save = new TextView(this);
-        save.setText(L10n.s(R.string.save));
-        save.setTextSize(15f);
-        save.setGravity(Gravity.CENTER);
-        save.setTypeface(null, android.graphics.Typeface.BOLD);
-        save.setTextColor(getColor(R.color.text_primary));
-        save.setBackgroundResource(R.drawable.bg_chip_selected);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(this, 44));
-        params.setMargins(UiKit.dp(this, 3), UiKit.dp(this, 6), UiKit.dp(this, 3), UiKit.dp(this, 3));
-        save.setLayoutParams(params);
-        save.setOnClickListener(v -> save());
-        pad.addView(save);
+        // 底行：再记（1 键宽）+ 保存（2 键宽）+ 等号（1 键宽）
+        LinearLayout bottom = UiKit.row(getLayoutInflater().getContext());
+        String[] labels = {L10n.s(R.string.save_and_new), L10n.s(R.string.save), "="};
+        float[] weights = {1f, 2f, 1f};
+        View.OnClickListener[] actions = {
+                v -> commit(true),
+                v -> save(),
+                v -> applyEquals()
+        };
+        for (int i = 0; i < labels.length; i++) {
+            TextView cell = padCell(labels[i], i == 1);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    0, UiKit.dp(this, 44), weights[i]);
+            params.setMargins(UiKit.dp(this, 3), UiKit.dp(this, 6),
+                    UiKit.dp(this, 3), UiKit.dp(this, 3));
+            cell.setLayoutParams(params);
+            cell.setOnClickListener(actions[i]);
+            bottom.addView(cell);
+        }
+        pad.addView(bottom);
+    }
+
+    /** 键盘通用按键外观；primary 用于高亮的主按钮（保存）。 */
+    private TextView padCell(String text, boolean primary) {
+        TextView cell = new TextView(this);
+        cell.setText(text);
+        cell.setTextSize(primary ? 15f : 17f);
+        cell.setGravity(Gravity.CENTER);
+        cell.setTextColor(getColor(R.color.text_primary));
+        if (primary) {
+            cell.setTypeface(null, android.graphics.Typeface.BOLD);
+        }
+        cell.setBackgroundResource(primary ? R.drawable.bg_chip_selected : R.drawable.bg_chip);
+        return cell;
+    }
+
+    /** 等号：把算式结果直接换成金额，接着可以继续按运算符。 */
+    private void applyEquals() {
+        Long cents = AmountExpression.evalToCents(expression.toString());
+        if (cents == null) {
+            return;
+        }
+        amountPrefilled = false;
+        expression.setLength(0);
+        expression.append(Money.toDecimal(Math.abs(cents)).toPlainString());
+        refreshAmount();
     }
 
     private void onKey(String key) {
@@ -705,6 +738,11 @@ public class RecordActivity extends BaseActivity {
     }
 
     private void save() {
+        commit(false);
+    }
+
+    /** again = true 表示「再记」：存完留在本页，清空金额/备注/分类接着记下一笔。 */
+    private void commit(boolean again) {
         Long cents = AmountExpression.evalToCents(expression.toString());
         if (cents == null || cents <= 0) {
             UiKit.toast(this, R.string.enter_amount);
@@ -762,8 +800,29 @@ public class RecordActivity extends BaseActivity {
                 RecordNotice.done(this, tx.type, tx.amount, tx.currency,
                         shownCategory, shownLedger, tx.happenedAt);
                 UiState.bumpData();
-                finish();
+                if (again) {
+                    resetForNext();
+                } else {
+                    finish();
+                }
             });
         });
+    }
+
+    /** 「再记」之后回到空白状态：金额、备注、分类、标签、时间重置，账户与账本沿用。 */
+    private void resetForNext() {
+        editingId = 0;
+        amountPrefilled = false;
+        expression.setLength(0);
+        categoryId = null;
+        toAccountId = null;
+        tagIds.clear();
+        happenedAt = System.currentTimeMillis();
+        timeEdited = false;
+        binding.noteInput.setText("");
+        adapter.setSelected(-1);
+        refreshAmount();
+        refreshCategoryLabel();
+        updateChipLabels();
     }
 }
