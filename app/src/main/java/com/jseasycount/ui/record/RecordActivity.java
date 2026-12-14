@@ -672,19 +672,22 @@ public class RecordActivity extends BaseActivity {
         String raw = expression.toString();
         if (raw.isEmpty()) {
             binding.amountText.setText("0.00");
-            binding.amountPreview.setText("");
+            binding.amountPreview.setVisibility(View.GONE);
             return;
         }
         binding.amountText.setText(raw);
         boolean hasOperator = raw.contains("+") || raw.contains("-")
                 || raw.contains("×") || raw.contains("÷");
         Long cents = AmountExpression.evalToCents(raw);
+        // 纯数字的金额已经在上面了，只有算式结果和非法输入值得再占一行
         if (cents == null) {
             binding.amountPreview.setText(L10n.s(R.string.amount_invalid));
+            binding.amountPreview.setVisibility(View.VISIBLE);
         } else if (hasOperator) {
             binding.amountPreview.setText("= " + Money.format(cents, txCurrency));
+            binding.amountPreview.setVisibility(View.VISIBLE);
         } else {
-            binding.amountPreview.setText(Money.format(cents, txCurrency));
+            binding.amountPreview.setVisibility(View.GONE);
         }
     }
 
