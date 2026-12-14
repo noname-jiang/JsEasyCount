@@ -84,8 +84,11 @@ public class RecordActivity extends BaseActivity {
     /** 是否不计入收支统计：默认记入，转账恒为不记入。 */
     private boolean excludeFromStats;
 
-    /** 当前流水币种：默认人民币，可点胶囊切换 */
+    /** 当前流水币种：默认人民币，点金额行最左边的币种切换 */
     private String txCurrency = "CNY";
+
+    /** 编辑已有流水时的原金额：用户不动金额就直接沿用，不必再敲一遍 */
+    private long editingAmountCents;
 
     private List<Account> accounts = new ArrayList<>();
 
@@ -109,9 +112,10 @@ public class RecordActivity extends BaseActivity {
 
         adapter = new CategoryGridAdapter();
         adapter.setListener(this::onCategoryPicked);
-        // 固定一行 5 个、可见 3 行，多出来的滚动查看
+        // 固定一行 5 个；分类超过三行时在网格内部滚动，整页不再跟着滚
         binding.categoryGrid.setLayoutManager(new GridLayoutManager(this, 5));
         binding.categoryGrid.setAdapter(adapter);
+        binding.categoryGrid.setMaxHeightPx(UiKit.dp(this, 212));
 
         buildPad();
         bindSegments();
@@ -138,8 +142,8 @@ public class RecordActivity extends BaseActivity {
     }
 
     /**
-     * 输入法弹出时收起数字键盘，避免“系统键盘 + 数字键盘”叠在一起，
-     * 同时让金额、备注和分类获得完整高度；键盘收起后恢复并回到顶部。
+     * 输入法弹出时收起数字键盘，避免“系统键盘 + 数字键盘”叠在一起；
+     * 键盘收起后恢复，分类网格按剩余高度重新收缩。
      */
     @Override
     protected void onInsetsApplied(boolean imeVisible, int imeHeightPx) {
@@ -147,9 +151,6 @@ public class RecordActivity extends BaseActivity {
             return;
         }
         binding.padContainer.setVisibility(imeVisible ? View.GONE : View.VISIBLE);
-        if (!imeVisible && binding.mainScroll.getScrollY() != 0) {
-            binding.mainScroll.scrollTo(0, 0);
-        }
     }
 
     private void loadLedger() {
@@ -189,6 +190,7 @@ public class RecordActivity extends BaseActivity {
             AppExecutors.get().mainHandler().post(() -> {
                 parents = loaded;
                 adapter.submit(loaded);
+                refreshCategoryLabel();
             });
         });
     }
@@ -214,8 +216,9 @@ public class RecordActivity extends BaseActivity {
                 // 转账本身不计入统计，回到支出/收入时按“记入”处理，避免状态串味
                 excludeFromStats = tx.excludeFromStats && !"transfer".equals(tx.type);
                 binding.noteInput.setText(tx.note);
+                // 编辑时不把原金额顶到金额区（列表/详情里已经看过），没改金额保存时沿用这笔的原值
                 expression.setLength(0);
-                expression.append(Money.plain(tx.amount).replace(",", ""));
+                editingAmountCents = tx.amount;
                 tagIds.clear();
                 tagIds.addAll(tags);
                 bindSegments();
@@ -247,6 +250,7 @@ public class RecordActivity extends BaseActivity {
         binding.categoryHint.setVisibility(transfer ? View.GONE : View.VISIBLE);
         binding.transferSection.setVisibility(transfer ? View.VISIBLE : View.GONE);
         loadCategories();
+        refreshCategoryLabel();
         updateChipLabels();
     }
 
@@ -270,7 +274,7 @@ public class RecordActivity extends BaseActivity {
     }
 
     private void bindChips() {
-        binding.chipCurrency.setOnClickListener(v -> pickCurrency());
+        binding.currencyText.setOnClickListener(v -> pickCurrency());
         binding.chipAccount.setOnClickListener(v -> pickAccount(true));
         binding.chipDate.setOnClickListener(v -> pickDate());
         binding.chipTime.setOnClickListener(v -> pickTime());
@@ -363,7 +367,7 @@ public class RecordActivity extends BaseActivity {
         if (binding == null) {
             return;
         }
-        binding.chipCurrency.setText(Currencies.label(txCurrency));
+        binding.currencyText.setText(Currencies.label(txCurrency));
 
         String accountLabel = L10n.s(R.string.select_account);
         for (Account account : accounts) {
@@ -412,12 +416,56 @@ public class RecordActivity extends BaseActivity {
                 ? R.drawable.bg_chip_selected : R.drawable.bg_chip);
     }
 
+    /**
+     * 分类行：没选时显示「请选择分类…」，选了就显示「父分类-子分类」。
+     * 名字只能在后台查（子分类要再查一次父分类），回主线程前再确认一次选择没被改动。
+     */
+    private void refreshCategoryLabel() {
+        if (binding == null) {
+            return;
+        }
+        final Long id = categoryId;
+        if (id == null) {
+            binding.categoryHint.setText(L10n.s(R.string.category_hint_double_tap));
+            binding.categoryHint.setTextColor(getColor(R.color.text_hint));
+            binding.categoryHint.setTypeface(null, android.graphics.Typeface.NORMAL);
+            return;
+        }
+        AppExecutors.get().query().execute(() -> {
+            Category picked = categoryRepo.byId(id);
+            String label = "";
+            if (picked != null) {
+                label = picked.name;
+                if (picked.parentId != null) {
+                    Category parent = categoryRepo.byId(picked.parentId);
+                    if (parent != null) {
+                        label = parent.name + "-" + picked.name;
+                    }
+                }
+            }
+            final String text = label;
+            AppExecutors.get().mainHandler().post(() -> {
+                if (binding == null || categoryId == null || !categoryId.equals(id)) {
+                    return;
+                }
+                // 查不到（分类刚被删掉）就退回选择提示，别留一行空字
+                binding.categoryHint.setText(text.isEmpty()
+                        ? L10n.s(R.string.category_hint_double_tap) : text);
+                binding.categoryHint.setTextColor(getColor(text.isEmpty()
+                        ? R.color.text_hint : R.color.text_primary));
+                binding.categoryHint.setTypeface(null, text.isEmpty()
+                        ? android.graphics.Typeface.NORMAL : android.graphics.Typeface.BOLD);
+            });
+        });
+    }
+
     private void onCategoryPicked(Category category) {
         // 已经是当前选中的父分类时，再点一次直接进子分类选择；
         // 取消子分类弹窗后 categoryId 仍指向该父分类，所以下次点击也能一次打开。
         boolean alreadySelected = categoryId != null && categoryId == category.id;
         categoryId = category.id;
         adapter.setSelected(category.id);
+        refreshCategoryLabel();
         if (!alreadySelected) {
             return;
         }
@@ -487,6 +535,7 @@ public class RecordActivity extends BaseActivity {
             row.setOnClickListener(v -> {
                 categoryId = option.id;
                 adapter.setSelected(parent.id);
+                refreshCategoryLabel();
                 if (holder[0] != null) {
                     holder[0].dismiss();
                 }
@@ -648,7 +697,9 @@ public class RecordActivity extends BaseActivity {
     }
 
     private void save() {
-        Long cents = AmountExpression.evalToCents(expression.toString());
+        // 编辑时用户没动金额，就沿用这笔原来的金额
+        Long cents = expression.length() == 0 && editingAmountCents > 0
+                ? editingAmountCents : AmountExpression.evalToCents(expression.toString());
         if (cents == null || cents <= 0) {
             UiKit.toast(this, R.string.enter_amount);
             return;

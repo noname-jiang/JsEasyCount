@@ -51,7 +51,7 @@
     <string name="day_header_pattern">MMM d, EEE</string>
     <string name="day_header_year_pattern">MMM d yyyy, EEE</string>
     <string name="no_records_in_month">No records in that month</string>
-    <string name="category_hint_double_tap">Tap a category again to pick a subcategory</string>
+    <string name="category_hint_double_tap">Pick a category; tap it again for a subcategory</string>
     <string name="period_month_pattern">MMMM yyyy</string>
     <string name="period_year_pattern">yyyy</string>
     <string name="date_time_pattern">MMM d, yyyy HH:mm</string>

@@ -258,12 +258,18 @@ public class JournalAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
         holder.title.setText(row.displayTitle());
 
+        // 小字换成备注：备注为空时退回账户（转账还带上转入账户）与标签，行内才不至于空一片
         StringBuilder subtitle = new StringBuilder();
-        if (row.accountName != null) {
-            subtitle.append(row.accountName);
-        }
-        if ("transfer".equals(row.tx.type) && row.toAccountName != null) {
-            subtitle.append(" → ").append(row.toAccountName);
+        String note = row.tx.note == null ? "" : row.tx.note.trim();
+        if (!note.isEmpty()) {
+            subtitle.append(note);
+        } else {
+            if (row.accountName != null) {
+                subtitle.append(row.accountName);
+            }
+            if ("transfer".equals(row.tx.type) && row.toAccountName != null) {
+                subtitle.append(" → ").append(row.toAccountName);
+            }
         }
         if (row.tagNames != null && !row.tagNames.trim().isEmpty()) {
             if (subtitle.length() > 0) {

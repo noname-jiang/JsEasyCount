@@ -21,6 +21,9 @@ public class TxRow {
 
     public String categoryName;
 
+    /** 父分类名：分类挂在父分类下时用于显示「父分类-子分类」 */
+    public String categoryParentName;
+
     public String categoryIcon;
 
     public Long categoryParentId;
@@ -33,11 +36,11 @@ public class TxRow {
     public String tagNames;
 
     public String displayTitle() {
+        if (categoryName != null) {
+            return categoryParentName == null ? categoryName : categoryParentName + "-" + categoryName;
+        }
         if (tx.note != null && !tx.note.trim().isEmpty()) {
             return tx.note;
-        }
-        if (categoryName != null) {
-            return categoryName;
         }
         return L10n.s(R.string.type_transfer);
     }

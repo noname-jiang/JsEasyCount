@@ -51,7 +51,7 @@
     <string name="day_header_pattern">MM月dd日 EEEE</string>
     <string name="day_header_year_pattern">yyyy年MM月dd日 EEEE</string>
     <string name="no_records_in_month">该月没有记录</string>
-    <string name="category_hint_double_tap">二次点击分类后选择子分类</string>
+    <string name="category_hint_double_tap">请选择分类，二次点击选择子分类</string>
     <string name="period_year_pattern">yyyy年</string>
     <string name="date_time_pattern">yyyy年M月d日 HH:mm</string>
     <string name="time_pattern_seconds">HH:mm:ss</string>
