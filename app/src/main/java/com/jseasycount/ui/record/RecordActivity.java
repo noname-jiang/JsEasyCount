@@ -656,23 +656,18 @@ public class RecordActivity extends BaseActivity {
         if (raw.isEmpty()) {
             binding.amountText.setText("0.00");
             binding.amountPreview.setText("");
-            binding.amountPreview.setVisibility(View.GONE);
             return;
         }
         binding.amountText.setText(raw);
         boolean hasOperator = raw.contains("+") || raw.contains("-")
                 || raw.contains("×") || raw.contains("÷");
         Long cents = AmountExpression.evalToCents(raw);
-        // 只有算式和非法输入才需要第二行，纯数字不再重复一遍
         if (cents == null) {
             binding.amountPreview.setText(L10n.s(R.string.amount_invalid));
-            binding.amountPreview.setVisibility(View.VISIBLE);
         } else if (hasOperator) {
             binding.amountPreview.setText("= " + Money.format(cents, txCurrency));
-            binding.amountPreview.setVisibility(View.VISIBLE);
         } else {
-            binding.amountPreview.setText("");
-            binding.amountPreview.setVisibility(View.GONE);
+            binding.amountPreview.setText(Money.format(cents, txCurrency));
         }
     }
 
