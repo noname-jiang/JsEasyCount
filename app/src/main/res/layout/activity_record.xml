@@ -88,13 +88,14 @@
             android:paddingTop="4dp"
             android:paddingEnd="20dp">
 
-            <!-- 币种从底部胶囊挪到金额行最左，与金额同色同重心，点一下就能换 -->
+            <!-- 币种从底部胶囊挪到金额行最左，与金额同色同重心，点一下就能换；
+                 按压反馈去掉，换币种的结果由弹窗自己给出 -->
             <TextView
                 android:id="@+id/currencyText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_vertical"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:background="@android:color/transparent"
                 android:includeFontPadding="false"
                 android:paddingTop="6dp"
                 android:paddingEnd="10dp"
