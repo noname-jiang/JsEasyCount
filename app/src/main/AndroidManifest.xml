@@ -6,18 +6,6 @@
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- 本地 OCR 资源包：下载完要拉起系统安装器；调用资源包用同签名权限 -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- 卸载资源包：系统卸载器会检查调用方是否有这条权限，缺了确认页会一闪而过 -->
-    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-
-    <uses-permission android:name="com.jseasycount.permission.OCR" />
-
-    <!-- Android 11 起查别的包要先声明，否则拿不到资源包的安装状态 -->
-    <queries>
-        <package android:name="com.jseasycount.ocr" />
-    </queries>
-
     <application
         android:name=".App"
         android:allowBackup="true"
@@ -122,17 +110,6 @@
             </intent-filter>
         </receiver>
 
-        <!-- 只给系统安装器读缓存里的资源包 APK，别的一概不给 -->
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
-
-    </application>
+        </application>
 
 </manifest>

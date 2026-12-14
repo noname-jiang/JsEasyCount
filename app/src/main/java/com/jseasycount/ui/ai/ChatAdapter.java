@@ -17,7 +17,6 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.jseasycount.R;
-import com.jseasycount.ui.UiKit;
 
 import java.util.ArrayList;
 import java.util.List;

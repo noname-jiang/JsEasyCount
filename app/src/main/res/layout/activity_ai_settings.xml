@@ -37,11 +37,11 @@
                 android:paddingStart="4dp"
                 android:paddingTop="4dp"
                 android:paddingBottom="8dp"
-                android:text="@string/offline_section"
+                android:text="@string/mode_section"
                 android:textColor="@color/text_hint"
                 android:textSize="12sp" />
 
-            <!-- 本地规则分区：开关 + 说明，内容由 Activity 动态生成 -->
+            <!-- 记账方式分区：四档胶囊 + 当前档位说明，内容由 Activity 动态生成 -->
             <LinearLayout
                 android:id="@+id/deviceSection"
                 android:layout_width="match_parent"
@@ -207,18 +207,6 @@
                 </LinearLayout>
 
                 <TextView
-                    android:id="@+id/onlineNote"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:lineSpacingExtra="2dp"
-                    android:paddingStart="4dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="4dp"
-                    android:text="@string/ai_online_note"
-                    android:textColor="@color/text_hint"
-                    android:textSize="11sp" />
-
-                <TextView
                     android:id="@+id/visionNote"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -228,19 +216,6 @@
                     android:paddingEnd="4dp"
                     android:text="@string/ai_vision_note"
                     android:textColor="@color/expense"
-                    android:textSize="11sp"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/onlineModeHint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:lineSpacingExtra="2dp"
-                    android:paddingStart="4dp"
-                    android:paddingTop="8dp"
-                    android:paddingEnd="4dp"
-                    android:text="@string/offline_online_off"
-                    android:textColor="@color/text_hint"
                     android:textSize="11sp"
                     android:visibility="gone" />
             </LinearLayout>

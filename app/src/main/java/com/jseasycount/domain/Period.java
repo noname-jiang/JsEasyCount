@@ -6,7 +6,6 @@
 
 package com.jseasycount.domain;
 
-import com.jseasycount.R;
 import com.jseasycount.util.L10n;
 
 import java.util.Calendar;

@@ -32,9 +32,6 @@ public class App extends Application {
         Prefs prefs = Prefs.get(this);
         AppCompatDelegate.setDefaultNightMode(prefs.nightMode());
 
-        // 资源包装好后缓存里的 APK 就没用了：启动时顺手删掉，不让 14MB 安装包留在手机上
-        com.jseasycount.ai.OcrPackDownloader.cleanupStale(this);
-
         db = AppDatabase.get(this);
         UiState.init(prefs);
 

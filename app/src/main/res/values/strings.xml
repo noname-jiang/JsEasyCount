@@ -364,7 +364,6 @@
     <string name="ai_smart_record">Smart entry</string>
     <string name="ai_smart_record_sub">Turn one sentence into an entry with your own AI endpoint</string>
     <string name="ai_online">Online model</string>
-    <string name="ai_online_note">Address, key and model name save as you type. Request options are already tuned for bookkeeping (temperature 0, thinking off).</string>
     <string name="ai_base_url">API base URL</string>
     <string name="ai_base_url_hint">https://api.example.com/v1</string>
     <string name="ai_api_key">API key</string>
@@ -379,42 +378,25 @@
     <string name="ai_test_history">. This is the last test result; you can test again.</string>
     <string name="ai_test_history_changed">. This is the last test result (the model was changed); you can test again.</string>
     <string name="ai_test_failed">Connection failed</string>
-    <string name="ai_test_vision_hint">This model cannot read images: install the local OCR pack or switch to a vision model</string>
-    <string name="ai_vision_note">This model cannot read images: image entry needs the local OCR pack, or a multimodal model that supports images.</string>
+    <string name="ai_test_vision_hint">This model cannot read images: image entry needs a multimodal model</string>
+    <string name="ai_vision_note">This model cannot read images: image entry needs a multimodal model that supports images.</string>
     <string name="ai_security_note">The key is kept in this app\'s private storage and is only sent to the base URL you configure.</string>
     <string name="ai_not_configured">Set up the AI endpoint first</string>
     <string name="ai_go_settings">Configure</string>
 
-    <!-- Local rules -->
-    <string name="offline_section">Local rules</string>
-    <string name="offline_title">Local rule parsing</string>
-    <string name="offline_sub">Parsed on this device by rules — no network, nothing uploaded</string>
-    <string name="offline_note">· One-sentence entry and the AI chat are parsed on this device by rules — no model download needed.\n· Image entry: uses the local OCR pack below when installed, otherwise an online multimodal model (it must support images).</string>
-    <string name="offline_online_off">Local rules are on: one-sentence entry and AI chat run on this device; image entry depends on the local OCR pack</string>
-
-    <!-- Local OCR pack: a separate APK you can download and remove -->
-    <string name="ocr_pack_title">Local OCR pack</string>
-    <string name="ocr_pack_source">The pack is downloaded from GitHub Releases (github.com/noname-jiang/JsEasyCount); the installer is deleted after install and nothing is left behind on uninstall.</string>
-    <string name="ocr_pack_absent">Not installed · about %1$s · keeps image entry offline once added</string>
-    <string name="ocr_pack_downloading">Downloading %1$d%% (%2$s / %3$s)</string>
-    <string name="ocr_pack_installed">Installed · image entry uses this device first</string>
-    <string name="ocr_pack_outdated">Outdated, update before it can be used</string>
-    <string name="ocr_pack_bad_signature">Signature mismatch, uninstall and download again</string>
-    <string name="ocr_pack_installing">Downloaded, waiting for the system installer…</string>
-    <string name="ocr_pack_download">Download</string>
-    <string name="ocr_pack_update">Update</string>
-    <string name="ocr_pack_cancel">Cancel</string>
-    <string name="ocr_pack_uninstall">Uninstall</string>
-    <string name="ocr_pack_uninstall_failed">No system uninstaller found; remove "JsEasyCount OCR pack" in Settings → Apps</string>
-    <string name="ocr_pack_failed_network">Download failed, check your network and retry</string>
-    <string name="ocr_pack_failed_signature">The downloaded pack failed verification, please retry</string>
-    <string name="ocr_pack_failed_permission">Allow JsEasyCount to install apps, then come back</string>
-    <string name="ocr_pack_failed_install">Install did not finish, please retry</string>
-    <string name="ocr_pack_failed_no_url">This build has no download address configured</string>
-    <string name="ocr_pack_failed_cancel">Download cancelled</string>
-    <string name="image_local_missed">Local OCR missed it, used the online model</string>
-    <string name="image_local_missed_online_off">Local OCR missed it and no online model is configured: install the local OCR pack, or switch to a multimodal model in Settings</string>
-    <string name="image_local_missed_vision_off">Local OCR missed it and the online model cannot read images: switch to a multimodal model, or try a clearer screenshot</string>
+    <!-- Recognition mode: the four ways local rules and the online model relate -->
+    <string name="mode_section">How entry works</string>
+    <string name="mode_title">Recognition mode</string>
+    <string name="mode_local_only">Local only</string>
+    <string name="mode_online_only">Online only</string>
+    <string name="mode_local_first">Local first</string>
+    <string name="mode_online_first">Online first</string>
+    <string name="mode_desc_local_only">One-sentence entry and AI chat run entirely on this device by rules: no network, nothing uploaded, no tokens. Image entry has no local version, so it is unavailable here.</string>
+    <string name="mode_desc_online_only">Everything goes to your online model: it handles longer, more conversational sentences, but needs a network and a key. Nothing can be recorded offline.</string>
+    <string name="mode_desc_local_first">Rules try first on this device; when they can\'t parse a sentence it goes to the online model, with a short notice. Image entry uses the online model directly.</string>
+    <string name="mode_desc_online_first">The online model goes first; when the network or the request fails, local rules take over. Image entry still needs a network.</string>
+    <string name="text_local_missed">Local rules couldn\'t parse it, used the online model</string>
+    <string name="text_online_missed">Online model unavailable, used the local rules</string>
 
     <string name="time_picker_title">Edit time</string>
     <string name="quick_record_currency">Currency</string>
@@ -441,8 +423,9 @@
     <string name="image_record_failed">Couldn\'t read this image. Try another bill screenshot.</string>
     <string name="image_record_no_amount">No amount found in this image</string>
     <string name="image_record_decode_failed">This image can\'t be opened</string>
-    <string name="image_record_need_online">Image entry needs the local OCR pack or an online multimodal model: configure the endpoint under Settings → AI, or download the pack there.</string>
-    <string name="image_record_need_vision">Image entry needs the local OCR pack or an online multimodal model: this online model cannot read images — download the pack or switch to a multimodal model under Settings → AI.</string>
+    <string name="image_record_need_online">Image entry needs an online model: set the endpoint and key in Settings.</string>
+    <string name="image_record_need_vision">Image entry needs a multimodal model: this one can\'t read images.</string>
+    <string name="image_record_local_only">“Local only” can\'t do image entry: switch to an online mode in Settings.</string>
     <string name="quick_record_pick_category">Pick category</string>
     <string name="quick_record_category_placeholder">Category</string>
     <string name="quick_record_pick_ledger">Pick ledger</string>
@@ -471,11 +454,9 @@
     <string name="ai_attach_file_prompt">Read this file and summarize the key points</string>
     <string name="ai_attach_file_body">Contents of "%1$s":</string>
     <string name="ai_attach_unsupported">Only images and text files are supported (txt / md / csv / json / log / xml)</string>
-    <string name="ai_attach_local_off">Local rule parsing does not support images or attachments — turn it off first</string>
-    <string name="ai_attach_no_vision">The last test showed this online model cannot read images: switch to a multimodal model, or install the local OCR pack</string>
+    <string name="ai_attach_local_off">“Local only” can\'t take images or files: switch to “Online only” or “Local first”.</string>
+    <string name="ai_attach_no_vision">The last test showed this online model cannot read images: switch to a multimodal model.</string>
     <string name="ai_attach_failed">Could not read that file, try another one</string>
-    <string name="ai_mode_online">Online model</string>
-    <string name="ai_mode_offline">Local rules</string>
     <string name="ai_suggestion_1">How much did I spend this month?</string>
     <string name="ai_suggestion_2">Add lunch 35 to Food</string>
     <string name="ai_suggestion_3">How much budget is left?</string>

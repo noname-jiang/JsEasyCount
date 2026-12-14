@@ -72,8 +72,15 @@ public class MainActivity extends BaseActivity {
 
         binding.fabRecord.setOnClickListener(v -> startActivity(new Intent(this, RecordActivity.class)));
         binding.fabAi.setOnClickListener(v -> QuickRecordDialog.show(this, this::refreshData));
-        // 图片记账：直接拉系统图片选择器；选完由 BillImageRecord 先本地 OCR 识别，认不出再回退在线
-        binding.fabImage.setOnClickListener(v -> imagePicker.launch("image/*"));
+        // 图片记账：先确认在线模型能识图，不行就当场提示；能用再拉系统图片选择器
+        binding.fabImage.setOnClickListener(v -> {
+            int blocked = BillImageRecord.blockedReason(this);
+            if (blocked != 0) {
+                UiKit.toastLong(this, blocked);
+                return;
+            }
+            imagePicker.launch("image/*");
+        });
 
         binding.bottomNav.setItems(
                 new int[]{R.id.nav_home, R.id.nav_insights, R.id.nav_ai, R.id.nav_settings},

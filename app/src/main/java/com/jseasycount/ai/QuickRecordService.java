@@ -103,14 +103,63 @@ public final class QuickRecordService {
     /**
      * 一句话 → 结构化流水。
      *
-     * <p>启用了本地规则解析开关打开时走 {@link LocalQuickParser}：整段解析留在本机，
-     * 不产生任何网络请求；否则走用户自己配置的在线接口。</p>
+     * <p>按「识别方式」四档分派，见 {@link AiMode}：<br>
+     * 1）{@link AiMode#LOCAL_ONLY}：只在本机按规则解析，不发任何网络请求；<br>
+     * 2）{@link AiMode#ONLINE_ONLY}：只走配置的在线接口；<br>
+     * 3）{@link AiMode#LOCAL_FIRST}：先本地，解析不出来再交给在线模型，并在结果上带一句提示；<br>
+     * 4）{@link AiMode#ONLINE_FIRST}：先在线，请求失败或没网再退回本机规则。</p>
      */
     public Draft parse(String sentence) throws AiClient.AiException {
-        if (Prefs.get(context).onDeviceEnabled()) {
-            return fromJson(LocalQuickParser.parse(context, sentence), sentence);
-        }
         AiConfig config = AiConfig.load(context);
+        switch (AiMode.of(context)) {
+            case LOCAL_ONLY:
+                return parseLocal(sentence);
+            case ONLINE_ONLY:
+                return parseOnline(sentence, config);
+            case LOCAL_FIRST: {
+                AiClient.AiException localError;
+                try {
+                    return parseLocal(sentence);
+                } catch (AiClient.AiException e) {
+                    localError = e;
+                }
+                if (!config.configured()) {
+                    // 没配在线接口、本地也没解析出来：报本地那条错，别把用户赶去填 Key
+                    throw localError;
+                }
+                Draft draft = parseOnline(sentence, config);
+                draft.noticeRes = R.string.text_local_missed;
+                return draft;
+            }
+            case ONLINE_FIRST:
+            default: {
+                AiClient.AiException onlineError = null;
+                if (config.configured()) {
+                    try {
+                        return parseOnline(sentence, config);
+                    } catch (AiClient.AiException e) {
+                        // 断网、超时、接口报错都算「在线顶不住」，退回本机
+                        onlineError = e;
+                        android.util.Log.d("JsSpeed", "online parse failed: " + e.getMessage());
+                    }
+                }
+                Draft draft = parseLocal(sentence);
+                if (onlineError != null) {
+                    draft.noticeRes = R.string.text_online_missed;
+                }
+                return draft;
+            }
+        }
+    }
+
+    private Draft parseLocal(String sentence) throws AiClient.AiException {
+        return fromJson(LocalQuickParser.parse(context, sentence), sentence);
+    }
+
+    private Draft parseOnline(String sentence, AiConfig config) throws AiClient.AiException {
+        if (!config.configured()) {
+            throw new AiClient.AiException("AI_NOT_CONFIGURED");
+        }
         List<JSONObject> messages = new ArrayList<>();
         messages.add(AiClient.message("system", buildSystemPrompt()));
         messages.add(AiClient.message("user", sentence));
@@ -121,85 +170,25 @@ public final class QuickRecordService {
     /**
      * 账单截图 → 结构化流水。
      *
-     * <p>两条路，按能力择优：<br>
-     * 1）装了本地 OCR 资源包 → 图交给资源包读成文字行，再由 {@link LocalBillParser} 在本机解析。
-     * 不联网、不花 token，一般几百毫秒；<br>
-     * 2）没装，或本地没认出金额 → 走用户配置的在线多模态接口。此时会在结果上带一句提示，
-     * 让用户知道这一笔用的是在线模型。</p>
+     * <p>本地 OCR 已经下线（资源包方案效果不好，也不再单独装一个 APK），所以识图只有在线一条路：
+     * 交给用户配置的多模态接口读图，再由结果里的字段拼成草稿。</p>
      *
-     * <p>图片不落盘：本地路径是内存里的 JPEG 字节过 Binder，在线路径是 base64 进请求体。</p>
+     * <p>「只用本地」这一档不偷偷联网：直接告诉用户图片记账需要在线模型，让档位与行为一致。
+     * 图片不落盘，压好的 JPEG 转 base64 进请求体，响应回来就丢。</p>
      */
     public Draft parseImage(Uri uri) throws AiClient.AiException {
-        AiConfig config = AiConfig.load(context);
-        boolean packReady = OcrPackClient.ready(context);
-        // 上次「测试」测出来这个在线模型看不看得懂图；没测过为 null，照常尝试
-        Boolean onlineVision = AiCapability.visionSupported(context);
-        if (packReady) {
-            Draft local = parseImageLocal(uri);
-            if (local != null) {
-                return local;
-            }
-            // 本地没认准：有在线配置且（没测过 / 测过支持识图）就兜底，否则明确说清缺什么
-            if (!config.configured()) {
-                throw new AiClient.AiException("IMAGE_LOCAL_MISSED");
-            }
-            if (Boolean.FALSE.equals(onlineVision)) {
-                throw new AiClient.AiException("IMAGE_LOCAL_MISSED_VISION_OFF");
-            }
-            Draft fallback = parseImageOnline(config, uri);
-            fallback.noticeRes = R.string.image_local_missed;
-            return fallback;
+        if (AiMode.of(context) == AiMode.LOCAL_ONLY) {
+            throw new AiClient.AiException("IMAGE_LOCAL_ONLY");
         }
+        AiConfig config = AiConfig.load(context);
         if (!config.configured()) {
             throw new AiClient.AiException("IMAGE_NEED_ONLINE");
         }
-        if (Boolean.FALSE.equals(onlineVision)) {
+        if (Boolean.FALSE.equals(AiCapability.visionSupported(context))) {
             // 已知不支持识图就别白传一张图、白等一次超时
             throw new AiClient.AiException("IMAGE_NEED_VISION");
         }
         return parseImageOnline(config, uri);
-    }
-
-    /** 本地识图 + 本地解析；认不出金额返回 null，交给调用方决定回退还是提示 */
-    private Draft parseImageLocal(Uri uri) throws AiClient.AiException {
-        long t0 = System.currentTimeMillis();
-        try {
-            byte[] jpeg = BillImage.jpegBytes(context, uri);
-            OcrPackClient.Ocr ocr = OcrPackClient.read(context, jpeg);
-            LocalBillParser.Bill bill = LocalBillParser.parse(ocr.lines, ocr.height, System.currentTimeMillis());
-            if (bill == null) {
-                return null;
-            }
-            android.util.Log.d("JsSpeed", "image local total=" + (System.currentTimeMillis() - t0) + "ms");
-            return fromBill(bill);
-        } catch (Exception e) {
-            // 资源包被杀、版本不对、图解码失败都算「本地没搞定」，由上层兜底
-            android.util.Log.w("JsSpeed", "image local failed: " + e);
-            return null;
-        }
-    }
-
-    /** 本地解析结果 → Draft：账本、币种、分类都按库里现有的名字去匹配 */
-    private Draft fromBill(LocalBillParser.Bill bill) {
-        Draft draft = new Draft();
-        draft.type = bill.type;
-        draft.amountCents = bill.amountCents;
-        draft.happenedAt = bill.happenedAt;
-        draft.note = bill.note == null || bill.note.trim().isEmpty()
-                ? L10n.s(R.string.image_record_note_default) : bill.note;
-
-        Ledger ledger = resolveLedger("");
-        draft.ledgerId = ledger == null ? Prefs.get(context).ledgerId() : ledger.id;
-        draft.ledgerName = ledger == null ? "" : ledger.name;
-        draft.currency = ledger == null || ledger.currency == null || ledger.currency.isEmpty()
-                ? "CNY" : ledger.currency;
-
-        Category category = resolveCategory(draft.type, bill.category);
-        if (category != null) {
-            draft.categoryId = category.id;
-            draft.categoryName = category.name;
-        }
-        return draft;
     }
 
     private Draft parseImageOnline(AiConfig config, Uri uri) throws AiClient.AiException {

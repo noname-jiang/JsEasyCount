@@ -361,7 +361,6 @@
     <string name="ai_smart_record">智能记账</string>
     <string name="ai_smart_record_sub">一句话生成流水；填入你自己的 AI 接口</string>
     <string name="ai_online">在线模型</string>
-    <string name="ai_online_note">地址、Key、模型名称改动即时保存；请求参数已按记账调好（温度 0、关闭思考），不用手填。</string>
     <string name="ai_base_url">接口地址（Base URL）</string>
     <string name="ai_base_url_hint">https://api.example.com/v1</string>
     <string name="ai_api_key">API Key</string>
@@ -376,42 +375,25 @@
     <string name="ai_test_history">。此为历史测试结果，可重新测试。</string>
     <string name="ai_test_history_changed">。此为历史测试结果（模型已更换），可重新测试。</string>
     <string name="ai_test_failed">连接失败</string>
-    <string name="ai_test_vision_hint">这个模型不支持识图：图片记账需要本地 OCR 资源包或换多模态模型</string>
-    <string name="ai_vision_note">当前模型不支持识图：图片记账需要本地 OCR 资源包，或换一个支持识图的多模态模型。</string>
+    <string name="ai_test_vision_hint">这个模型不支持识图：图片记账需要换一个多模态模型</string>
+    <string name="ai_vision_note">当前模型不支持识图：图片记账需要支持识图的多模态模型。</string>
     <string name="ai_security_note">Key 仅保存在本机应用私有目录，只会发送到你填写的接口地址。</string>
     <string name="ai_not_configured">请先配置 AI 接口</string>
     <string name="ai_go_settings">去配置</string>
 
-    <!-- 本地规则 -->
-    <string name="offline_section">本地规则</string>
-    <string name="offline_title">本地规则解析</string>
-    <string name="offline_sub">在本机按规则解析，不联网、不上传</string>
-    <string name="offline_note">· 一句话与 AI 对话在本机按规则解析，不需要下载模型。\n· 图片记账：装了下面的本地 OCR 资源包就优先本机识别，没装则走在线多模态模型（需要模型支持识图）。</string>
-    <string name="offline_online_off">已启用本地规则：一句话与 AI 对话在本机解析，图片记账看本地 OCR 资源包</string>
-
-    <!-- 本地 OCR 资源包（独立 APK，可下载可卸载） -->
-    <string name="ocr_pack_title">本地 OCR 资源包</string>
-    <string name="ocr_pack_source">资源包从 GitHub Releases 下载（github.com/noname-jiang/JsEasyCount），装完即删安装包，卸载不留文件。</string>
-    <string name="ocr_pack_absent">未安装 · 约 %1$s · 装完图片记账就不用联网</string>
-    <string name="ocr_pack_downloading">正在下载 %1$d%%（%2$s / %3$s）</string>
-    <string name="ocr_pack_installed">已安装 · 图片记账优先用本机识别</string>
-    <string name="ocr_pack_outdated">版本过旧，更新后才能用</string>
-    <string name="ocr_pack_bad_signature">签名不一致，先卸载再重新下载</string>
-    <string name="ocr_pack_installing">已下载，等待系统安装…</string>
-    <string name="ocr_pack_download">下载</string>
-    <string name="ocr_pack_update">更新</string>
-    <string name="ocr_pack_cancel">取消</string>
-    <string name="ocr_pack_uninstall">卸载</string>
-    <string name="ocr_pack_uninstall_failed">系统里没有卸载入口，请到「设置 → 应用」里卸载「姜易记账 OCR 资源包」</string>
-    <string name="ocr_pack_failed_network">下载失败，检查网络后重试</string>
-    <string name="ocr_pack_failed_signature">安装包校验没通过，请重新下载</string>
-    <string name="ocr_pack_failed_permission">需要允许「姜易记账」安装应用，开好后再回来</string>
-    <string name="ocr_pack_failed_install">安装没有完成，可以重新下载</string>
-    <string name="ocr_pack_failed_no_url">这个版本没有配置下载地址</string>
-    <string name="ocr_pack_failed_cancel">已取消下载</string>
-    <string name="image_local_missed">本地没认准，已改用在线模型</string>
-    <string name="image_local_missed_online_off">本地没认准，而且还没配置在线模型：装本地 OCR 资源包，或去设置里换个多模态模型</string>
-    <string name="image_local_missed_vision_off">本地没认准，当前在线模型也不支持识图：换个多模态模型，或再试一张清楚的截图</string>
+    <!-- 识别方式：本地规则与在线模型的四档关系 -->
+    <string name="mode_section">记账方式</string>
+    <string name="mode_title">识别方式</string>
+    <string name="mode_local_only">只用本地</string>
+    <string name="mode_online_only">只用在线</string>
+    <string name="mode_local_first">本地优先</string>
+    <string name="mode_online_first">在线优先</string>
+    <string name="mode_desc_local_only">一句话与 AI 对话只在本机按规则解析：不联网、不上传、不花 token。图片记账没有本地版本，这一档用不了。</string>
+    <string name="mode_desc_online_only">全部走在线模型：听得懂长句和口语，但要有网、要有 Key，断网时记不了账。</string>
+    <string name="mode_desc_local_first">先在本机按规则解析，接不住再交给在线模型，并提示一句用了哪个。图片记账直接用在线模型。</string>
+    <string name="mode_desc_online_first">先走在线模型，没网或请求失败时退回本机规则。图片记账仍需联网。</string>
+    <string name="text_local_missed">本地规则没解析出来，已改用在线模型</string>
+    <string name="text_online_missed">在线模型不可用，已改用本地规则</string>
 
     <string name="time_picker_title">修改时间</string>
     <string name="quick_record_currency">币种</string>
@@ -438,8 +420,9 @@
     <string name="image_record_failed">没认出这张图，换一张账单截图试试</string>
     <string name="image_record_no_amount">这张图里没找到金额</string>
     <string name="image_record_decode_failed">这张图打不开</string>
-    <string name="image_record_need_online">图片记账需要本地 OCR 资源包或在线多模态模型：到「设置 → 智能记账」填好接口，或在同一页下载资源包</string>
-    <string name="image_record_need_vision">图片记账需要本地 OCR 资源包或在线多模态模型：当前在线模型不支持识图，去「设置 → 智能记账」下载资源包，或换一个多模态模型</string>
+    <string name="image_record_need_online">图片记账需要在线模型：到「设置 → 智能记账」填接口和 Key</string>
+    <string name="image_record_need_vision">图片记账需要多模态模型：当前模型不能识图，去设置换一个</string>
+    <string name="image_record_local_only">「只用本地」不支持图片记账：请到设置切到在线档位</string>
     <string name="quick_record_pick_category">选择分类</string>
     <string name="quick_record_category_placeholder">分类</string>
     <string name="quick_record_pick_ledger">选择账本</string>
@@ -468,11 +451,9 @@
     <string name="ai_attach_file_prompt">读一下这个文件，简要总结要点</string>
     <string name="ai_attach_file_body">文件「%1$s」的内容如下：</string>
     <string name="ai_attach_unsupported">目前只支持图片和文本文件（txt / md / csv / json / log / xml）</string>
-    <string name="ai_attach_local_off">本地规则解析不支持图片和附件：先关掉「本地规则解析」再试</string>
-    <string name="ai_attach_no_vision">上次测试显示这个在线模型不支持识图：换一个多模态模型，或先下载本地 OCR 资源包</string>
+    <string name="ai_attach_local_off">「只用本地」不支持图片和附件：切到「只用在线」或「本地优先」再试</string>
+    <string name="ai_attach_no_vision">上次测试显示这个在线模型不支持识图：换一个多模态模型再试</string>
     <string name="ai_attach_failed">文件读不出来，换一个再试</string>
-    <string name="ai_mode_online">在线模型</string>
-    <string name="ai_mode_offline">本地规则</string>
     <string name="ai_suggestion_1">这个月花了多少？</string>
     <string name="ai_suggestion_2">帮我把午饭 35 记在餐饮</string>
     <string name="ai_suggestion_3">预算还剩多少？</string>

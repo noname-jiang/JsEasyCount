@@ -8,6 +8,8 @@ package com.jseasycount.ai;
 
 import android.content.Context;
 
+import androidx.annotation.Nullable;
+
 import com.jseasycount.data.entity.Account;
 import com.jseasycount.data.entity.Category;
 import com.jseasycount.data.entity.Currency;
@@ -30,12 +32,13 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 本地规则的对话执行器：启用本地规则解析后，AI 助手页不再请求在线接口，所有回答都在本机完成。
+ * 本地规则的对话执行器：只要本轮落到本地（{@link AiMode#LOCAL_ONLY}，或优先档里在线顶不住），
+ * 回答就完全在本机生成，不发请求。
  *
  * <p>它不加载任何模型权重，而是用一套确定性规则把用户的句子映射到
  * 与在线模型相同的工具集（{@link AiTools}）：查汇总、列流水、查/设预算、列分类账户标签、
  * 记账、跳页面，另带一个本地算式求值。好处是完全离线、结果可预期；代价是只认这些意图，
- * 其它话题会如实告诉用户当前能力边界，而不是编造答案。</p>
+ * 其它话题由 {@link #tryRun} 返回 null 交给上层决定是否转在线，而不是硬编一个答案。</p>
  */
 public final class LocalAgent {
 
@@ -55,14 +58,35 @@ public final class LocalAgent {
 
     /** 与 {@link AiAgent#run} 对齐：给一段对话历史，返回一句可以直接显示的回复 */
     public String run(List<JSONObject> history, AiAgent.Listener listener) {
-        String text = lastUserText(history);
+        String handled = tryRun(history, listener);
+        return handled == null ? unhandled() : handled;
+    }
+
+    /**
+     * 「本地优先 / 在线优先」两档里用：接得住就返回回复，接不住返回 null。
+     *
+     * <p>null 与「返回一句能力边界说明」是两件事：前者表示本地规则压根不认识这句话，
+     * 换在线模型可能就明白了；后者表示规则已经答了（哪怕答得不全），再转在线只会得到重复答案。</p>
+     */
+    @Nullable
+    public String tryRun(List<JSONObject> history, AiAgent.Listener listener) {
         try {
-            return answer(text, listener);
+            return answer(lastUserText(history), listener);
         } catch (Exception e) {
             return t("本地规则处理出错：" + describe(e), "Local rule error: " + describe(e));
         }
     }
 
+    /** 本地规则接不住时的那句话，措辞与以前保持一致 */
+    public String unhandled() {
+        return t("本地规则只认记账、查账、预算、分类账户标签这几件事，这句我理解不了。"
+                        + "\n换个说法试试，比如「昨天打车 35 微信」「上个月支出多少」。",
+                "Local rules handle entry, lookups, budgets and category/account/tag lists. "
+                        + "I can't understand this sentence.");
+    }
+
+    /** @return 一句回复；本地规则接不住时为 null */
+    @Nullable
     private String answer(String text, AiAgent.Listener listener) {
         String t = text == null ? "" : text.trim();
         if (t.isEmpty()) {
@@ -115,10 +139,8 @@ public final class LocalAgent {
         if (t.contains("打开") || t.contains("跳转") || t.contains("看看") || lower.contains("open")) {
             return open(t, listener);
         }
-        return t("本地规则只认记账、查账、预算、分类账户标签这几件事，这句我理解不了。"
-                        + "\n换个说法试试，比如「昨天打车 35 微信」「上个月支出多少」。",
-                "Local rules handle entry, lookups, budgets and category/account/tag lists. "
-                        + "I can't understand this sentence.");
+        // 接不住：交给调用方决定是照这个文案回一句，还是转给在线模型
+        return null;
     }
 
     // ---- 意图判定 ----

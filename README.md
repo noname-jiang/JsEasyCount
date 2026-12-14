@@ -3,13 +3,13 @@
 本地优先的 Android 记账 App：账目只存在手机里，一句话就能记一笔。
 
 - 应用名：中文「姜易记账」/ 英文 `JsEasyCount`
-- 包名：`com.jseasycount`　版本：**1.6.0**（versionCode 8）
+- 包名：`com.jseasycount`　版本：**1.6.1**（versionCode 9）
 - 开发者：Noname Jiang　许可证：MIT
 - 仓库：https://github.com/noname-jiang/JsEasyCount
 - 下载：https://github.com/noname-jiang/JsEasyCount/releases/latest
 - 技术栈：Java 17、AppCompat（不依赖 Material）、Room、LiveData、自绘 Canvas 图表
 - 构建：AGP 9.4.0 / Gradle 9.6.0；minSdk 26 / target 37 / compileSdk 37
-- 签名包：**1,224,541 字节（约 1.22 MB）**（本地 OCR 不随包，另做可下载资源包）
+- 签名包：**1,086,823 字节（约 1.04 MB）**（主包不含任何识别模型，R8 全量优化 + 混淆）
 
 ## 一句话记账
 
@@ -17,10 +17,12 @@
 
 首页右下角闪光按钮 → 输入「今天午饭花了 20 现金」→ 自动拆出金额、收支方向、日期、分类、账户，生成一条待确认的草稿；原句作为备注保存，任何一个字段都能改完再存。
 
-解析有两种模式，在「设置 → 其他 → 智能记账」切换：
+解析有四种识别方式，在「设置 → 智能记账」第一张卡里用四个胶囊切换：
 
-- **在线模型**（默认）：走自己填的 OpenAI 兼容接口，理解能力更强，能处理口语化长句。
-- **本地规则解析**：完全在本机跑，不联网、不上传、不需要下载任何模型，只认「金额 + 时间 + 分类 + 账户 + 备注」这类记账句式。
+- **只用在线**（默认）：走自己填的 OpenAI 兼容接口，理解能力更强，能处理口语化长句。
+- **只用本地**：完全在本机跑，不联网、不上传、不需要下载任何模型，只认「金额 + 时间 + 分类 + 账户 + 备注」这类记账句式。
+- **本地优先**：先在本机按规则解析，接不住再交给在线模型，并提示一句这次用的是哪个。
+- **在线优先**：先走在线模型，没网或请求失败时退回本机规则，飞行模式下照样能记。
 
 英文界面下叫 *Quick record*，入口、逻辑、文案与中文一致。
 
@@ -32,27 +34,25 @@
 
 - **分享即记账**：在相册或微信里把账单截图「分享」给姜易记账，App 在后台自动解析，回来时草稿已经准备好；解析不出来才提示，不会静默失败。
 - **图片不落盘**：选中的图在内存里长边压到 1280、JPEG 质量 80（超过 700 KB 再压一档），解码后立即 `recycle`；全程不写缓存，识别完除了解析结果什么都不留。
-- **本地优先**：装了本地 OCR 资源包就先用本机识别（离线、不花 token），本地解析不出金额再自动回退在线模型，并提示「本地没认准，已改用在线模型」。
-- **能力前置判断**：设置页「测试」会顺手用运行时画的一张探针图（不打包图片）确认模型识不识图；结论落库，换模型/地址自动失效。已知不支持识图时，图片记账直接提示「需要本地 OCR 资源包或在线多模态模型」，不白传图、不白等超时。
+- **只走在线**：本地 OCR 已下线（资源包方案识别效果不稳定，还得让用户多装一个 APK），图片记账统一交给在线多模态模型；「只用本地」这一档会直接说清不支持识图，不会偷偷联网。
+- **能力前置判断**：设置页「测试」会顺手用运行时画的一张探针图（不打包图片）确认模型识不识图；结论落库，换模型/地址自动失效。已知不支持识图时，图片记账直接提示「需要在线多模态模型」，不白传图、不白等超时。
 - **在线请求**：OpenAI 兼容接口，默认关闭思考（`enable_thinking` → `reasoning_effort` → 不带思考字段三级降级），实测单步约 1.5 秒。
 
-## 本地 OCR 资源包
+## 识别方式：本地规则与在线模型并存
 
-本地识图（ML Kit 中文文字识别）有 14～17 MB，**不随主包安装**，做成同签名的独立资源包 `com.jseasycount.ocr`，在「设置 → 智能记账 → 本地规则解析」卡片里一行管理：
+两者各有取舍，所以不做「一个开关 + 一个兜底」，而是四个并列的档位，在「设置 → 智能记账」第一张卡里选：
 
-| 状态 | 副文案 | 按钮 |
+| 档位 | 一句话记账 / AI 对话 | 图片记账 |
 | --- | --- | --- |
-| 未安装 | 未安装 · 约 17 MB · 装完图片记账就不用联网 | 下载 |
-| 下载中 | 正在下载 42%（7.1 / 16.9 MB） | 取消 |
-| 已安装 | 已安装 · 图片记账优先用本机识别 | 卸载 |
-| 版本过旧 / 签名不符 | 对应提示 | 更新 / 卸载 |
+| 只用本地 | 只在本机按规则解析，零请求、零上传 | 直接提示不支持（本地没有识图能力） |
+| 只用在线 | 全部走配置的接口 | 走在线多模态模型 |
+| 本地优先 | 先本地，接不住转在线，并提示一句 | 直接用在线模型 |
+| 在线优先 | 先在线，没网或失败退回本地规则 | 仍需联网，无本地兜底 |
 
-- 下载按 ABI 取包（`ocrpack-arm64-v8a.apk` / `ocrpack-armeabi-v7a.apk`），`HttpURLConnection` 流式写缓存、可取消；装前用 `getPackageArchiveInfo` 校验包名、签名证书与 versionCode，不合格直接拒装；拉起系统安装器前检查「安装未知应用」权限；卸载走系统卸载器二次确认。
-- 资源包只做「图 → 文字行 + 坐标」，跑在独立 `:ocr` 进程，用 signature 级权限 `com.jseasycount.permission.OCR` 保护，服务端再按调用方 UID 的证书摘要校验一次。协议：首行 `v1\t宽\t高`，其后每行 `文本\tleft\ttop\tright\tbottom`。
-- 解析逻辑留在主包 `LocalBillParser`（纯 Java，金额关键字 + 坐标过滤标题栏与余额），换资源包不影响算法，单测可覆盖。
-- 资源包默认从 `https://github.com/noname-jiang/JsEasyCount/releases/download/ocr-v1/` 下载；卡片里有一行小字写明「从 GitHub Releases 下载」，下载只取当前 ABI 的 APK，装完就删安装包，卸载不留文件。自测可用 `-PocrPackBase=http://127.0.0.1:8899/` 指向本机静态服务。
-- 「本地规则解析」开着时，「在线模型」整块置灰并禁止编辑（这个模式下不走在线接口），配置本身保留，关掉开关立刻恢复；图片记账在没装资源包时仍会用这份配置。
-- 卡片里的「下载 / 取消 / 卸载」是与上方开关同档的小胶囊按钮（13sp 字、36dp 高），右边缘与开关对齐。
+- 档位只存一个 `int`（`AiMode`），老用户原来那个「本地规则解析」布尔开关在首次读取时自动迁移：开着 → 只用本地，关着 → 只用在线，迁移后删旧键。
+- 「只用本地」时「在线模型」整块置灰并禁止编辑（这一档不会发在线请求），配置本身保留，切回其它档立刻恢复；`本地优先` 不强制要求填 Key，没 Key 也能记账。
+- 降级会明说：本地接不住转在线提示「本地规则没解析出来，已改用在线模型」，在线失败退回本地提示「在线模型不可用，已改用本地规则」，同一句输入只提示一次。
+- 附件（图片 / 文本文件）只有在线模型能吃：带附件时直接压到在线，「只用本地」这一档会先拦一句。
 - 「测试」一次验两件事：文本通不通、看不看得懂图（探针图运行时生成，不占包体）。结果分段着色（成功绿、不支持红）并落库，回页面照样显示「此为历史测试结果，可重新测试」；地址或模型换了会标「模型已更换」，旧结论不再拿来拦功能。
 
 ## 功能
@@ -112,8 +112,8 @@
 
 ```
 app/src/main/java/com/jseasycount/
-ai/       AiClient · AiTools · AiAgent · AiConfig · LocalAgent · LocalQuickParser · QuickRecordService
-          BillImage · LocalBillParser · OcrPackClient · OcrPackDownloader
+ai/       AiClient · AiTools · AiAgent · AiConfig · AiMode · AiChatService
+          LocalAgent · LocalQuickParser · QuickRecordService · BillImage
 data/     entity · dao · repo · db · model（查询结果行）
 domain/   Money · AmountExpression · Period · Currencies · AccountTypes
 export/   FullBackup · CsvWriter · PeriodicBackup
@@ -122,13 +122,11 @@ ui/       home · record · insights · ai · search · settings · data · cate
 util/     Prefs · Dates · L10n · AppExecutors
 ```
 
-另有一个独立模块：
+单模块工程：本地 OCR 与资源包方案在 1.6.1 整体下线（`ocrpack` 模块、AIDL、同签名权限、包可见性声明一并删除），主包不再有第二个进程，也没有任何识别模型或 `.so`。
 
-```
-ocrpack/  本地 OCR 资源包（applicationId com.jseasycount.ocr，application + AIDL 服务，同签名、无桌面图标）
-```
+依赖只有五项：appcompat、recyclerview、lifecycle（livedata / viewmodel）、room；测试用 junit。
 
-依赖只有五项：appcompat、recyclerview、lifecycle（livedata / viewmodel）、room；测试用 junit。唯一的重依赖 ML Kit 中文文字识别只出现在 `ocrpack` 模块，主包不引。
+体积与速度：release 走 R8 全量优化，`optimization.packageScope` 里带上 `com.jseasycount.**`，应用代码本身也参与裁剪与改名；`packaging.resources.excludes` 去掉编译期元数据（`META-INF/*.kotlin_module`、`kotlin/**` 的 builtins）；`localeFilters` 只留 en / zh，签名只开 v2/v3 省掉 v1 清单。崩溃日志用 `app/build/outputs/mapping/release/mapping.txt` 反混淆。
 
 样式收口在 `res/values/`：`colors.xml`（画布 / 文字 / 品牌 / 收支四组）、`dimens.xml`（间距阶梯、页面边距、44dp 触控）、`styles.xml`（标题层级、通用列表行 `Widget.Js.Row`、顶栏、空态）。页面布局只引用这些令牌，不重复写 dp 与字号。
 
@@ -139,9 +137,8 @@ ocrpack/  本地 OCR 资源包（applicationId com.jseasycount.ocr，application
 ```bash
 ./gradlew :app:assembleDebug          # 调试包
 ./gradlew :app:assembleRelease        # 签名包（读取 keystore.properties）
-./gradlew :app:testDebugUnitTest      # 58 个 JVM 单测
+./gradlew :app:testDebugUnitTest      # 48 个 JVM 单测
 ./gradlew :app:lintRelease            # 静态检查
-./gradlew :ocrpack:assembleRelease    # OCR 资源包（arm64 / v7a / x86_64，默认从 GitHub Releases 下载）
 ```
 
 ## 验证
@@ -150,14 +147,14 @@ ocrpack/  本地 OCR 资源包（applicationId com.jseasycount.ocr，application
 
 1. 首页：切月份；长按进多选，勾 3 条标题显示「3 selected」，取消到 0 条自动退出。
 2. 一句话记账：输入「今天午饭花了 20 现金」，取出金额 20 / 现金 / 今天，原句存为备注。
-3. 本地规则解析开着、飞行模式下同一句话仍能出草稿。
+3. 识别方式切到「本地优先」+ 飞行模式：同一句话仍能出草稿，不提示在线失败。
 4. 搜索：关键词 280ms 防抖；筛选选「支出」后结果金额全为负，返回首页状态不变。
 5. 数据：导入 2000 行 CSV，日分组与小计正确，账户余额与 CSV 汇总一致。
 6. 外观：深色下箭头与分隔线可见；字号 1.30 时分析页轴标签随 sp 放大；切 English 后设置页、AI 报错、空态无中文残留，预设分类/账户/账本**立即**变成 Dining / Cash / Daily ledger（无需重启，切回中文同样即时）。
 7. 图片记账（在线）：明细页图片按钮选账单截图，草稿卡出金额/分类/时间，记账后 Toast「已记录」；分享同一张图给 App，回前台已有草稿。
-8. 本地 OCR：设置页下载资源包 → 授权安装未知应用 → 安装完显示「已安装」→ 断网跑图片记账，卡片出现；卸载后再跑，自动回退在线并提示「本地没认准，已改用在线模型」。
+8. 四档回归：切「只用在线」断网记一句话应报错；切「在线优先」断网同一句应退回本地并提示「在线模型不可用，已改用本地规则」；切「只用本地」点图片记账应提示切档，不发请求；重启后四档选择保持，老版本升级上来的布尔开关按「开 → 只用本地、关 → 只用在线」迁移。
 
-- 单测 58 项：`Money 9 / AmountExpression 7 / Period 10 / Currencies 9 / CsvParser 13 / LocalBillParser 10`，命令 `./gradlew :app:testDebugUnitTest`。
+- 单测 48 项：`Money 9 / AmountExpression 7 / Period 10 / Currencies 9 / CsvParser 13`，命令 `./gradlew :app:testDebugUnitTest`。
 - lint 基线 67 项、0 error。其中 `ContentDescription ×12`（`contentDescription` 写在样式里，lint 不解析样式）、`PluralsCandidate ×20`（多数是百分比、时间的误报）、`SetTextI18n ×7`、`RtlSymmetry`、`UselessParent` 等已判定不必处理，动手前先确认为新问题。
 - 已知限制：筛选面板无下滑关闭手势（点遮罩、返回键、Apply/Reset 仍可关）；本地规则解析是确定性规则引擎，不加载任何模型权重。
 
@@ -179,9 +176,9 @@ ocrpack/  本地 OCR 资源包（applicationId com.jseasycount.ocr，application
 | 算式输入 | Amount expression | `AmountExpression` |
 | 一句话记账 | Quick record | `QuickRecordService` · `QuickRecordDialog` · `QuickRecordActivity` |
 | 图片记账 | Image record | `BillImageRecord` · `BillImage` · `QuickRecordService.parseImage` |
-| 本地 OCR 资源包 | Local OCR pack | `ocrpack`（`OcrService`） · `OcrPackClient` · `OcrPackDownloader` |
-| 本地规则解析 | Local rule parsing | `LocalQuickParser` · `LocalBillParser` · `OfflineParsePanel` |
-| 在线模型 | Online model | `AiClient` · `AiConfig` |
+| 识别方式 | Recognition mode | `AiMode`（LOCAL_ONLY / ONLINE_ONLY / LOCAL_FIRST / ONLINE_FIRST） · `AiModePanel` |
+| 本地规则 | Local rules | `LocalQuickParser` · `LocalAgent` |
+| 在线模型 | Online model | `AiClient` · `AiConfig` · `AiChatService` |
 | AI 助手 | AI assistant | `AssistantFragment` · `AiAgent` · `AiTools` |
 | 明细 / 流水列表 | Records | `HomeFragment` · `JournalAdapter` |
 | 汇总 | Summary | `SummaryRow` · `HomeViewModel` |
@@ -199,6 +196,15 @@ ocrpack/  本地 OCR 资源包（applicationId com.jseasycount.ocr，application
 | 文案 / 多语言 | Strings / L10n | `L10n` · `values/strings.xml` · `values-zh/strings.xml` |
 
 ## 更新日志
+
+**1.6.1**
+
+- 识别方式从一个布尔开关改成四档：只用本地 / 只用在线 / 本地优先 / 在线优先。本地规则与在线模型不再是谁给谁兜底，而是并列可选，切档后设置页里在线模型那块会跟着置灰或恢复。
+- 本地 OCR 下线：`ocrpack` 模块、AIDL 服务、同签名权限、包可见性、安装器与下载器全部删除，主包回到单进程；图片记账统一走在线多模态模型，不再需要单独安装资源包 APK。
+- 图片记账先判可用性：当前档位不支持识图或模型不支持时，点按钮直接 Toast 说明，不再先拉起系统选图器。
+- 智能记账页瘦身：删掉三段重复说明（本地规则能干什么、改动即时保存、当前档位的在线状态），只留档位描述与「Key 仅存本机」。
+- 包体与速度：R8 优化范围加上应用包自身，删掉未使用的 import、方法与打包元数据，签名包从 1.16MB 降到 1.04MB。
+- 老用户的「本地规则解析」开关自动迁移到新档位（开 → 只用本地，关 → 只用在线）。
 
 **1.6.0**
 

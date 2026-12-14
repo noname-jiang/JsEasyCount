@@ -17,9 +17,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -27,16 +24,15 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
-import com.jseasycount.util.Prefs;
 import com.jseasycount.R;
 import com.jseasycount.ai.AiAgent;
 import com.jseasycount.ai.AiCapability;
+import com.jseasycount.ai.AiChatService;
 import com.jseasycount.ai.AiChatStore;
 import com.jseasycount.ai.AiClient;
+import com.jseasycount.ai.AiMode;
 import com.jseasycount.ai.ChatAttachments;
-import com.jseasycount.ai.LocalAgent;
 
 
 import com.jseasycount.databinding.FragmentAssistantBinding;
@@ -45,7 +41,6 @@ import com.jseasycount.ui.UiState;
 import com.jseasycount.util.AppExecutors;
 import com.jseasycount.util.L10n;
 
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -151,13 +146,12 @@ public class AssistantFragment extends Fragment {
         updateAttachBar();
     }
 
-    /** 标题旁的来源标识：本地规则开启时对话完全在本机跑，否则用配置的在线接口 */
+    /** 标题旁的来源标识：直接写当前档位，四种说法与设置页的胶囊保持一致 */
     private void refreshMode() {
         if (binding == null) {
             return;
         }
-        boolean local = Prefs.get(requireContext()).onDeviceEnabled();
-        binding.modeTag.setText(local ? R.string.ai_mode_offline : R.string.ai_mode_online);
+        binding.modeTag.setText(AiMode.of(requireContext()).labelRes());
         binding.modeTag.setVisibility(View.VISIBLE);
     }
 
@@ -183,12 +177,12 @@ public class AssistantFragment extends Fragment {
         submit(binding.input.getText().toString().trim());
     }
 
-    /** 选一张图或一个文本文件；本地规则模式下整轮都在本机按规则跑，用不上附件 */
+    /** 选一张图或一个文本文件；只有在线模型能读文件，「只用本地」这一档直接说清 */
     private void pickAttachment() {
         if (running) {
             return;
         }
-        if (Prefs.get(requireContext()).onDeviceEnabled()) {
+        if (AiMode.of(requireContext()) == AiMode.LOCAL_ONLY) {
             UiKit.toast(requireContext(), R.string.ai_attach_local_off);
             return;
         }
@@ -280,7 +274,7 @@ public class AssistantFragment extends Fragment {
         final Uri uri = attachUri;
         final String name = attachName;
         final boolean image = attachImage;
-        final boolean local = Prefs.get(requireContext()).onDeviceEnabled();
+        final AiMode mode = AiMode.of(requireContext());
 
         if (running) {
             return;
@@ -288,7 +282,7 @@ public class AssistantFragment extends Fragment {
         if (TextUtils.isEmpty(text) && uri == null) {
             return;
         }
-        if (uri != null && local) {
+        if (uri != null && mode == AiMode.LOCAL_ONLY) {
             UiKit.toast(requireContext(), R.string.ai_attach_local_off);
             return;
         }
@@ -347,12 +341,13 @@ public class AssistantFragment extends Fragment {
                                 adapter.updateLast(new ChatAdapter.Item(false,
                                         L10n.fmt(R.string.ai_tool_running, AiToolsName.of(tool)), true));
                             });
-                    answer = local ? new LocalAgent(host).run(history, listener)
-                            : new AiAgent(host).run(history, listener);
+                    answer = new AiChatService(host).run(history, listener, uri != null);
                 } catch (AiClient.AiException e) {
                     failed = true;
                     answer = "AI_NOT_CONFIGURED".equals(e.getMessage())
-                            ? L10n.s(R.string.ai_not_configured) : e.getMessage();
+                            ? L10n.s(R.string.ai_not_configured)
+                            : ("LOCAL_ONLY_ATTACH".equals(e.getMessage())
+                                    ? L10n.s(R.string.ai_attach_local_off) : e.getMessage());
                 } catch (Exception e) {
                     failed = true;
                     answer = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();

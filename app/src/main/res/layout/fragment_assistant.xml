@@ -35,7 +35,7 @@
             android:paddingTop="4dp"
             android:paddingEnd="10dp"
             android:paddingBottom="4dp"
-            android:text="@string/ai_mode_online"
+            android:text="@string/mode_online_only"
             android:textColor="@color/text_hint"
             android:textSize="11sp"
             android:visibility="gone" />

@@ -7,6 +7,7 @@
 package com.jseasycount.ui.ai;
 
 import android.app.Activity;
+import android.content.Context;
 import android.net.Uri;
 import android.os.Handler;
 import android.view.LayoutInflater;
@@ -16,7 +17,9 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 
 import com.jseasycount.R;
-import com.jseasycount.ai.AiClient;
+import com.jseasycount.ai.AiCapability;
+import com.jseasycount.ai.AiConfig;
+import com.jseasycount.ai.AiMode;
 import com.jseasycount.ai.QuickRecordService;
 import com.jseasycount.ui.RecordNotice;
 import com.jseasycount.ui.UiKit;
@@ -44,6 +47,27 @@ public final class BillImageRecord {
 
     public static void edit(Activity activity, Uri uri, Runnable onSaved, Runnable onDismiss) {
         analyze(activity, uri, false, onSaved, onDismiss);
+    }
+
+    /**
+     * 点「图片记账」之前先问一句这条链路通不通：不通就直接提示，不再拉起选图器让用户白挑一张图。
+     *
+     * <p>顺序与 {@link QuickRecordService#parseImage} 的检查一致，保证「点的时候拦下来的」
+     * 和「真跑起来会报的」永远是同一句话。</p>
+     *
+     * @return 0 表示可以用；否则是要展示给用户的提示文案
+     */
+    public static int blockedReason(Context context) {
+        if (AiMode.of(context) == AiMode.LOCAL_ONLY) {
+            return R.string.image_record_local_only;
+        }
+        if (!AiConfig.load(context).configured()) {
+            return R.string.image_record_need_online;
+        }
+        if (Boolean.FALSE.equals(AiCapability.visionSupported(context))) {
+            return R.string.image_record_need_vision;
+        }
+        return 0;
     }
 
     /** @param done 落库并提示之后执行，分享入口用它关掉自己 */
@@ -149,11 +173,9 @@ public final class BillImageRecord {
         if ("IMAGE_NEED_VISION".equals(raw)) {
             return L10n.s(R.string.image_record_need_vision);
         }
-        if ("IMAGE_LOCAL_MISSED_VISION_OFF".equals(raw)) {
-            return L10n.s(R.string.image_local_missed_vision_off);
-        }
-        if ("IMAGE_LOCAL_MISSED".equals(raw)) {
-            return L10n.s(R.string.image_local_missed_online_off);
+        if ("IMAGE_LOCAL_ONLY".equals(raw)) {
+            // 「只用本地」这一档没有识图能力，说清怎么切，而不是悄悄联网
+            return L10n.s(R.string.image_record_local_only);
         }
         if ("AI_PARSE_FAILED".equals(raw)) {
             return L10n.s(R.string.image_record_failed);

@@ -11,6 +11,8 @@ import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.jseasycount.ai.AiMode;
+
 /**
  * 本地偏好：当前账本、隐藏金额、夜间模式、字号、分类列数、默认账户。
  */
@@ -50,8 +52,11 @@ public final class Prefs {
     /** 测试时的「接口地址 + 模型名」，换了模型旧结论就不能再拿来拦图片记账 */
     public static final String KEY_AI_TEST_SIG = "ai_test_sig";
 
-    /** 本地规则解析开关：开着时一句话记账走本机规则，不发任何网络请求 */
-    public static final String KEY_ON_DEVICE_ENABLED = "ondevice_enabled";
+    /** 识别方式，四档见 {@link com.jseasycount.ai.AiMode}：本地 / 在线 / 本地优先 / 在线优先 */
+    public static final String KEY_AI_MODE = "ai_mode";
+
+    /** 老版本的「本地规则解析」布尔开关，只用于把老用户的选择迁到新档位 */
+    private static final String KEY_ON_DEVICE_ENABLED = "ondevice_enabled";
 
     public static final String KEY_AUTO_BACKUP_ENABLED = "auto_backup_enabled";
     public static final String KEY_AUTO_BACKUP_TREE = "auto_backup_tree";
@@ -255,14 +260,27 @@ public final class Prefs {
         sp.edit().putString(KEY_AI_TEST_SIG, sig == null ? "" : sig).apply();
     }
 
-    // ---- 本地规则解析 ----
+    // ---- 识别方式 ----
 
-    public boolean onDeviceEnabled() {
-        return sp.getBoolean(KEY_ON_DEVICE_ENABLED, false);
+    /**
+     * 当前档位。
+     *
+     * <p>新键优先；老用户只存过一个「本地规则解析」开关，开着的等价于「只用本地」
+     * （当年这一档就是纯本地、无兜底），关着等价于「只用在线」。迁移只做一次，
+     * 写新键时把老键删掉，之后就不必再判断。</p>
+     */
+    public AiMode aiMode() {
+        int fallback = sp.getBoolean(KEY_ON_DEVICE_ENABLED, false)
+                ? AiMode.LOCAL_ONLY.id()
+                : AiMode.ONLINE_ONLY.id();
+        return AiMode.fromId(sp.getInt(KEY_AI_MODE, fallback));
     }
 
-    public void setOnDeviceEnabled(boolean enabled) {
-        sp.edit().putBoolean(KEY_ON_DEVICE_ENABLED, enabled).apply();
+    public void setAiMode(AiMode mode) {
+        sp.edit()
+                .putInt(KEY_AI_MODE, mode == null ? AiMode.ONLINE_ONLY.id() : mode.id())
+                .remove(KEY_ON_DEVICE_ENABLED)
+                .apply();
     }
 
     // ---- 定期备份 ----

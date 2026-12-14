@@ -12,14 +12,13 @@ import android.view.WindowManager;
 
 import androidx.annotation.Nullable;
 
-import com.jseasycount.util.Prefs;
 import com.jseasycount.R;
 import com.jseasycount.ai.AiConfig;
+import com.jseasycount.ai.AiMode;
 
 
 import com.jseasycount.ui.BaseActivity;
 import com.jseasycount.ui.UiKit;
-import com.jseasycount.util.L10n;
 
 /**
  * 一句话记账的独立入口：桌面快捷方式直接拉起本页，页面本身没有内容、只有一层不透明暗底，
@@ -58,8 +57,8 @@ public class QuickRecordActivity extends BaseActivity {
             // 只摘掉 dim，独立入口背后是自己的暗底，不需要再压一层 60% 黑。
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         }
-        if (!AiConfig.load(this).configured() && !Prefs.get(this).onDeviceEnabled()) {
-            // 没配 AI 接口时没有「一句话」可解析，直接送去设置页，别让用户对着空透明页发呆
+        if (AiMode.of(this).needsOnlineConfig() && !AiConfig.load(this).configured()) {
+            // 这一档必须走在线接口、又没配：直接送去设置页，别让用户对着空透明页发呆
             UiKit.toastLong(getApplicationContext(), R.string.ai_not_configured);
             startActivity(new Intent(this, AiSettingsActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

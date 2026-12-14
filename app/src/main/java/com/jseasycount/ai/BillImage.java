@@ -31,7 +31,7 @@ public final class BillImage {
 
     private static final int QUALITY = 80;
 
-    /** 过 Binder 的硬上限留点余量：超过就再压一档 */
+    /** 超过就再压一档：base64 会膨胀三分之一，留给请求体的余量要留足 */
     private static final int MAX_BYTES = 700_000;
 
     private BillImage() {
@@ -44,12 +44,12 @@ public final class BillImage {
     }
 
     /**
-     * 只出 JPEG 字节，不上 base64：本地资源包通过 Binder 收的就是这份字节。
+     * 只出 JPEG 字节，不上 base64。
      *
-     * <p>Binder 单次事务约 1MB，1280 长边 q80 一般 150–300KB；万一遇到信息量特别大的截图，
-     * 就地按 q50 再压一次，绝不把超限的 payload 丢过去。</p>
+     * <p>长边 1280、质量 80 一般 150–300KB；万一遇到信息量特别大的截图，
+     * 就地按 q50 再压一次，避免请求体过大。</p>
      */
-    public static byte[] jpegBytes(Context context, Uri uri) throws AiClient.AiException {
+    private static byte[] jpegBytes(Context context, Uri uri) throws AiClient.AiException {
         Bitmap bitmap = null;
         try {
             bitmap = bitmap(context, uri, MAX_SIDE);

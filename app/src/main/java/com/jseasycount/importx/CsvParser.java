@@ -9,7 +9,6 @@ package com.jseasycount.importx;
 import com.jseasycount.R;
 import com.jseasycount.util.L10n;
 
-import com.jseasycount.domain.Money;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;

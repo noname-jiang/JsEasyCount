@@ -23,7 +23,6 @@ import androidx.lifecycle.ViewModelProvider;
 import com.jseasycount.R;
 import com.jseasycount.util.L10n;
 import com.jseasycount.data.entity.Ledger;
-import com.jseasycount.data.model.BucketPoint;
 import com.jseasycount.data.model.CatNode;
 import com.jseasycount.data.model.InsightsData;
 import com.jseasycount.data.repo.LedgerRepository;
@@ -36,7 +35,6 @@ import com.jseasycount.ui.UiState;
 import com.jseasycount.util.AppExecutors;
 
 import java.util.Calendar;
-import java.util.List;
 
 /** 洞察页：区间汇总 + 趋势 + 分类占比。 */
 public class InsightsFragment extends Fragment {

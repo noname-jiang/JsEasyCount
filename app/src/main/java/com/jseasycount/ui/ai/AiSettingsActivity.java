@@ -7,11 +7,7 @@
 package com.jseasycount.ui.ai;
 
 import android.app.Activity;
-import android.content.BroadcastReceiver;
-import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -30,7 +26,7 @@ import com.jseasycount.R;
 import com.jseasycount.ai.AiCapability;
 import com.jseasycount.ai.AiClient;
 import com.jseasycount.ai.AiConfig;
-import com.jseasycount.ai.OcrPackDownloader;
+import com.jseasycount.ai.AiMode;
 import com.jseasycount.ai.VisionProbe;
 import com.jseasycount.databinding.ActivityAiSettingsBinding;
 import com.jseasycount.ui.BaseActivity;
@@ -45,7 +41,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 智能记账配置，只有两块：本地规则（开关）、在线模型（地址 + Key + 模型名）。
+ * 智能记账配置，只有两块：识别方式（四档胶囊）、在线模型（地址 + Key + 模型名）。
  *
  * <p>没有「保存」按钮：三个输入框改完自动落库（停止输入 400ms 后写一次），
  * 退出页面时再补写一次，避免用户改了最后一位就返回的情况。
@@ -58,27 +54,11 @@ public class AiSettingsActivity extends BaseActivity {
 
     private boolean keyVisible;
 
-    private OfflineParsePanel devicePanel;
+    private AiModePanel modePanel;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     private final Runnable autosave = this::persist;
-
-    /** 资源包装上/被卸掉都发生在系统界面里，回到本页时靠这个广播立刻刷新状态 */
-    private final BroadcastReceiver packReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            if (devicePanel == null) {
-                return;
-            }
-            if (Intent.ACTION_PACKAGE_ADDED.equals(intent.getAction())) {
-                // 装完就把缓存里的安装包删掉，不在手机上留一份 14MB
-                OcrPackDownloader.cleanup(AiSettingsActivity.this);
-                OcrPackDownloader.clearPendingInstall();
-            }
-            devicePanel.refreshPack();
-        }
-    };
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -90,8 +70,8 @@ public class AiSettingsActivity extends BaseActivity {
         binding.btnTest.setOnClickListener(v -> test());
         binding.btnToggleKey.setOnClickListener(v -> toggleKey());
 
-        devicePanel = new OfflineParsePanel(this, binding.deviceSection, this::applyModeHint);
-        devicePanel.render();
+        modePanel = new AiModePanel(this, binding.deviceSection, this::applyModeHint);
+        modePanel.render();
 
         watch(binding.inputBaseUrl);
         watch(binding.inputApiKey);
@@ -100,78 +80,53 @@ public class AiSettingsActivity extends BaseActivity {
         load();
         applyModeHint();
     }
+
     @Override
     protected void onResume() {
         super.onResume();
-        registerPackReceiver();
-        if (devicePanel != null) {
-            devicePanel.attach();
+        if (modePanel != null) {
+            modePanel.applySelection();
         }
+        applyModeHint();
     }
 
     @Override
     protected void onPause() {
         handler.removeCallbacks(autosave);
         persist();
-        if (devicePanel != null) {
-            devicePanel.detach();
-        }
-        try {
-            unregisterReceiver(packReceiver);
-        } catch (Exception ignored) {
-            // 没注册成功时（例如 onCreate 后被立刻销毁）忽略
-        }
         super.onPause();
     }
 
-    private void registerPackReceiver() {
-        IntentFilter filter = new IntentFilter();
-        filter.addAction(Intent.ACTION_PACKAGE_ADDED);
-        filter.addAction(Intent.ACTION_PACKAGE_REPLACED);
-        filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
-        filter.addDataScheme("package");
-        try {
-            if (Build.VERSION.SDK_INT >= 33) {
-                registerReceiver(packReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-            } else {
-                registerReceiver(packReceiver, filter);
-            }
-        } catch (Exception ignored) {
-            // 注册失败不影响主流程，onResume 还会再刷新一次
-        }
-    }
-
     /**
-     * 本地规则开着时，在线模型这一整块置灰且不可编辑：这个模式下不会走在线接口，
-     * 留着能点的输入框只会让人以为还要再填一遍。配置本身不删，关掉开关立刻恢复。
+     * 「只用本地」时在线模型这一整块置灰且不可编辑：这一档不会发任何在线请求，
+     * 留着能点的输入框只会让人以为还要再填一遍。配置本身不删，切回其它档立刻恢复。
      */
     private void applyModeHint() {
-        boolean local = Prefs.get(this).onDeviceEnabled();
+        AiMode mode = AiMode.of(this);
+        boolean localOnly = mode == AiMode.LOCAL_ONLY;
 
-        float alpha = local ? 0.4f : 1f;
+        float alpha = localOnly ? 0.4f : 1f;
         binding.onlineTitle.setAlpha(alpha);
         binding.onlineCard.setAlpha(alpha);
-        binding.onlineNote.setAlpha(alpha);
 
-        boolean editable = !local;
+        boolean editable = !localOnly;
         binding.inputBaseUrl.setEnabled(editable);
         binding.inputApiKey.setEnabled(editable);
         binding.inputModel.setEnabled(editable);
         binding.btnToggleKey.setEnabled(editable);
         binding.btnTest.setEnabled(editable);
-        if (local) {
-            // 正在输入时切到本地：收起键盘，别留下一个「看起来还能改」的光标
+        if (localOnly) {
+            // 正在输入时切到「只用本地」：收起键盘，别留下一个「看起来还能改」的光标
             binding.inputBaseUrl.clearFocus();
             binding.inputApiKey.clearFocus();
             binding.inputModel.clearFocus();
         }
 
-        binding.onlineModeHint.setVisibility(local ? View.VISIBLE : View.GONE);
-        if (local) {
+        if (localOnly) {
             binding.testResult.setVisibility(View.GONE);
             binding.visionNote.setVisibility(View.GONE);
         } else {
-            // 回到在线模式时把上次测出来的结论重新挂出来，不用再点一次「测试」
+            // 回到会走在线模型的档位时把上次测出来的结论重新挂出来，不用再点一次「测试」
             renderLastResult();
         }
     }
@@ -243,7 +198,7 @@ public class AiSettingsActivity extends BaseActivity {
      * {@link AiCapability}，下次进页面照样显示，图片记账也按这份结论提示。</p>
      */
     private void test() {
-        if (Prefs.get(this).onDeviceEnabled()) {
+        if (!AiMode.of(this).usesOnline()) {
             // 按钮已置灰；这里再兜一层，避免无障碍/脚本点到时发无意义的请求
             return;
         }
@@ -321,7 +276,7 @@ public class AiSettingsActivity extends BaseActivity {
         }
         AiCapability.Result result = AiCapability.last(this);
         boolean fresh = AiCapability.appliesToCurrentConfig(this);
-        boolean show = result.exists() && !Prefs.get(this).onDeviceEnabled();
+        boolean show = result.exists() && AiMode.of(this).usesOnline();
         binding.testResult.setVisibility(show ? View.VISIBLE : View.GONE);
         binding.visionNote.setVisibility(
                 show && fresh && result.textOk && !result.visionOk ? View.VISIBLE : View.GONE);
@@ -370,8 +325,9 @@ public class AiSettingsActivity extends BaseActivity {
 
     /** 已配置返回 true；未配置时弹窗引导到本页设置，调用方直接 return 即可 */
     public static boolean ensure(Activity activity) {
-        // 本地规则开着时一句话记账用不到在线接口，不需要再拦用户去填 Key
-        if (Prefs.get(activity).onDeviceEnabled() || AiConfig.load(activity).configured()) {
+        // 只有「在线是必需条件」的两档才拦人去填 Key：本地优先档没 Key 也能记事
+        AiMode mode = AiMode.of(activity);
+        if (!mode.needsOnlineConfig() || AiConfig.load(activity).configured()) {
             return true;
         }
         new AlertDialog.Builder(activity)
