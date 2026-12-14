@@ -412,6 +412,9 @@
     <string name="image_record_decode_failed">This image can\'t be opened</string>
     <string name="image_record_need_online">Image entry needs an online model</string>
     <string name="image_record_local_only">“Local only” can\'t do image entry</string>
+    <string name="image_record_notify_title">Image entry</string>
+    <string name="image_record_notify_channel">Image entry</string>
+    <string name="image_record_notify_channel_desc">Shows parsing progress and the result after you share a screenshot to JsEasyCount</string>
     <string name="quick_record_pick_category">Pick category</string>
     <string name="quick_record_category_placeholder">Category</string>
     <string name="quick_record_pick_ledger">Pick ledger</string>

@@ -6,7 +6,10 @@
 
 package com.jseasycount.ui;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,6 +17,7 @@ import android.view.ViewGroup;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
+import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
@@ -27,6 +31,7 @@ import com.jseasycount.ui.home.HomeFragment;
 import com.jseasycount.ui.insights.InsightsFragment;
 import com.jseasycount.ui.record.RecordActivity;
 import com.jseasycount.ui.settings.SettingsFragment;
+import com.jseasycount.util.Prefs;
 
 /** 主壳：明细 / 分析 / AI 助手 / 设置 四个 Tab，右下角记账与 AI 一句话记账。 */
 public class MainActivity extends BaseActivity {
@@ -108,6 +113,8 @@ public class MainActivity extends BaseActivity {
         // 否则各页底部内容（如 AI 页输入栏）会被压住
         binding.bottomNav.post(this::updateBottomSpacing);
 
+        askNotifyPermission();
+
         UiState.navigation.observe(this, this::handleNavigation);
 
         if (savedInstanceState != null) {
@@ -124,6 +131,27 @@ public class MainActivity extends BaseActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         dispatchShortcut(intent);
+    }
+
+    /**
+     * 分享图片记账的结果靠系统通知回报，第一次进 App 时问一次通知权限；
+     * 用户拒绝后不再反复弹，需要时自己在系统设置里打开。
+     */
+    private void askNotifyPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return;
+        }
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        Prefs prefs = Prefs.get(this);
+        if (prefs.notifyAsked()) {
+            return;
+        }
+        prefs.setNotifyAsked(true);
+        ActivityCompat.requestPermissions(this,
+                new String[]{Manifest.permission.POST_NOTIFICATIONS}, 0x2A);
     }
 
     /**

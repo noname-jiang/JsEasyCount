@@ -58,6 +58,9 @@ public final class Prefs {
     /** 老版本的「本地规则解析」布尔开关，只用于把老用户的选择迁到新档位 */
     private static final String KEY_ON_DEVICE_ENABLED = "ondevice_enabled";
 
+    /** 已经为「图片记账通知」弹过一次权限申请，别每次启动都弹 */
+    public static final String KEY_NOTIFY_ASKED = "notify_permission_asked";
+
     public static final String KEY_AUTO_BACKUP_ENABLED = "auto_backup_enabled";
     public static final String KEY_AUTO_BACKUP_TREE = "auto_backup_tree";
     public static final String KEY_AUTO_BACKUP_DAYS = "auto_backup_days";
@@ -104,6 +107,15 @@ public final class Prefs {
 
     public void setHideAmounts(boolean hide) {
         sp.edit().putBoolean(KEY_HIDE_AMOUNT, hide).apply();
+    }
+
+    /** 通知权限只在第一次进 App 时问一次 */
+    public boolean notifyAsked() {
+        return sp.getBoolean(KEY_NOTIFY_ASKED, false);
+    }
+
+    public void setNotifyAsked(boolean asked) {
+        sp.edit().putBoolean(KEY_NOTIFY_ASKED, asked).apply();
     }
 
     public int nightMode() {

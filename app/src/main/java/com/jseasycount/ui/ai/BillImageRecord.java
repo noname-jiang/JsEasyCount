@@ -34,7 +34,7 @@ import java.util.ArrayList;
  *
  * <ul>
  *   <li>{@link #edit}：桌面点「图片记账」选一张截图，识别完弹确认卡，字段照常能改；</li>
- *   <li>{@link #autoSave}：别处分享图片给本 App，识别完直接落库，只回一条统一提示。</li>
+ *   <li>{@link #autoSave}：别处分享图片给本 App，识别完直接落库，只回一条系统通知。</li>
  * </ul>
  *
  * <p>识别与落库都在后台线程，界面上先挂一个不可取消的进度框；失败一律用一条能看懂的话回报，
@@ -70,18 +70,23 @@ public final class BillImageRecord {
         return 0;
     }
 
-    /** @param done 落库并提示之后执行，分享入口用它关掉自己 */
-    public static void autoSave(Activity activity, Uri uri, Runnable done) {
-        analyze(activity, uri, true, null, done);
+    /** 分享入口：不留任何界面，解析与落库都在后台，进度与结果都走系统通知。 */
+    public static void autoSave(Context context, Uri uri) {
+        analyze(context, uri, true, null, null);
     }
 
-    private static void analyze(Activity activity, Uri uri, boolean autoSave,
+    private static void analyze(Context context, Uri uri, boolean autoSave,
                                 Runnable onSaved, Runnable onFinish) {
-        // 分享入口那一页自己带一张「正在识别」的小卡片，这里不再叠一个弹窗
-        final AlertDialog progress = autoSave ? null : showProgress(activity);
+        Context appContext = context.getApplicationContext();
+        // 分享入口不留任何界面，识别全程在后台跑，这里也不叠进度框
+        final AlertDialog progress = autoSave ? null : showProgress((Activity) context);
+        // 分享进来时前台还停在别的 App，后台 Toast 会被系统丢掉，改用一条通知回报进度与结果
+        if (autoSave) {
+            ImageRecordNotify.progress(appContext);
+        }
         final Handler handler = AppExecutors.get().mainHandler();
         AppExecutors.get().disk().execute(() -> {
-            QuickRecordService service = new QuickRecordService(activity);
+            QuickRecordService service = new QuickRecordService(appContext);
             QuickRecordService.Draft draft = null;
             String error = null;
             boolean saved = false;
@@ -108,9 +113,10 @@ public final class BillImageRecord {
                 if (autoSave) {
                     if (didSave && result != null) {
                         UiState.bumpData();
-                        RecordNotice.done(activity, result);
-                    } else if (message != null) {
-                        UiKit.toastLong(activity, message);
+                        ImageRecordNotify.result(appContext, RecordNotice.text(result));
+                    } else {
+                        ImageRecordNotify.result(appContext, message == null
+                                ? L10n.s(R.string.image_record_failed) : message);
                     }
                     if (onFinish != null) {
                         onFinish.run();
@@ -118,14 +124,14 @@ public final class BillImageRecord {
                     return;
                 }
                 if (result == null) {
-                    UiKit.toastLong(activity, message == null
+                    UiKit.toastLong(appContext, message == null
                             ? L10n.s(R.string.image_record_failed) : message);
                     if (onFinish != null) {
                         onFinish.run();
                     }
                     return;
                 }
-                QuickRecordDialog.showParsed(activity, result, result.note, onSaved, onFinish);
+                QuickRecordDialog.showParsed((Activity) context, result, result.note, onSaved, onFinish);
             });
         });
     }

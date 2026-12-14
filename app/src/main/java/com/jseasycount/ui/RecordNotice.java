@@ -34,9 +34,24 @@ public final class RecordNotice {
                 draft.categoryName, draft.ledgerName, draft.happenedAt);
     }
 
+    /** 同上，但要的是纯文本：分享图片记账把它塞进系统通知 */
+    public static String text(QuickRecordService.Draft draft) {
+        if (draft == null) {
+            return "";
+        }
+        return text(draft.type, draft.amountCents, draft.currency,
+                draft.categoryName, draft.ledgerName, draft.happenedAt);
+    }
+
     /** 普通记账页按字段拼出同一句话；分类名、账本名可以是空串 */
     public static void done(Context context, String type, long amountCents, String currency,
                            String categoryName, String ledgerName, long happenedAt) {
+        UiKit.toast(context, text(type, amountCents, currency, categoryName, ledgerName, happenedAt));
+    }
+
+    /** 一句话的纯文本版本：Toast 与系统通知共用，保证两处永远是同一句话 */
+    public static String text(String type, long amountCents, String currency,
+                              String categoryName, String ledgerName, long happenedAt) {
         StringBuilder detail = new StringBuilder();
         if (Period.dayStart(happenedAt) != Period.dayStart(System.currentTimeMillis())) {
             detail.append(L10n.monthDay(happenedAt)).append(" · ");
@@ -48,6 +63,6 @@ public final class RecordNotice {
         if (ledgerName != null && !ledgerName.isEmpty()) {
             detail.append(" · ").append(ledgerName);
         }
-        UiKit.toast(context, L10n.fmt(R.string.quick_record_toast_done, detail.toString()));
+        return L10n.fmt(R.string.quick_record_toast_done, detail.toString());
     }
 }

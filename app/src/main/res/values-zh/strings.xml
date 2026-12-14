@@ -409,6 +409,9 @@
     <string name="image_record_decode_failed">这张图打不开</string>
     <string name="image_record_need_online">图片记账需要在线模型</string>
     <string name="image_record_local_only">「只用本地」不支持图片记账</string>
+    <string name="image_record_notify_title">图片记账</string>
+    <string name="image_record_notify_channel">图片记账</string>
+    <string name="image_record_notify_channel_desc">分享截图给姜易记账后，用它提示解析进度与结果</string>
     <string name="quick_record_pick_category">选择分类</string>
     <string name="quick_record_category_placeholder">分类</string>
     <string name="quick_record_pick_ledger">选择账本</string>
