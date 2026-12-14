@@ -567,58 +567,35 @@ public class RecordActivity extends BaseActivity {
         for (String[] rowKeys : rows) {
             LinearLayout row = UiKit.row(getLayoutInflater().getContext());
             for (String key : rowKeys) {
-                TextView keyView = new TextView(this);
-                keyView.setText(key);
-                keyView.setTextSize(18f);
-                keyView.setGravity(Gravity.CENTER);
-                keyView.setTextColor(getColor("⌫".equals(key) ? R.color.text_secondary
-                        : R.color.text_primary));
-                keyView.setBackgroundResource(R.drawable.bg_chip);
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,
-                        UiKit.dp(this, 44), 1f);
-                params.setMargins(UiKit.dp(this, 3), UiKit.dp(this, 3),
-                        UiKit.dp(this, 3), UiKit.dp(this, 3));
-                keyView.setLayoutParams(params);
-                keyView.setOnClickListener(v -> onKey(key));
-                row.addView(keyView);
+                row.addView(padKey(key, 1f, v -> onKey(key)));
             }
             pad.addView(row);
         }
 
-        // 底行：再记（1 键宽）+ 保存（2 键宽）+ 等号（1 键宽）
+        // 第 5 行仍是 4 列等宽网格：再记 1 格 + 保存 2 格 + 等号 1 格
         LinearLayout bottom = UiKit.row(getLayoutInflater().getContext());
-        String[] labels = {L10n.s(R.string.save_and_new), L10n.s(R.string.save), "="};
-        float[] weights = {1f, 2f, 1f};
-        View.OnClickListener[] actions = {
-                v -> commit(true),
-                v -> save(),
-                v -> applyEquals()
-        };
-        for (int i = 0; i < labels.length; i++) {
-            TextView cell = padCell(labels[i], i == 1);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    0, UiKit.dp(this, 44), weights[i]);
-            params.setMargins(UiKit.dp(this, 3), UiKit.dp(this, 6),
-                    UiKit.dp(this, 3), UiKit.dp(this, 3));
-            cell.setLayoutParams(params);
-            cell.setOnClickListener(actions[i]);
-            bottom.addView(cell);
-        }
+        bottom.addView(padKey(L10n.s(R.string.save_and_new), 1f, v -> commit(true)));
+        bottom.addView(padKey(L10n.s(R.string.save), 2f, v -> save()));
+        bottom.addView(padKey("=", 1f, v -> applyEquals()));
         pad.addView(bottom);
     }
 
-    /** 键盘通用按键外观；primary 用于高亮的主按钮（保存）。 */
-    private TextView padCell(String text, boolean primary) {
-        TextView cell = new TextView(this);
-        cell.setText(text);
-        cell.setTextSize(primary ? 15f : 17f);
-        cell.setGravity(Gravity.CENTER);
-        cell.setTextColor(getColor(R.color.text_primary));
-        if (primary) {
-            cell.setTypeface(null, android.graphics.Typeface.BOLD);
-        }
-        cell.setBackgroundResource(primary ? R.drawable.bg_chip_selected : R.drawable.bg_chip);
-        return cell;
+    /** 一个键：与整块网格同高同宽同间距，只有格数（weight）不同。 */
+    private TextView padKey(String text, float weight, View.OnClickListener click) {
+        TextView key = new TextView(this);
+        key.setText(text);
+        key.setTextSize(18f);
+        key.setGravity(Gravity.CENTER);
+        key.setTextColor(getColor("⌫".equals(text) ? R.color.text_secondary
+                : R.color.text_primary));
+        key.setBackgroundResource(R.drawable.bg_chip);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                0, UiKit.dp(this, 44), weight);
+        params.setMargins(UiKit.dp(this, 3), UiKit.dp(this, 3),
+                UiKit.dp(this, 3), UiKit.dp(this, 3));
+        key.setLayoutParams(params);
+        key.setOnClickListener(click);
+        return key;
     }
 
     /** 等号：把算式结果直接换成金额，接着可以继续按运算符。 */
