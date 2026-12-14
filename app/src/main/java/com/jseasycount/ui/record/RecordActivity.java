@@ -575,20 +575,27 @@ public class RecordActivity extends BaseActivity {
         // 第 5 行仍是 4 列等宽网格：再记 1 格 + 保存 2 格 + 等号 1 格
         LinearLayout bottom = UiKit.row(getLayoutInflater().getContext());
         bottom.addView(padKey(L10n.s(R.string.save_and_new), 1f, v -> commit(true)));
-        bottom.addView(padKey(L10n.s(R.string.save), 2f, v -> save()));
+        bottom.addView(padKey(L10n.s(R.string.save), 2f, v -> save(), true));
         bottom.addView(padKey("=", 1f, v -> applyEquals()));
         pad.addView(bottom);
     }
 
-    /** 一个键：与整块网格同高同宽同间距，只有格数（weight）不同。 */
     private TextView padKey(String text, float weight, View.OnClickListener click) {
+        return padKey(text, weight, click, false);
+    }
+
+    /** 一个键：与整块网格同高同宽同间距，只有格数（weight）与主按钮底色不同。 */
+    private TextView padKey(String text, float weight, View.OnClickListener click, boolean primary) {
         TextView key = new TextView(this);
         key.setText(text);
         key.setTextSize(18f);
         key.setGravity(Gravity.CENTER);
         key.setTextColor(getColor("⌫".equals(text) ? R.color.text_secondary
                 : R.color.text_primary));
-        key.setBackgroundResource(R.drawable.bg_chip);
+        key.setBackgroundResource(primary ? R.drawable.bg_chip_selected : R.drawable.bg_chip);
+        if (primary) {
+            key.setTypeface(null, android.graphics.Typeface.BOLD);
+        }
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 0, UiKit.dp(this, 44), weight);
         params.setMargins(UiKit.dp(this, 3), UiKit.dp(this, 3),
