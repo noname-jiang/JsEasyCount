@@ -125,11 +125,6 @@
     <string name="section_ledger">记账</string>
     <string name="section_features">其他</string>
     <string name="section_about">关于</string>
-    <string name="row_account_sub">现金、银行卡、信用卡等</string>
-    <string name="row_data_sub">备份、CSV 导入导出</string>
-    <string name="row_category_sub">两级分类的增删改与排序</string>
-    <string name="row_tag_sub">跨分类标记「出差」「报销」</string>
-    <string name="row_appearance_sub">深色模式、字号、语言</string>
     <string name="about_title">关于 姜易记账</string>
     <string name="support_me">支持我</string>
     <string name="support_sub">GitHub · 给个项目点个 Star</string>
@@ -142,8 +137,8 @@
     <string name="about_developer">开发者：%1$s</string>
     <string name="about_license_name">MIT</string>
     <string name="about_license">许可证：%1$s</string>
-    <string name="about_privacy">隐私说明：账目、分类、标签、预算等数据只保存在本机；只有你主动使用 AI 功能时，相关文本才会发送到你自己配置的接口。应用不内置任何密钥，也不收集统计数据。</string>
-    <string name="about_message">一个纯 Java 原生 Android 记账应用。\n数据层 Room，界面 AppCompat，图表自绘。\n功能范围：明细、记账、一句话记账、分析、预算、AI 助手、数据管理（备份/CSV）、外观设置。</string>
+    <string name="about_privacy">账目只存在本机；只有你主动使用 AI 功能时，相关文本才会发到你配置的接口。</string>
+    <string name="about_message">纯 Java 原生 Android 应用：数据层 Room，界面 AppCompat，图表自绘。\n明细、记账、一句话记账、分析、预算、AI 助手、备份与 CSV、外观设置。</string>
 
     <!-- Categories -->
     <string name="category_manage">分类管理</string>
@@ -203,10 +198,6 @@
     <string name="import_csv_sub">按表头识别日期、类型、金额、分类、账户、备注</string>
     <string name="export_csv">导出 CSV</string>
     <string name="export_csv_sub">当前全部流水导出为 UTF-8 CSV</string>
-    <string name="data_notes">说明</string>
-    <string name="data_note_1">· 备份 ZIP 里的 backup.json 含全部数据表与设置。</string>
-    <string name="data_note_2">· 全量恢复会替换全部数据；CSV 导入只是追加流水。</string>
-    <string name="data_note_3">· 备份 ZIP 可拷到其它手机原样恢复。</string>
     <string name="data_storage_info">数据层：Room · 金额单位：分</string>
     <string name="cannot_write">无法写入目标文件</string>
     <string name="exported">已导出</string>
@@ -375,25 +366,21 @@
     <string name="ai_test_history">。此为历史测试结果，可重新测试。</string>
     <string name="ai_test_history_changed">。此为历史测试结果（模型已更换），可重新测试。</string>
     <string name="ai_test_failed">连接失败</string>
-    <string name="ai_test_vision_hint">这个模型不支持识图：图片记账需要换一个多模态模型</string>
-    <string name="ai_vision_note">当前模型不支持识图：图片记账需要支持识图的多模态模型。</string>
+    <string name="ai_no_vision">这个模型不支持识图，换个多模态模型</string>
     <string name="ai_security_note">Key 仅保存在本机应用私有目录，只会发送到你填写的接口地址。</string>
     <string name="ai_not_configured">请先配置 AI 接口</string>
     <string name="ai_go_settings">去配置</string>
 
     <!-- 识别方式：本地规则与在线模型的四档关系 -->
-    <string name="mode_section">记账方式</string>
     <string name="mode_title">识别方式</string>
     <string name="mode_local_only">只用本地</string>
     <string name="mode_online_only">只用在线</string>
     <string name="mode_local_first">本地优先</string>
     <string name="mode_online_first">在线优先</string>
-    <string name="mode_desc_local_only">一句话与 AI 对话只在本机按规则解析：不联网、不上传、不花 token。图片记账没有本地版本，这一档用不了。</string>
-    <string name="mode_desc_online_only">全部走在线模型：听得懂长句和口语，但要有网、要有 Key，断网时记不了账。</string>
-    <string name="mode_desc_local_first">先在本机按规则解析，接不住再交给在线模型，并提示一句用了哪个。图片记账直接用在线模型。</string>
-    <string name="mode_desc_online_first">先走在线模型，没网或请求失败时退回本机规则。图片记账仍需联网。</string>
-    <string name="text_local_missed">本地规则没解析出来，已改用在线模型</string>
-    <string name="text_online_missed">在线模型不可用，已改用本地规则</string>
+    <string name="mode_desc_local_only">不联网，图片记账用不了</string>
+    <string name="mode_desc_online_only">要网、要 Key，断网记不了账</string>
+    <string name="mode_desc_local_first">本地接不住转在线，图片走在线</string>
+    <string name="mode_desc_online_first">在线失败退本地，图片仍需联网</string>
 
     <string name="time_picker_title">修改时间</string>
     <string name="quick_record_currency">币种</string>
@@ -415,14 +402,12 @@
     <!-- 图片记账：桌面第三个圆按钮、选图后的确认卡、分享进来直接记账 -->
     <string name="image_record_button">图片记账</string>
     <string name="image_record_parsing">正在识别截图…</string>
-    <string name="image_record_review">从截图识别，核对字段后点「记账」</string>
     <string name="image_record_note_default">图片记账</string>
     <string name="image_record_failed">没认出这张图，换一张账单截图试试</string>
     <string name="image_record_no_amount">这张图里没找到金额</string>
     <string name="image_record_decode_failed">这张图打不开</string>
-    <string name="image_record_need_online">图片记账需要在线模型：到「设置 → 智能记账」填接口和 Key</string>
-    <string name="image_record_need_vision">图片记账需要多模态模型：当前模型不能识图，去设置换一个</string>
-    <string name="image_record_local_only">「只用本地」不支持图片记账：请到设置切到在线档位</string>
+    <string name="image_record_need_online">图片记账需要在线模型</string>
+    <string name="image_record_local_only">「只用本地」不支持图片记账</string>
     <string name="quick_record_pick_category">选择分类</string>
     <string name="quick_record_category_placeholder">分类</string>
     <string name="quick_record_pick_ledger">选择账本</string>
@@ -450,9 +435,8 @@
     <string name="ai_attach_image_prompt">看看这张图，简单说说里面有什么</string>
     <string name="ai_attach_file_prompt">读一下这个文件，简要总结要点</string>
     <string name="ai_attach_file_body">文件「%1$s」的内容如下：</string>
-    <string name="ai_attach_unsupported">目前只支持图片和文本文件（txt / md / csv / json / log / xml）</string>
-    <string name="ai_attach_local_off">「只用本地」不支持图片和附件：切到「只用在线」或「本地优先」再试</string>
-    <string name="ai_attach_no_vision">上次测试显示这个在线模型不支持识图：换一个多模态模型再试</string>
+    <string name="ai_attach_unsupported">只支持图片和文本文件</string>
+    <string name="ai_attach_local_off">「只用本地」不支持附件</string>
     <string name="ai_attach_failed">文件读不出来，换一个再试</string>
     <string name="ai_suggestion_1">这个月花了多少？</string>
     <string name="ai_suggestion_2">帮我把午饭 35 记在餐饮</string>
@@ -474,7 +458,7 @@
     <string name="clear_data">清空数据</string>
     <string name="clear_data_sub">删除全部账本、流水、分类、标签与预算</string>
     <string name="clear_data_confirm_title">清空数据？</string>
-    <string name="clear_data_confirm_msg">会删除所有账本、流水、分类、标签、账户与预算，并重建一份默认账本和默认分类；AI 配置（含 API Key）与 AI 对话记录也会一并清空。外观、语言与定期备份设置会保留。此操作不可撤销。</string>
+    <string name="clear_data_confirm_msg">会删除全部账本、流水、分类、标签、预算与 AI 配置，并重建默认数据。不可撤销。</string>
     <string name="clear_data_continue">继续</string>
     <string name="clear_data_final_title">最后确认</string>
     <string name="clear_data_final_msg">清空后无法恢复，确定删除全部数据吗？</string>

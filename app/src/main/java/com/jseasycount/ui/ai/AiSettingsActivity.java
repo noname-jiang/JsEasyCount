@@ -241,7 +241,7 @@ public class AiSettingsActivity extends BaseActivity {
                 renderLastResult();
                 if (textPassed && !visionPassed) {
                     // 测试刚发现不支持识图时再提示一句，别让用户以为只是没填全
-                    toast(R.string.ai_test_vision_hint);
+                    toast(R.string.ai_no_vision);
                 }
             });
         });

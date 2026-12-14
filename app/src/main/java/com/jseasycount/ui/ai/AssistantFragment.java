@@ -203,7 +203,7 @@ public class AssistantFragment extends Fragment {
         }
         if (image && Boolean.FALSE.equals(AiCapability.visionSupported(requireContext()))) {
             // 上次「测试」已经证明这个模型看不懂图，就别白传一张、白等一次超时
-            UiKit.toastLong(requireContext(), L10n.s(R.string.ai_attach_no_vision));
+            UiKit.toastLong(requireContext(), L10n.s(R.string.ai_no_vision));
             return;
         }
         attachUri = uri;

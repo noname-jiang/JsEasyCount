@@ -118,12 +118,12 @@ public class SettingsFragment extends Fragment {
     }
 
     private View accountRow() {
-        return row(L10n.s(R.string.account_manage), L10n.s(R.string.row_account_sub), v ->
+        return row(L10n.s(R.string.account_manage), "", v ->
                 startActivity(new Intent(requireContext(), AccountManageActivity.class)));
     }
 
     private View dataRow() {
-        return row(L10n.s(R.string.data_management), L10n.s(R.string.row_data_sub), v ->
+        return row(L10n.s(R.string.data_management), "", v ->
                 startActivity(new Intent(requireContext(), DataManagementActivity.class)));
     }
 
@@ -133,17 +133,17 @@ public class SettingsFragment extends Fragment {
     }
 
     private View categoryRow() {
-        return row(L10n.s(R.string.category_manage), L10n.s(R.string.row_category_sub), v ->
+        return row(L10n.s(R.string.category_manage), "", v ->
                 startActivity(new Intent(requireContext(), CategoryManageActivity.class)));
     }
 
     private View tagRow() {
-        return row(L10n.s(R.string.tag_manage), L10n.s(R.string.row_tag_sub), v ->
+        return row(L10n.s(R.string.tag_manage), "", v ->
                 startActivity(new Intent(requireContext(), TagManageActivity.class)));
     }
 
     private View appearanceRow() {
-        return row(L10n.s(R.string.appearance), L10n.s(R.string.row_appearance_sub), v ->
+        return row(L10n.s(R.string.appearance), "", v ->
                 startActivity(new Intent(requireContext(), AppearanceActivity.class)));
     }
 

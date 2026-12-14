@@ -65,7 +65,7 @@ public final class BillImageRecord {
             return R.string.image_record_need_online;
         }
         if (Boolean.FALSE.equals(AiCapability.visionSupported(context))) {
-            return R.string.image_record_need_vision;
+            return R.string.ai_no_vision;
         }
         return 0;
     }
@@ -125,10 +125,6 @@ public final class BillImageRecord {
                     }
                     return;
                 }
-                if (result.noticeRes != 0) {
-                    // 本地没认准、改用在线这类过程说明，先说明再弹确认卡，不打断核对
-                    UiKit.toast(activity, result.noticeRes);
-                }
                 QuickRecordDialog.showParsed(activity, result, result.note, onSaved, onFinish);
             });
         });
@@ -171,10 +167,9 @@ public final class BillImageRecord {
             return L10n.s(R.string.image_record_need_online);
         }
         if ("IMAGE_NEED_VISION".equals(raw)) {
-            return L10n.s(R.string.image_record_need_vision);
+            return L10n.s(R.string.ai_no_vision);
         }
         if ("IMAGE_LOCAL_ONLY".equals(raw)) {
-            // 「只用本地」这一档没有识图能力，说清怎么切，而不是悄悄联网
             return L10n.s(R.string.image_record_local_only);
         }
         if ("AI_PARSE_FAILED".equals(raw)) {

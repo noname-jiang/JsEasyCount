@@ -167,9 +167,6 @@ public final class QuickRecordDialog {
         /** 每发起一轮解析 +1，回来的旧结果凭 token 丢弃 */
         private long parseToken;
 
-        /** 上一次提示过的降级说明，避免同一个结果反复弹 */
-        private int lastNoticeRes;
-
         private boolean parsing;
 
         private boolean saving;
@@ -345,11 +342,6 @@ public final class QuickRecordDialog {
             }
             draft = result;
             draftFor = sentence;
-            if (result.noticeRes != 0 && result.noticeRes != lastNoticeRes) {
-                // 「本地优先 / 在线优先」这类降级：让用户知道这一笔是哪边解析的
-                lastNoticeRes = result.noticeRes;
-                toast(L10n.s(result.noticeRes));
-            }
             if (!tagsTouched) {
                 tagIds.clear();
                 tagIds.addAll(result.tagIds);
@@ -518,7 +510,6 @@ public final class QuickRecordDialog {
                 tagNames.clear();
                 tagNames.addAll(seeded.tagNames);
             }
-            setStatus(L10n.s(R.string.image_record_review), false);
         }
 
         /** 默认账本异步查一次，查到后只补齐还没被解析结果覆盖的占位 */
@@ -547,7 +538,6 @@ public final class QuickRecordDialog {
 
         private void invalidateDraft() {
             draftFor = "";
-            lastNoticeRes = 0;
             parsing = false;
             parseToken++;
             if (!tagsTouched) {

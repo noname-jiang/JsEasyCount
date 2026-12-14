@@ -127,11 +127,6 @@
     <string name="section_ledger">Records</string>
     <string name="section_features">Other</string>
     <string name="section_about">About</string>
-    <string name="row_account_sub">Cash, bank cards, credit cards…</string>
-    <string name="row_data_sub">Backup, CSV import and export</string>
-    <string name="row_category_sub">Add, edit, reorder two-level categories</string>
-    <string name="row_tag_sub">Cross-category marks like “Trip” or “Reimburse”</string>
-    <string name="row_appearance_sub">Dark mode, font size, language</string>
     <string name="about_title">About JsEasyCount</string>
     <string name="support_me">Support me</string>
     <string name="support_sub">GitHub · Star the project</string>
@@ -145,8 +140,8 @@
     <string name="about_developer">Developer: %1$s</string>
     <string name="about_license_name">MIT</string>
     <string name="about_license">License: %1$s</string>
-    <string name="about_privacy">Privacy: entries, categories, tags and budgets are stored only on this device. Nothing is uploaded unless you actively use the AI features — and then only the text you send goes to the endpoint you configured yourself. No keys shipped, no analytics.</string>
-    <string name="about_message">A native Android bookkeeping app written in plain Java.\nRoom for storage, AppCompat for UI, hand-drawn charts.\nScope: journal, entry, quick entry, analysis, budget, AI assistant, backup/CSV, appearance.</string>
+    <string name="about_privacy">Data lives only on this device; only the text you send is ever forwarded, and only to the endpoint you configured.</string>
+    <string name="about_message">A native Android app in plain Java: Room for storage, AppCompat for UI, hand-drawn charts.\nJournal, entry, quick entry, analysis, budget, AI assistant, backup and CSV, appearance.</string>
 
     <!-- Categories -->
     <string name="category_manage">Categories</string>
@@ -206,10 +201,6 @@
     <string name="import_csv_sub">Match columns by header, create missing categories</string>
     <string name="export_csv">Export CSV</string>
     <string name="export_csv_sub">Export all records as UTF-8 CSV</string>
-    <string name="data_notes">Notes</string>
-    <string name="data_note_1">· The backup ZIP holds backup.json with every table plus all settings.</string>
-    <string name="data_note_2">· Full restore overwrites everything; CSV import only appends records.</string>
-    <string name="data_note_3">· A backup ZIP can be copied to another phone and restored as is.</string>
     <string name="data_storage_info">Storage: Room · amounts in cents</string>
     <string name="cannot_write">Cannot write the target file</string>
     <string name="exported">Exported</string>
@@ -378,25 +369,21 @@
     <string name="ai_test_history">. This is the last test result; you can test again.</string>
     <string name="ai_test_history_changed">. This is the last test result (the model was changed); you can test again.</string>
     <string name="ai_test_failed">Connection failed</string>
-    <string name="ai_test_vision_hint">This model cannot read images: image entry needs a multimodal model</string>
-    <string name="ai_vision_note">This model cannot read images: image entry needs a multimodal model that supports images.</string>
+    <string name="ai_no_vision">This model cannot read images; switch to a multimodal model</string>
     <string name="ai_security_note">The key is kept in this app\'s private storage and is only sent to the base URL you configure.</string>
     <string name="ai_not_configured">Set up the AI endpoint first</string>
     <string name="ai_go_settings">Configure</string>
 
     <!-- Recognition mode: the four ways local rules and the online model relate -->
-    <string name="mode_section">How entry works</string>
     <string name="mode_title">Recognition mode</string>
     <string name="mode_local_only">Local only</string>
     <string name="mode_online_only">Online only</string>
     <string name="mode_local_first">Local first</string>
     <string name="mode_online_first">Online first</string>
-    <string name="mode_desc_local_only">One-sentence entry and AI chat run entirely on this device by rules: no network, nothing uploaded, no tokens. Image entry has no local version, so it is unavailable here.</string>
-    <string name="mode_desc_online_only">Everything goes to your online model: it handles longer, more conversational sentences, but needs a network and a key. Nothing can be recorded offline.</string>
-    <string name="mode_desc_local_first">Rules try first on this device; when they can\'t parse a sentence it goes to the online model, with a short notice. Image entry uses the online model directly.</string>
-    <string name="mode_desc_online_first">The online model goes first; when the network or the request fails, local rules take over. Image entry still needs a network.</string>
-    <string name="text_local_missed">Local rules couldn\'t parse it, used the online model</string>
-    <string name="text_online_missed">Online model unavailable, used the local rules</string>
+    <string name="mode_desc_local_only">Offline; image entry unavailable</string>
+    <string name="mode_desc_online_only">Needs network and a key; nothing works offline</string>
+    <string name="mode_desc_local_first">Rules first, online as backup; images go online</string>
+    <string name="mode_desc_online_first">Online first, rules as backup; images need network</string>
 
     <string name="time_picker_title">Edit time</string>
     <string name="quick_record_currency">Currency</string>
@@ -418,14 +405,12 @@
     <!-- 图片记账：桌面第三个圆按钮、选图后的确认卡、分享进来直接记账 -->
     <string name="image_record_button">Photo entry</string>
     <string name="image_record_parsing">Reading the screenshot…</string>
-    <string name="image_record_review">Read from your screenshot — check the fields, then tap Add entry.</string>
     <string name="image_record_note_default">Recorded from a screenshot</string>
     <string name="image_record_failed">Couldn\'t read this image. Try another bill screenshot.</string>
     <string name="image_record_no_amount">No amount found in this image</string>
     <string name="image_record_decode_failed">This image can\'t be opened</string>
-    <string name="image_record_need_online">Image entry needs an online model: set the endpoint and key in Settings.</string>
-    <string name="image_record_need_vision">Image entry needs a multimodal model: this one can\'t read images.</string>
-    <string name="image_record_local_only">“Local only” can\'t do image entry: switch to an online mode in Settings.</string>
+    <string name="image_record_need_online">Image entry needs an online model</string>
+    <string name="image_record_local_only">“Local only” can\'t do image entry</string>
     <string name="quick_record_pick_category">Pick category</string>
     <string name="quick_record_category_placeholder">Category</string>
     <string name="quick_record_pick_ledger">Pick ledger</string>
@@ -453,9 +438,8 @@
     <string name="ai_attach_image_prompt">Take a look at this image and briefly describe it</string>
     <string name="ai_attach_file_prompt">Read this file and summarize the key points</string>
     <string name="ai_attach_file_body">Contents of "%1$s":</string>
-    <string name="ai_attach_unsupported">Only images and text files are supported (txt / md / csv / json / log / xml)</string>
-    <string name="ai_attach_local_off">“Local only” can\'t take images or files: switch to “Online only” or “Local first”.</string>
-    <string name="ai_attach_no_vision">The last test showed this online model cannot read images: switch to a multimodal model.</string>
+    <string name="ai_attach_unsupported">Only images and text files</string>
+    <string name="ai_attach_local_off">“Local only” can\'t take attachments</string>
     <string name="ai_attach_failed">Could not read that file, try another one</string>
     <string name="ai_suggestion_1">How much did I spend this month?</string>
     <string name="ai_suggestion_2">Add lunch 35 to Food</string>
@@ -477,7 +461,7 @@
     <string name="clear_data">Clear all data</string>
     <string name="clear_data_sub">Delete every ledger, record, category and tag</string>
     <string name="clear_data_confirm_title">Clear all data?</string>
-    <string name="clear_data_confirm_msg">This removes all ledgers, records, categories, tags, accounts and budgets, then rebuilds one default ledger with the default categories. The AI configuration (including the API key) and AI chat history are cleared too. Appearance, language and auto-backup settings are kept. It cannot be undone.</string>
+    <string name="clear_data_confirm_msg">Removes every ledger, record, category, tag, budget and the AI configuration, then rebuilds the defaults. It cannot be undone.</string>
     <string name="clear_data_continue">Continue</string>
     <string name="clear_data_final_title">Final confirmation</string>
     <string name="clear_data_final_msg">Everything will be gone and cannot be recovered. Delete all data now?</string>

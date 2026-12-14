@@ -31,16 +31,6 @@
             android:paddingEnd="16dp"
             android:paddingBottom="28dp">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingStart="4dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="8dp"
-                android:text="@string/mode_section"
-                android:textColor="@color/text_hint"
-                android:textSize="12sp" />
-
             <!-- 记账方式分区：四档胶囊 + 当前档位说明，内容由 Activity 动态生成 -->
             <LinearLayout
                 android:id="@+id/deviceSection"
@@ -214,7 +204,7 @@
                     android:paddingStart="4dp"
                     android:paddingTop="8dp"
                     android:paddingEnd="4dp"
-                    android:text="@string/ai_vision_note"
+                    android:text="@string/ai_no_vision"
                     android:textColor="@color/expense"
                     android:textSize="11sp"
                     android:visibility="gone" />

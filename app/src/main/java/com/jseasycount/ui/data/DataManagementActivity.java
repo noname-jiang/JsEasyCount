@@ -181,16 +181,6 @@ public class DataManagementActivity extends BaseActivity {
                 R.color.expense, v -> confirmClear(0)));
         content.addView(other);
 
-        content.addView(UiKit.sectionTitle(this, L10n.s(R.string.data_notes)));
-        TextView note = UiKit.body(this,
-                L10n.s(R.string.data_note_1) + "\n"
-                        + L10n.s(R.string.data_note_2) + "\n"
-                        + L10n.s(R.string.data_note_3),
-                R.color.text_hint, 12f);
-        note.setLineSpacing(UiKit.dp(this, 4), 1f);
-        note.setPadding(UiKit.dp(this, 4), 0, UiKit.dp(this, 4), 0);
-        content.addView(note);
-
         TextView version = UiKit.body(this, L10n.s(R.string.data_storage_info), R.color.text_hint, 11f);
         version.setPadding(UiKit.dp(this, 4), UiKit.dp(this, 16), 0, 0);
         content.addView(version);

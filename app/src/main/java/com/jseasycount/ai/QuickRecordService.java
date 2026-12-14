@@ -91,9 +91,6 @@ public final class QuickRecordService {
         public List<Long> tagIds = new ArrayList<>();
 
         public List<String> tagNames = new ArrayList<>();
-
-        /** 需要额外提示一句时用的文案资源 id（例如本地没认准、已回退在线）；0 表示不用提示 */
-        public int noticeRes;
     }
 
     public QuickRecordService(Context context) {
@@ -106,7 +103,7 @@ public final class QuickRecordService {
      * <p>按「识别方式」四档分派，见 {@link AiMode}：<br>
      * 1）{@link AiMode#LOCAL_ONLY}：只在本机按规则解析，不发任何网络请求；<br>
      * 2）{@link AiMode#ONLINE_ONLY}：只走配置的在线接口；<br>
-     * 3）{@link AiMode#LOCAL_FIRST}：先本地，解析不出来再交给在线模型，并在结果上带一句提示；<br>
+     * 3）{@link AiMode#LOCAL_FIRST}：先本地，解析不出来再交给在线模型；<br>
      * 4）{@link AiMode#ONLINE_FIRST}：先在线，请求失败或没网再退回本机规则。</p>
      */
     public Draft parse(String sentence) throws AiClient.AiException {
@@ -127,27 +124,19 @@ public final class QuickRecordService {
                     // 没配在线接口、本地也没解析出来：报本地那条错，别把用户赶去填 Key
                     throw localError;
                 }
-                Draft draft = parseOnline(sentence, config);
-                draft.noticeRes = R.string.text_local_missed;
-                return draft;
+                return parseOnline(sentence, config);
             }
             case ONLINE_FIRST:
             default: {
-                AiClient.AiException onlineError = null;
                 if (config.configured()) {
                     try {
                         return parseOnline(sentence, config);
                     } catch (AiClient.AiException e) {
                         // 断网、超时、接口报错都算「在线顶不住」，退回本机
-                        onlineError = e;
                         android.util.Log.d("JsSpeed", "online parse failed: " + e.getMessage());
                     }
                 }
-                Draft draft = parseLocal(sentence);
-                if (onlineError != null) {
-                    draft.noticeRes = R.string.text_online_missed;
-                }
-                return draft;
+                return parseLocal(sentence);
             }
         }
     }
