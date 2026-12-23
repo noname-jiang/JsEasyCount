@@ -8,20 +8,20 @@ package com.jseasycount.ui.ai;
 
 import android.app.Activity;
 import android.app.DatePickerDialog;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Handler;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.jseasycount.R;
-import com.jseasycount.ai.AiClient;
 import com.jseasycount.ai.QuickRecordService;
 import com.jseasycount.data.entity.Ledger;
 import com.jseasycount.data.repo.LedgerRepository;
@@ -29,9 +29,10 @@ import com.jseasycount.databinding.DialogQuickAmountBinding;
 import com.jseasycount.domain.Currencies;
 import com.jseasycount.domain.Money;
 import com.jseasycount.domain.Period;
+import com.jseasycount.ui.RecordNotice;
+import com.jseasycount.ui.RecordNotify;
 import com.jseasycount.ui.UiKit;
 import com.jseasycount.ui.UiState;
-import com.jseasycount.ui.RecordNotice;
 import com.jseasycount.ui.currency.CurrencyPickerDialog;
 import com.jseasycount.ui.record.CategoryPickerDialog;
 import com.jseasycount.ui.record.TagPickerDialog;
@@ -40,22 +41,38 @@ import com.jseasycount.ui.widget.TimeSecondPickerDialog;
 import com.jseasycount.util.AppExecutors;
 import com.jseasycount.util.L10n;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
 /**
- * 一句话记账弹窗：边输入边自动解析，结果用一排可点的胶囊展示，随时点「记账」。
+ * 一句话记账 / 图片记账补记的弹窗。
  *
- * <p>输入停顿一小会儿就把这句话送去后台解析，不需要手动点解析；
- * 「记账」按钮任何时候都能点：已经解析好的直接落库，还没解析完的就等这一轮解析回来再落库，
- * 解析和写入都在后台线程完成。成功落下一条通知，失败在状态行标红并补一句提示。</p>
- *
- * <p>原文始终作为备注写入。</p>
+ * <p>两种用法：</p>
+ * <ul>
+ *   <li>{@link #show} 正常输入：只填一句话，点「记账」立刻收起弹窗，解析与落库交给
+ *       {@link RecordRunner} 在后台跑，进度、成功、失败都走系统通知，不阻塞前台。
+ *       也可以在弹窗里直接点任意胶囊手动填写，改过任何一项后点「记账」就按手填内容直接保存，
+ *       不再发解析请求。</li>
+ *   <li>{@link #showFix} 解析失败后从通知点回来：带着失败原因与原始内容——一句话记账保留原文可改，
+ *       图片记账把当时那张图显示在弹窗顶部，照着补全金额与分类后点「记账」直接保存。</li>
+ * </ul>
  */
 public final class QuickRecordDialog {
 
+    /** 当前显示的弹窗，onNewIntent 要换弹窗类型时先静默收掉它（不走 onDismiss 回调） */
+    private static java.lang.ref.WeakReference<Panel> active;
+
     private QuickRecordDialog() {
+    }
+
+    /** 静默收起当前弹窗：用于同一入口页连续收到不同 intent（快捷方式 ↔ 失败通知）时切换内容 */
+    public static void dismissActive() {
+        Panel panel = active == null ? null : active.get();
+        if (panel != null) {
+            panel.closeSilently();
+        }
     }
 
     public static void show(Activity activity, Runnable onSaved) {
@@ -63,8 +80,8 @@ public final class QuickRecordDialog {
     }
 
     /**
-     * @param onSaved  保存成功后的回调，可为 null
-     * @param onDismiss 弹窗收起时的回调（保存成功与取消都会走到），可为 null。
+     * @param onSaved   保存成功后的回调，可为 null
+     * @param onDismiss 弹窗收起时的回调（保存成功、直接提交后台或取消都会走到），可为 null。
      *                  独立入口的透明页靠它退出，用完不必再访问界面。
      */
     public static void show(Activity activity, Runnable onSaved, Runnable onDismiss) {
@@ -74,34 +91,29 @@ public final class QuickRecordDialog {
             }
             return;
         }
-        new Panel(activity, onSaved, onDismiss).show();
+        new Panel(activity, null, onSaved, onDismiss).show();
     }
 
     /**
-     * 图片记账：解析结果已经拿到，弹窗只做核对——输入框收起，胶囊照常可改，
-     * 点「记账」就落库。字段与一句话记账完全一致，改法与提示也都共用。
+     * 解析失败后的手动补全弹窗：不走在线配置检查（手动保存不需要模型）。
      *
-     * @param note 备注，一般是识别出的商户名；为空时用默认文案
+     * @param fix       失败时落盘的上下文，含失败原因、原文 / 草稿与（图片记账时的）原图
+     * @param onSaved   保存成功后的回调，可为 null
+     * @param onDismiss 弹窗收起时的回调，可为 null
      */
-    public static void showParsed(Activity activity, QuickRecordService.Draft draft, String note,
-                                  Runnable onSaved, Runnable onDismiss) {
-        if (draft == null) {
+    public static void showFix(Activity activity, RecordFix fix,
+                               Runnable onSaved, Runnable onDismiss) {
+        if (fix == null) {
             if (onDismiss != null) {
                 onDismiss.run();
             }
             return;
         }
-        new Panel(activity, draft, note, onSaved, onDismiss).show();
+        new Panel(activity, fix, onSaved, onDismiss).show();
     }
 
-    /** 一次弹窗的全部状态：输入监听、在途解析、保存进度都收在这里，避免回调里到处传变量。 */
+    /** 一次弹窗的全部状态：手动填写、保存进度与失败清理都收在这里。 */
     private static final class Panel {
-
-        /** 输入停顿多久开始自动解析：太短会边打字边发请求，太长会显得迟钝 */
-        private static final long PARSE_DEBOUNCE_MS = 700L;
-
-        /** 一两个字就发请求没意义，至少两个字符才开始自动解析 */
-        private static final int MIN_AUTO_PARSE_LENGTH = 2;
 
         private final Activity activity;
 
@@ -110,17 +122,23 @@ public final class QuickRecordDialog {
         /** 弹窗收起后回调一次，供独立入口的透明页退出 */
         private final Runnable onDismiss;
 
-        /** 图片记账：已经解析好的草稿；非空时弹窗只核对，不再有输入框 */
-        private final QuickRecordService.Draft seeded;
+        /** 非空表示这是解析失败后的补全弹窗 */
+        private final RecordFix fix;
 
-        /** 图片记账的备注，一般是识别出的商户名 */
-        private final String seededNote;
+        private final boolean fixMode;
+
+        /** 图片记账的补全弹窗：原图预览 + 无输入框 */
+        private final boolean imageFix;
 
         private final QuickRecordService service;
 
         private final Handler handler = AppExecutors.get().mainHandler();
 
         private EditText input;
+
+        private ImageView imagePreview;
+
+        private Bitmap previewBitmap;
 
         private TextView status;
 
@@ -143,9 +161,6 @@ public final class QuickRecordDialog {
         /** 当前展示的数据；没有解析结果时也保留一份默认值，保证胶囊位置和数量固定 */
         private QuickRecordService.Draft draft;
 
-        /** 结果对应的原文，输入一改就作废，避免拿旧结果入账；空串表示当前只是默认占位 */
-        private String draftFor = "";
-
         /** 弹窗打开时的时间，用作还没解析出日期/时间时的占位 */
         private final long fallbackHappenedAt = System.currentTimeMillis();
 
@@ -156,54 +171,35 @@ public final class QuickRecordDialog {
 
         private String defaultCurrency = "CNY";
 
-        /** AI 解析出的标签；用户手动改过标签后，解析结果不再覆盖 */
+        /** 当前选中的标签 */
         private final List<Long> tagIds = new ArrayList<>();
 
         private final List<String> tagNames = new ArrayList<>();
 
-        /** 用户手动改过标签后，解析结果不再覆盖标签 */
-        private boolean tagsTouched;
-
-        /** 每发起一轮解析 +1，回来的旧结果凭 token 丢弃 */
-        private long parseToken;
-
-        private boolean parsing;
+        /** 手动模式：点「记账」直接按当前胶囊内容保存，不再发解析请求；补全弹窗恒为 true */
+        private boolean manual;
 
         private boolean saving;
-
-        /** 解析途中点了「记账」：这一轮解析回来就直接落库，不再重复请求模型 */
-        private boolean commitPending;
 
         private boolean dismissed;
 
         /** onDismiss 只回调一次：保存成功会先 dismiss 再走回调，取消也走同一处 */
         private boolean dismissNotified;
 
-        /** 防抖后的自动解析入口，输入变化时先 remove 再重新 post */
-        private final Runnable autoParse = () -> {
-            String sentence = sentence();
-            if (sentence.length() >= MIN_AUTO_PARSE_LENGTH && !sentence.equals(draftFor)) {
-                parse(sentence, false);
-            }
-        };
-
-        Panel(Activity activity, Runnable onSaved, Runnable onDismiss) {
-            this(activity, null, null, onSaved, onDismiss);
-        }
-
-        Panel(Activity activity, QuickRecordService.Draft seeded, String seededNote,
-              Runnable onSaved, Runnable onDismiss) {
+        Panel(Activity activity, RecordFix fix, Runnable onSaved, Runnable onDismiss) {
             this.activity = activity;
+            this.fix = fix;
+            this.fixMode = fix != null;
+            this.imageFix = fixMode && RecordFix.KIND_IMAGE.equals(fix.kind);
             this.onSaved = onSaved;
             this.onDismiss = onDismiss;
-            this.seeded = seeded;
-            this.seededNote = seededNote == null ? "" : seededNote;
             this.service = new QuickRecordService(activity);
         }
 
         void show() {
             View content = LayoutInflater.from(activity).inflate(R.layout.dialog_quick_record, null);
             input = content.findViewById(R.id.inputSentence);
+            imagePreview = content.findViewById(R.id.imagePreview);
             status = content.findViewById(R.id.statusText);
             chipAmount = content.findViewById(R.id.chipAmount);
             chipLedger = content.findViewById(R.id.chipLedger);
@@ -213,7 +209,7 @@ public final class QuickRecordDialog {
             chipTime = content.findViewById(R.id.chipTime);
             scroll = content.findViewById(R.id.dialogScroll);
 
-            // 内容最多占屏幕高度的 45%，超出就在弹窗内部滚动，输入法弹出时也不会把结果挤掉
+            // 内容最多占屏幕高度的 45%，超出就在弹窗内部滚动（图片补全时也能滚到胶囊）
             int maxHeight = (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.45f);
             if (scroll != null) {
                 scroll.setMaxHeightPx(maxHeight);
@@ -230,9 +226,22 @@ public final class QuickRecordDialog {
                 dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
                 dialog.getWindow().setDimAmount(0f);
             }
+            // 按返回键 / 点弹窗外取消：补全上下文（含失败时缓存的原图）一并清掉
+            dialog.setOnCancelListener(d -> {
+                if (fixMode) {
+                    RecordFix.clear(activity);
+                    RecordNotify.cancel(activity);
+                }
+            });
             dialog.setOnDismissListener(d -> {
                 dismissed = true;
-                handler.removeCallbacks(autoParse);
+                if (active != null && active.get() == this) {
+                    active = null;
+                }
+                if (previewBitmap != null && !previewBitmap.isRecycled()) {
+                    previewBitmap.recycle();
+                    previewBitmap = null;
+                }
                 if (!dismissNotified) {
                     dismissNotified = true;
                     if (onDismiss != null) {
@@ -240,49 +249,41 @@ public final class QuickRecordDialog {
                     }
                 }
             });
+            active = new java.lang.ref.WeakReference<>(this);
             dialog.show();
 
-            // 一句话记账：打开就把光标放进输入框并拉起键盘，少一次点击。
-            // 图片记账没有输入框，不抢焦点，免得键盘盖住结果卡。
-            if (seeded == null) {
+            if (fixMode) {
+                // 补全模式：一进来就是手动模式，点「记账」直接保存
+                manual = true;
+                if (imageFix) {
+                    input.setVisibility(View.GONE);
+                    showImagePreview();
+                } else {
+                    input.setText(fix.sentence == null ? "" : fix.sentence);
+                    input.setSelection(input.getText().length());
+                }
+                seedDraft();
+                setStatus(L10n.fmt(R.string.quick_record_fix_status,
+                        fix.error == null ? "" : fix.error), true);
+            } else {
+                // 正常输入：打开就把光标放进输入框并拉起键盘，少一次点击
                 input.requestFocus();
                 if (dialog.getWindow() != null) {
                     dialog.getWindow().setSoftInputMode(
                             WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
                                     | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
                 }
+                resetDraft();
+                setStatus(L10n.s(R.string.quick_record_note), false);
             }
+            render();
 
-            input.addTextChangedListener(new TextWatcher() {
-                @Override
-                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                }
-
-                @Override
-                public void onTextChanged(CharSequence s, int start, int before, int count) {
-                }
-
-                @Override
-                public void afterTextChanged(Editable s) {
-                    // 正在落库时输入框已禁用，这里再兜一层，避免旧原文被改动
-                    if (saving) {
-                        return;
-                    }
-                    handler.removeCallbacks(autoParse);
-                    invalidateDraft();
-                    String sentence = s.toString().trim();
-                    if (sentence.isEmpty()) {
-                        setStatus(L10n.s(R.string.quick_record_note), false);
-                        return;
-                    }
-                    handler.postDelayed(autoParse, PARSE_DEBOUNCE_MS);
-                }
-            });
-
-            // 「记账」按钮不再等解析，任何时候点了都能走
+            // 「记账」按钮：正常输入时交给后台解析；手动填过 / 补全模式下直接保存
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> commit());
+            // 「取消」：补全弹窗要清掉待补全上下文与失败通知，不走 OnCancel（按钮触发的是 dismiss）
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> cancel());
 
-            // 胶囊始终显示，点哪一项都能就地修改
+            // 胶囊始终显示，点哪一项都能就地修改；改过任意一项就进入手动模式
             chipAmount.setOnClickListener(v -> editAmount());
             chipLedger.setOnClickListener(v -> pickLedger());
             chipCategory.setOnClickListener(v -> pickCategory());
@@ -290,83 +291,29 @@ public final class QuickRecordDialog {
             chipDate.setOnClickListener(v -> pickDate());
             chipTime.setOnClickListener(v -> pickTime());
 
-            resetDraft();
-            if (seeded != null) {
-                applySeed();
-            }
-            render();
             loadDefaultLedger();
         }
 
         // ---- 主流程 ----
 
-        /** 发起一轮解析：输入停顿后的自动解析，或用户点「记账」时的补解析 */
-        private void parse(String sentence, boolean notifyFailure) {
-            final long token = ++parseToken;
-            parsing = true;
-            setStatus(L10n.s(commitPending ? R.string.quick_record_saving
-                    : R.string.quick_record_parsing), false);
-            AppExecutors.get().disk().execute(() -> {
-                QuickRecordService.Draft parsed = null;
-                String error = null;
-                try {
-                    parsed = service.parse(sentence);
-                } catch (AiClient.AiException e) {
-                    error = "AI_PARSE_FAILED".equals(e.getMessage())
-                            ? L10n.s(R.string.quick_record_failed) : e.getMessage();
-                } catch (Exception e) {
-                    error = e.getMessage();
-                }
-                final QuickRecordService.Draft result = parsed;
-                final String message = error == null || error.trim().isEmpty()
-                        ? L10n.s(R.string.quick_record_failed) : error;
-                handler.post(() -> onParsed(token, sentence, result, message, notifyFailure));
-            });
-        }
-
-        private void onParsed(long token, String sentence, QuickRecordService.Draft result,
-                              String message, boolean notifyFailure) {
-            if (dismissed || token != parseToken) {
-                // 弹出已被关掉，或者用户又改了输入，这轮结果直接作废
-                return;
-            }
-            parsing = false;
-            if (result == null) {
-                if (notifyFailure || commitPending) {
-                    fail(message);
-                } else {
-                    setStatus(message, true);
-                    render();
-                }
-                return;
-            }
-            draft = result;
-            draftFor = sentence;
-            if (!tagsTouched) {
-                tagIds.clear();
-                tagIds.addAll(result.tagIds);
-                tagNames.clear();
-                tagNames.addAll(result.tagNames);
-            }
-            setStatus(L10n.s(commitPending ? R.string.quick_record_saving
-                    : R.string.quick_record_note), false);
-            render();
-            if (commitPending) {
-                commitPending = false;
-                save(result, sentence);
-            }
-        }
-
-        /** 点「记账」：有结果就直接存，没结果就在后台解析完再存 */
+        /** 点「记账」：正常输入交给后台解析；手动填过 / 补全模式直接保存当前胶囊内容 */
         private void commit() {
             if (saving) {
                 return;
             }
-            if (seeded != null) {
-                // 图片记账没有原文可解析，直接存当前这份（用户改过的胶囊都在 draft 上）
+            if (fixMode) {
                 saving = true;
                 setStatus(L10n.s(R.string.quick_record_saving), false);
-                save(draft, draft == null ? "" : draft.note);
+                save(draft, noteForFix());
+                return;
+            }
+            if (manual) {
+                saving = true;
+                setStatus(L10n.s(R.string.quick_record_saving), false);
+                if (input != null) {
+                    input.setEnabled(false);
+                }
+                save(draft, sentence());
                 return;
             }
             String sentence = sentence();
@@ -374,25 +321,16 @@ public final class QuickRecordDialog {
                 toast(L10n.s(R.string.quick_record_empty));
                 return;
             }
-            handler.removeCallbacks(autoParse);
-            saving = true;
-            // 落库期间锁住输入，避免保存的和界面上的不是同一句话
-            input.setEnabled(false);
-            setStatus(L10n.s(R.string.quick_record_saving), false);
-            if (parsing) {
-                // 正在解析的这句话就是用户要记的，等它回来直接入账
-                commitPending = true;
-                return;
-            }
-            if (draft != null && sentence.equals(draftFor)) {
-                save(draft, sentence);
-                return;
-            }
-            commitPending = true;
-            parse(sentence, true);
+            // 不等解析：先收起弹窗，解析与落库交给后台，进度和结果都走系统通知
+            dismiss();
+            RecordRunner.submitText(activity.getApplicationContext(), sentence);
         }
 
-        private void save(QuickRecordService.Draft target, String sentence) {
+        private void save(QuickRecordService.Draft target, String note) {
+            if (target == null) {
+                fail(L10n.s(R.string.quick_record_save_failed));
+                return;
+            }
             if (target.amountCents <= 0) {
                 fail(L10n.s(R.string.quick_record_no_amount));
                 return;
@@ -401,14 +339,15 @@ public final class QuickRecordDialog {
                 fail(L10n.s(R.string.select_category));
                 return;
             }
-            if (!sentence.isEmpty()) {
-                target.note = sentence;
+            if (note != null && !note.isEmpty()) {
+                target.note = note;
             }
             final QuickRecordService.Draft saved = target;
+            final List<Long> tags = new ArrayList<>(tagIds);
             AppExecutors.get().disk().execute(() -> {
                 boolean ok = true;
                 try {
-                    service.save(saved, tagIds);
+                    service.save(saved, tags);
                 } catch (Exception e) {
                     ok = false;
                 }
@@ -421,6 +360,10 @@ public final class QuickRecordDialog {
                     }
                     UiState.bumpData();
                     RecordNotice.done(activity, saved);
+                    if (fixMode) {
+                        // 补全完成：上下文（含失败时缓存的图）用完即删
+                        RecordFix.clear(activity);
+                    }
                     if (onSaved != null) {
                         onSaved.run();
                     }
@@ -429,27 +372,17 @@ public final class QuickRecordDialog {
             });
         }
 
-        /** 解析失败或保存失败：状态行标红、解锁输入，再补一条 Toast */
+        /** 校验或保存失败：状态行标红、解锁输入，再补一条 Toast */
         private void fail(String message) {
             saving = false;
-            commitPending = false;
-            if (seeded != null) {
-                // 图片记账没有可解锁的输入框：错误留在状态行，用户改胶囊再点一次即可
-                if (dismissed || activity.isFinishing()) {
-                    toast(message);
-                    return;
-                }
-                setStatus(message, true);
-                toast(message);
-                return;
-            }
             if (dismissed || activity.isFinishing()) {
                 toast(message);
                 return;
             }
             setStatus(message, true);
-            input.setEnabled(true);
-            input.requestFocus();
+            if (input != null && !imageFix) {
+                input.setEnabled(true);
+            }
             toast(message);
         }
 
@@ -488,7 +421,7 @@ public final class QuickRecordDialog {
             chipTime.setText(L10n.timeWithSeconds(when));
         }
 
-        /** 回到默认占位：金额 0、默认账本、空分类、当前时间，标签选择保留 */
+        /** 回到默认占位：金额 0、默认账本、空分类、当前时间 */
         private void resetDraft() {
             QuickRecordService.Draft next = new QuickRecordService.Draft();
             next.ledgerId = defaultLedgerId;
@@ -496,23 +429,74 @@ public final class QuickRecordDialog {
             next.currency = defaultCurrency;
             next.happenedAt = fallbackHappenedAt;
             draft = next;
-            draftFor = "";
         }
 
-        /** 图片记账：把解析结果铺到胶囊上，收起输入框，提示改成交付前的核对 */
-        private void applySeed() {
-            input.setVisibility(View.GONE);
-            draft = seeded;
-            draftFor = seededNote;
-            if (!tagsTouched) {
+        /** 补全弹窗：把失败时保存的草稿（如有）铺到胶囊上；没有就用默认占位 */
+        private void seedDraft() {
+            if (fix != null && fix.draft != null) {
+                draft = fix.draft;
                 tagIds.clear();
-                tagIds.addAll(seeded.tagIds);
+                tagIds.addAll(fix.draft.tagIds);
                 tagNames.clear();
-                tagNames.addAll(seeded.tagNames);
+                tagNames.addAll(fix.draft.tagNames);
+                return;
+            }
+            resetDraft();
+            if (imageFix) {
+                draft.note = L10n.s(R.string.image_record_note_default);
+            } else if (fix != null) {
+                draft.note = fix.sentence == null ? "" : fix.sentence;
             }
         }
 
-        /** 默认账本异步查一次，查到后只补齐还没被解析结果覆盖的占位 */
+        /** 图片记账补全：把失败时缓存的原图缩略图显示在弹窗顶部，读不出来就隐藏图片区 */
+        private void showImagePreview() {
+            if (imagePreview == null) {
+                return;
+            }
+            File file = RecordFix.imageFile(activity);
+            if (file == null || !file.exists() || file.length() == 0) {
+                imagePreview.setVisibility(View.GONE);
+                return;
+            }
+            try {
+                BitmapFactory.Options options = new BitmapFactory.Options();
+                options.inPreferredConfig = Bitmap.Config.RGB_565;
+                previewBitmap = BitmapFactory.decodeFile(file.getAbsolutePath(), options);
+            } catch (Exception e) {
+                previewBitmap = null;
+            }
+            if (previewBitmap == null) {
+                imagePreview.setVisibility(View.GONE);
+                return;
+            }
+            imagePreview.setImageBitmap(previewBitmap);
+            imagePreview.setVisibility(View.VISIBLE);
+        }
+
+        /** 补全弹窗保存时的备注：图片取草稿里的商户名，文字取输入框里的原文 */
+        private String noteForFix() {
+            if (imageFix) {
+                String note = draft == null || draft.note == null ? "" : draft.note.trim();
+                return note.isEmpty() ? L10n.s(R.string.image_record_note_default) : note;
+            }
+            String text = sentence();
+            if (!text.isEmpty()) {
+                return text;
+            }
+            return draft == null || draft.note == null ? "" : draft.note.trim();
+        }
+
+        /** 正常输入模式下用户改了任意一个胶囊：切到手动模式，状态行改口，点「记账」直接保存 */
+        private void markManual() {
+            if (manual) {
+                return;
+            }
+            manual = true;
+            setStatus(L10n.s(R.string.quick_record_manual_note), false);
+        }
+
+        /** 默认账本异步查一次，查到后只补齐还没被草稿覆盖的占位 */
         private void loadDefaultLedger() {
             AppExecutors.get().query().execute(() -> {
                 Ledger ledger = service.resolveLedger("");
@@ -536,20 +520,8 @@ public final class QuickRecordDialog {
             });
         }
 
-        private void invalidateDraft() {
-            draftFor = "";
-            parsing = false;
-            parseToken++;
-            if (!tagsTouched) {
-                tagIds.clear();
-                tagNames.clear();
-            }
-            resetDraft();
-            render();
-        }
-
         private QuickRecordService.Draft currentDraft() {
-            return saving ? null : draft;
+            return saving || dismissed ? null : draft;
         }
 
         // ---- 各个胶囊的编辑弹窗 ----
@@ -577,6 +549,7 @@ public final class QuickRecordDialog {
                                 current.ledgerId = picked.id;
                                 current.ledgerName = picked.name;
                                 current.currency = picked.currency;
+                                markManual();
                                 render();
                             })
                             .show();
@@ -592,6 +565,7 @@ public final class QuickRecordDialog {
             CategoryPickerDialog.show(activity, current.type, current.categoryId, picked -> {
                 current.categoryId = picked.id;
                 current.categoryName = picked.name;
+                markManual();
                 render();
             });
         }
@@ -601,11 +575,11 @@ public final class QuickRecordDialog {
                 return;
             }
             TagPickerDialog.show(activity, tagIds, (ids, names) -> {
-                tagsTouched = true;
                 tagIds.clear();
                 tagIds.addAll(ids);
                 tagNames.clear();
                 tagNames.addAll(names);
+                markManual();
                 render();
             });
         }
@@ -658,6 +632,7 @@ public final class QuickRecordDialog {
                         current.type = type[0];
                         current.amountCents = cents;
                         current.currency = currency[0];
+                        markManual();
                         render();
                     })
                     .show();
@@ -694,6 +669,7 @@ public final class QuickRecordDialog {
                 next.set(Calendar.MONTH, month);
                 next.set(Calendar.DAY_OF_MONTH, day);
                 current.happenedAt = next.getTimeInMillis();
+                markManual();
                 render();
             }, base.get(Calendar.YEAR), base.get(Calendar.MONTH),
                     base.get(Calendar.DAY_OF_MONTH)).show();
@@ -706,6 +682,7 @@ public final class QuickRecordDialog {
             }
             TimeSecondPickerDialog.show(activity, current.happenedAt, picked -> {
                 current.happenedAt = picked;
+                markManual();
                 render();
             });
         }
@@ -729,9 +706,23 @@ public final class QuickRecordDialog {
             UiKit.toast(activity, message);
         }
 
+        /** 用户点「取消」：补全模式清掉待补全上下文与失败通知，任何模式都收起弹窗 */
+        private void cancel() {
+            if (fixMode) {
+                RecordFix.clear(activity);
+                RecordNotify.cancel(activity);
+            }
+            dismiss();
+        }
+
+        /** 换弹窗类型时的静默关闭：不触发 onDismiss（入口页不退出），也不碰 RecordFix 数据 */
+        void closeSilently() {
+            dismissNotified = true;
+            dismiss();
+        }
+
         private void dismiss() {
             dismissed = true;
-            handler.removeCallbacks(autoParse);
             if (dialog != null && dialog.isShowing()) {
                 dialog.dismiss();
             }

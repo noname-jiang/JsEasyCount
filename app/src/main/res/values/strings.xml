@@ -146,7 +146,7 @@
     <string name="notify_test">Send a test notification</string>
     <string name="notify_test_sent">Sent</string>
     <string name="notify_test_text">A test notification — every entry you add will look like this</string>
-    <string name="notify_hint">With \"Entry notifications\" off, entries are still saved — you just get no notification. If system notifications are off, nothing appears in the shade at all.</string>
+    <string name="notify_hint">With \"Entry notifications\" off, entries are still saved — you just get no notification. The reminder to fill in an entry that failed to parse ignores this switch. If system notifications are off, nothing appears in the shade at all.</string>
     <string name="notify_no_settings">System notification settings not found</string>
     <string name="developer_name">Noname Jiang</string>
     <string name="about_developer">Developer: %1$s</string>
@@ -408,6 +408,8 @@
     <string name="quick_record_save_failed">Couldn\'t save the entry. Try again.</string>
     <string name="quick_record_failed">Couldn\'t understand that. Try rephrasing.</string>
     <string name="quick_record_note">Your sentence is saved as the note.</string>
+    <string name="quick_record_manual_note">Edited manually — tap Add entry to save.</string>
+    <string name="quick_record_fix_status">%1$s — fill in and tap Add entry to save</string>
     <string name="quick_record_ai_button">AI entry</string>
 
     <!-- 图片记账：桌面第三个圆按钮、选图后的确认卡、分享进来直接记账 -->
@@ -420,6 +422,9 @@
     <string name="image_record_need_online">Image entry needs an online model</string>
     <string name="image_record_local_only">“Local only” can\'t do image entry</string>
     <string name="record_notify_title">Recorded</string>
+    <string name="record_notify_progress_title">Parsing entry</string>
+    <string name="record_notify_fix_title">Not recorded — tap to fill in</string>
+    <string name="record_notify_fix_image_title">Photo not recorded — tap to fix</string>
     <string name="record_notify_channel">Entry notifications</string>
     <string name="record_notify_channel_desc">Amount, category and time after every saved entry</string>
     <string name="quick_record_pick_category">Pick category</string>

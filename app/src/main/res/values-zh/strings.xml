@@ -143,7 +143,7 @@
     <string name="notify_test">发一条测试通知</string>
     <string name="notify_test_sent">已发送</string>
     <string name="notify_test_text">这是一条测试通知：以后每记一笔账，都会这样提示你</string>
-    <string name="notify_hint">关闭「记账通知」后，记账仍会照常保存，只是不再提示。系统通知关掉时，通知栏里看不到任何提示。</string>
+    <string name="notify_hint">关闭「记账通知」后，记账仍会照常保存，只是不再提示；解析失败需要你手动补全的提醒不受这个开关影响。系统通知关掉时，通知栏里看不到任何提示。</string>
     <string name="notify_no_settings">没有找到系统通知设置</string>
     <string name="developer_name">Noname Jiang</string>
     <string name="about_developer">开发者：%1$s</string>
@@ -405,6 +405,8 @@
     <string name="quick_record_save_failed">记账失败，请稍后再试</string>
     <string name="quick_record_failed">没听懂这句话，换个说法再试</string>
     <string name="quick_record_note">原文会作为备注保存。</string>
+    <string name="quick_record_manual_note">已手动填写，点「记账」直接保存。</string>
+    <string name="quick_record_fix_status">%1$s；补全后点「记账」保存</string>
     <string name="quick_record_ai_button">AI 记账</string>
 
     <!-- 图片记账：桌面第三个圆按钮、选图后的确认卡、分享进来直接记账 -->
@@ -417,6 +419,9 @@
     <string name="image_record_need_online">图片记账需要在线模型</string>
     <string name="image_record_local_only">「只用本地」不支持图片记账</string>
     <string name="record_notify_title">已记账</string>
+    <string name="record_notify_progress_title">记账解析中</string>
+    <string name="record_notify_fix_title">没记上，点此手动补全</string>
+    <string name="record_notify_fix_image_title">图片没记上，点此补全</string>
     <string name="record_notify_channel">记账通知</string>
     <string name="record_notify_channel_desc">每记一笔账后提示金额、分类与时间</string>
     <string name="quick_record_pick_category">选择分类</string>

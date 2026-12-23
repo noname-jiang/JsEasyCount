@@ -63,7 +63,7 @@ public class MainActivity extends BaseActivity {
                 if (uri == null) {
                     return;
                 }
-                BillImageRecord.edit(this, uri, this::refreshData, null);
+                BillImageRecord.edit(this, uri);
             });
 
     /** 输入法是否可见；可见时底部胶囊导航收起，把高度让给输入栏 */

@@ -13,7 +13,10 @@ import android.net.Uri;
 import android.util.Base64;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 
 /**
  * 账单截图 → data URI。
@@ -41,6 +44,36 @@ public final class BillImage {
     public static String dataUrl(Context context, Uri uri) throws AiClient.AiException {
         return "data:image/jpeg;base64,"
                 + Base64.encodeToString(jpegBytes(context, uri), Base64.NO_WRAP);
+    }
+
+    /**
+     * 把压缩后的 JPEG 存到指定文件，供识别失败后弹窗里预览原图。
+     *
+     * <p>只在失败路径调用；写盘前先按长边 1280 / q80 压过，通常 150–300KB。
+     * 失败时删掉半截文件并返回 false，弹窗就不显示图片区域。</p>
+     */
+    public static boolean saveJpeg(Context context, Uri uri, File target) {
+        if (context == null || uri == null || target == null) {
+            return false;
+        }
+        try {
+            byte[] bytes = jpegBytes(context, uri);
+            File parent = target.getParentFile();
+            if (parent != null && !parent.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                parent.mkdirs();
+            }
+            try (OutputStream out = new FileOutputStream(target)) {
+                out.write(bytes);
+            }
+            return target.length() > 0;
+        } catch (Exception e) {
+            if (target.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                target.delete();
+            }
+            return false;
+        }
     }
 
     /**

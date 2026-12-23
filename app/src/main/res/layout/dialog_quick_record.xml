@@ -14,7 +14,18 @@
     android:paddingEnd="20dp"
     android:paddingBottom="4dp">
 
-    <!-- 只有输入框：边输入边自动解析，不需要单独的解析按钮 -->
+    <!-- 图片记账识别失败后从通知点回来时的原图缩略图：正常输入与一句话补全时隐藏 -->
+    <ImageView
+        android:id="@+id/imagePreview"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_field"
+        android:contentDescription="@string/image_record_button"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <!-- 只有输入框：点「记账」后后台解析，进度与结果都走通知，不在弹窗里干等 -->
     <EditText
         android:id="@+id/inputSentence"
         android:layout_width="match_parent"

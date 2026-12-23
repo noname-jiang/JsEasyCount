@@ -62,6 +62,7 @@ public class ShareImageActivity extends BaseActivity {
         Uri local = cacheCopy(uri);
         if (local == null) {
             RecordNotify.failed(getApplicationContext(),
+                    L10n.s(R.string.image_record_button),
                     L10n.s(R.string.image_record_decode_failed));
             return;
         }
