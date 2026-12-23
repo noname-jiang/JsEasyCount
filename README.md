@@ -3,13 +3,13 @@
 本地优先的 Android 记账 App：账目只存在手机里，一句话就能记一笔。
 
 - 应用名：中文「姜易记账」/ 英文 `JsEasyCount`
-- 包名：`com.jseasycount`　版本：**1.6.6**（versionCode 12）
+- 包名：`com.jseasycount`　版本：**1.6.7**（versionCode 13）
 - 开发者：Noname Jiang　许可证：MIT
 - 仓库：https://github.com/noname-jiang/JsEasyCount
 - 下载：https://github.com/noname-jiang/JsEasyCount/releases/latest
 - 技术栈：Java 17、AppCompat（不依赖 Material）、Room、LiveData、自绘 Canvas 图表
 - 构建：AGP 9.4.0 / Gradle 9.6.0；minSdk 26 / target 37 / compileSdk 37
-- 签名包：**1,090,915 字节（约 1.04 MB）**（主包不含任何识别模型，R8 全量优化 + 混淆）
+- 签名包：**1,091,987 字节（约 1.04 MB）**（主包不含任何识别模型，R8 全量优化 + 混淆）
 
 ## 一句话记账
 
@@ -208,6 +208,12 @@ util/     Prefs · Dates · L10n · AppExecutors
 | 文案 / 多语言 | Strings / L10n | `L10n` · `values/strings.xml` · `values-zh/strings.xml` |
 
 ## 更新日志
+
+**1.6.7**
+
+- 正式发布后台记账与通知补全链路（包含 1.6.6 全部改动）：一句话记账点「记账」即收起弹窗去后台解析并落库，图片记账选图后不再弹进度窗与确认卡；一句话与图片共用同一条「记账解析中」通知，结束后原地换成「已记账」或可点击的失败通知。
+- 解析失败点通知手动补全：一句话带回原文，图片记账在弹窗顶部显示原图缩略图，补全后点「记账」直接保存；取消或保存后清理上下文与缓存图。
+- 代码收口：`RecordRunner` 统一两条后台链路，`RecordNotify` 共用结果通知构造，`QuickRecordActivity` 的 `onCreate` / `onNewIntent` 共用 `dispatch`，`BillImageRecord` 合并为单一入口 `record`，`RecordFix` 改用对象序列化落盘。
 
 **1.6.6**
 
