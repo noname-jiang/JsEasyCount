@@ -24,10 +24,8 @@ import com.jseasycount.util.Prefs;
 /**
  * 记账相关的系统通知：后台解析进度、记账结果、解析失败后点开手动补全、以及设置页的测试通知。
  *
- * <p>为什么进度也走通知：解析可能要等在线模型几秒到十几秒，弹窗干等会把人锁在当前页面。
- * 所有记账路径统一交给 {@link com.jseasycount.ui.ai.RecordRunner} 在后台跑，
- * 界面上只留一条「记账解析中」通知；解析完原地换成「已记账」或可点击的失败通知，
- * 通知栏里始终只有一条，不会堆。</p>
+ * <p>所有通知共用渠道 {@code record} 与 {@code NOTIFY_ID 3201}，同一时刻通知栏只有一条：
+ * 进度（不可划掉）→ 结果 / 失败补全，原地替换不堆条。</p>
  */
 public final class RecordNotify {
 
@@ -41,25 +39,20 @@ public final class RecordNotify {
     private RecordNotify() {
     }
 
-    /** 记账成功：带提示音弹出横幅，点一下回明细页 */
+    /** 记账成功：带提示音弹出横幅，点一下回明细页；受「记账通知」开关控制 */
     public static void done(Context context, String text) {
-        if (!Prefs.get(context).recordNotify()) {
-            return;
+        if (Prefs.get(context).recordNotify()) {
+            postResult(context, L10n.s(R.string.record_notify_title), text, null);
         }
-        post(context, result(context, L10n.s(R.string.record_notify_title), text));
     }
 
-    /**
-     * 后台解析 / 识别进度：所有记账路径共用这一条，不响不弹不可划掉。
-     * 受「记账通知」开关控制：关掉后照常记账，只是不提示。
-     */
+    /** 后台解析 / 识别进度：不响不弹不可划掉；受「记账通知」开关控制 */
     public static void progress(Context context, String text) {
         if (!Prefs.get(context).recordNotify()) {
             return;
         }
-        NotificationCompat.Builder builder = builder(context)
-                .setContentTitle(L10n.s(R.string.record_notify_progress_title))
-                .setContentText(text)
+        NotificationCompat.Builder builder = builder(context,
+                L10n.s(R.string.record_notify_progress_title), text)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
@@ -70,32 +63,23 @@ public final class RecordNotify {
 
     /**
      * 解析失败但可以手动补全：点通知拉起弹窗，带着原文与（图片记账时的）原图。
-     *
-     * <p>不检查「记账通知」开关：新链路里失败时界面已经收起了，这条通知是用户唯一能发现
-     * 「没记上」并补全的入口，关掉就真的石沉大海。</p>
+     * 不检查「记账通知」开关——失败时界面已收起，这条通知是用户唯一能发现并补全的入口。
      */
     public static void needsFix(Context context, String title, String text) {
         PendingIntent fix = PendingIntent.getActivity(context, REQ_FIX, RecordFix.intent(context),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification notification = builder(context)
-                .setContentTitle(title)
-                .setContentText(text)
-                .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
-                .setAutoCancel(true)
-                .setContentIntent(fix)
-                .build();
-        post(context, notification);
+        postResult(context, title, text, fix);
     }
 
-    /** 无法手动补全的失败（如分享进来的图根本读不出来）：只提示，点一下回首页 */
+    /** 无法手动补全的失败（如分享进来的图读不出来）：只提示，点一下回首页 */
     public static void failed(Context context, String title, String text) {
-        post(context, result(context, title, text));
+        postResult(context, title, text, null);
     }
 
     /** 通知管理页的「发一条测试通知」，忽略开关，否则测不出来 */
     public static void test(Context context) {
-        post(context, result(context, L10n.s(R.string.record_notify_title),
-                L10n.s(R.string.notify_test_text)));
+        failed(context, L10n.s(R.string.record_notify_title),
+                L10n.s(R.string.notify_test_text));
     }
 
     /** 用户已经点进来处理过了：收起那条失败 / 进度通知 */
@@ -111,21 +95,26 @@ public final class RecordNotify {
         }
     }
 
-    private static Notification result(Context context, String title, String text) {
-        return builder(context)
-                .setContentTitle(title)
-                .setContentText(text)
+    /** 结果类通知（成功 / 失败 / 测试）共用：大文本、点了自动消失；有 action 就覆盖默认的「回首页」 */
+    private static void postResult(Context context, String title, String text,
+                                   PendingIntent action) {
+        NotificationCompat.Builder builder = builder(context, title, text)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
-                .setAutoCancel(true)
-                .build();
+                .setAutoCancel(true);
+        if (action != null) {
+            builder.setContentIntent(action);
+        }
+        post(context, builder.build());
     }
 
-    private static NotificationCompat.Builder builder(Context context) {
+    private static NotificationCompat.Builder builder(Context context, String title, String text) {
         ensureChannel(context);
         return new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_glyph_image)
                 .setColor(0xFFFFC53D)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentTitle(title)
+                .setContentText(text)
                 .setContentIntent(openApp(context));
     }
 

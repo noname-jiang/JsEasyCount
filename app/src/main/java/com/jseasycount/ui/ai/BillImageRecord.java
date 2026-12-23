@@ -15,10 +15,10 @@ import com.jseasycount.ai.AiConfig;
 import com.jseasycount.ai.AiMode;
 
 /**
- * 图片记账入口：应用内选图（{@link #edit}）与别处分享进来（{@link #autoSave}）共用同一条后台链路。
+ * 图片记账入口：应用内选图与别处分享进来共用同一条后台链路。
  *
- * <p>两条路径都不再留任何进度窗或确认卡：选完图 / 分享完直接把识别与落库交给
- * {@link RecordRunner}，进度、成功、失败统一走系统通知。失败通知点开就是带原图的补全弹窗
+ * <p>两条路径都不留任何进度窗或确认卡：选完图 / 分享完直接把识别与落库交给
+ * {@link RecordRunner}，进度、成功、失败统一走系统通知；失败通知点开就是带原图的补全弹窗
  * （见 {@link QuickRecordDialog#showFix}）。</p>
  */
 public final class BillImageRecord {
@@ -26,13 +26,8 @@ public final class BillImageRecord {
     private BillImageRecord() {
     }
 
-    /** 应用内选图：后台识别并落库，前台立即回到原来的页面 */
-    public static void edit(Context context, Uri uri) {
-        RecordRunner.submitImage(context, uri);
-    }
-
-    /** 分享入口：同样后台识别并落库，不留任何界面 */
-    public static void autoSave(Context context, Uri uri) {
+    /** 提交一张账单截图：后台识别并落库，前台立即回到原来的页面 */
+    public static void record(Context context, Uri uri) {
         RecordRunner.submitImage(context, uri);
     }
 

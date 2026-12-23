@@ -24,17 +24,32 @@ import java.util.ArrayList;
  * 后台记账：一句话记账与图片记账共用的「解析 → 落库」执行器。
  *
  * <p>界面不再等解析：点击「记账」或选完图之后，调用方直接把活交给这里，前台该退就退、
- * 该继续用就继续用。整个过程只通过同一条系统通知回报：</p>
- * <ul>
- *   <li>解析中：{@link RecordNotify#progress} 挂一条不可划掉的「记账解析中」；</li>
- *   <li>成功：直接落库，原地换成「已记账」；</li>
- *   <li>失败：把原文 / 图片与已识别到的部分字段存进 {@link RecordFix}，原地换成可点击的失败通知，
- *       点一下进弹窗手动补全（图片会带缩略图对照）。</li>
- * </ul>
+ * 该继续用就继续用。两条路径只在「解析哪段、失败文案」上有差别，其余流程（进度通知 →
+ * 校验 → 落库 → 成功 / 失败通知）完全共用，靠 {@link Kind} 区分。</p>
  */
 public final class RecordRunner {
 
     private RecordRunner() {
+    }
+
+    /** 记账来源：决定解析入口、文案与失败上下文怎么落 */
+    private enum Kind {
+        TEXT(R.string.quick_record_parsing, R.string.quick_record_no_amount,
+                R.string.quick_record_failed, R.string.record_notify_fix_title),
+        IMAGE(R.string.image_record_parsing, R.string.image_record_no_amount,
+                R.string.image_record_failed, R.string.record_notify_fix_image_title);
+
+        final int progressRes;
+        final int noAmountRes;
+        final int failedRes;
+        final int fixTitleRes;
+
+        Kind(int progressRes, int noAmountRes, int failedRes, int fixTitleRes) {
+            this.progressRes = progressRes;
+            this.noAmountRes = noAmountRes;
+            this.failedRes = failedRes;
+            this.fixTitleRes = fixTitleRes;
+        }
     }
 
     /** 一句话记账：后台解析并直接落库 */
@@ -42,48 +57,7 @@ public final class RecordRunner {
         if (context == null || sentence == null || sentence.trim().isEmpty()) {
             return;
         }
-        final String text = sentence.trim();
-        final Context app = context.getApplicationContext();
-        RecordNotify.progress(app, L10n.s(R.string.quick_record_parsing));
-        AppExecutors.get().disk().execute(() -> {
-            QuickRecordService service = new QuickRecordService(app);
-            QuickRecordService.Draft draft = null;
-            String error = null;
-            boolean saved = false;
-            try {
-                draft = service.parse(text);
-                if (draft.amountCents <= 0) {
-                    // 没解析出金额就不静默记 0 元账，交给用户手动补
-                    error = L10n.s(R.string.quick_record_no_amount);
-                } else if (draft.categoryId == null) {
-                    error = L10n.s(R.string.select_category);
-                } else {
-                    try {
-                        service.save(draft, new ArrayList<>(draft.tagIds));
-                        saved = true;
-                    } catch (Exception e) {
-                        error = L10n.s(R.string.quick_record_save_failed);
-                    }
-                }
-            } catch (Exception e) {
-                error = readableText(e);
-            }
-            final QuickRecordService.Draft result = draft;
-            final String message = error;
-            final boolean didSave = saved;
-            AppExecutors.get().mainHandler().post(() -> {
-                if (didSave && result != null) {
-                    UiState.bumpData();
-                    RecordNotice.done(app, result);
-                    return;
-                }
-                RecordFix fix = RecordFix.text(text, message == null
-                        ? L10n.s(R.string.quick_record_failed) : message, result);
-                RecordFix.save(app, fix);
-                RecordNotify.needsFix(app,
-                        L10n.s(R.string.record_notify_fix_title), fix.error);
-            });
-        });
+        run(context, Kind.TEXT, sentence.trim(), null);
     }
 
     /** 图片记账（应用内选图与分享进来两条入口共用）：后台识别并直接落库 */
@@ -91,92 +65,86 @@ public final class RecordRunner {
         if (context == null || uri == null) {
             return;
         }
+        run(context, Kind.IMAGE, null, uri);
+    }
+
+    private static void run(Context context, Kind kind, String text, Uri uri) {
         final Context app = context.getApplicationContext();
-        RecordNotify.progress(app, L10n.s(R.string.image_record_parsing));
+        RecordNotify.progress(app, L10n.s(kind.progressRes));
         AppExecutors.get().disk().execute(() -> {
             QuickRecordService service = new QuickRecordService(app);
             QuickRecordService.Draft draft = null;
             String error = null;
-            boolean saved = false;
             try {
-                draft = service.parseImage(uri);
-                if (draft.amountCents <= 0) {
-                    error = L10n.s(R.string.image_record_no_amount);
-                } else if (draft.categoryId == null) {
-                    error = L10n.s(R.string.select_category);
-                } else {
+                draft = kind == Kind.IMAGE ? service.parseImage(uri) : service.parse(text);
+                error = validate(draft, kind);
+                if (error == null) {
                     try {
                         service.save(draft, new ArrayList<>(draft.tagIds));
-                        saved = true;
                     } catch (Exception e) {
                         error = L10n.s(R.string.quick_record_save_failed);
                     }
                 }
             } catch (Exception e) {
-                error = readableImage(e);
+                error = readable(kind, e);
             }
-            boolean preview = false;
-            if (!saved) {
-                // 只有失败才把压缩后的图落到缓存，供用户点通知回来对照；成功路径仍然不落盘
-                preview = BillImage.saveJpeg(app, uri, RecordFix.imageFile(app));
-            }
+            // 只有图片失败才把压缩后的图落到缓存，供用户点通知回来对照；成功路径仍然不落盘
+            final boolean preview = error != null && kind == Kind.IMAGE
+                    && BillImage.saveJpeg(app, uri, RecordFix.imageFile(app));
             final QuickRecordService.Draft result = draft;
-            final String message = error == null ? L10n.s(R.string.image_record_failed) : error;
-            final boolean didSave = saved;
-            final boolean hasPreview = preview;
-            AppExecutors.get().mainHandler().post(() -> {
-                if (didSave && result != null) {
-                    UiState.bumpData();
-                    RecordNotice.done(app, result);
-                    return;
-                }
-                RecordFix fix = RecordFix.image(message, result, hasPreview);
-                RecordFix.save(app, fix);
-                RecordNotify.needsFix(app,
-                        L10n.s(R.string.record_notify_fix_image_title), message);
-            });
+            final String message = error;
+            AppExecutors.get().mainHandler().post(
+                    () -> deliver(app, kind, text, result, message, preview));
         });
     }
 
-    /** 一句话记账的内部错误码 → 一句人话 */
-    private static String readableText(Exception e) {
-        String raw = e == null ? null : e.getMessage();
-        if ("AI_PARSE_FAILED".equals(raw)) {
-            return L10n.s(R.string.quick_record_failed);
+    private static String validate(QuickRecordService.Draft draft, Kind kind) {
+        if (draft.amountCents <= 0) {
+            // 没解析出金额就不静默记 0 元账，交给用户手动补
+            return L10n.s(kind.noAmountRes);
         }
-        if ("AI_NOT_CONFIGURED".equals(raw)) {
-            return L10n.s(R.string.ai_not_configured);
+        if (draft.categoryId == null) {
+            return L10n.s(R.string.select_category);
         }
-        if (raw == null || raw.trim().isEmpty()) {
-            return L10n.s(R.string.quick_record_failed);
-        }
-        return raw;
+        return null;
     }
 
-    /** 图片记账的内部错误码 → 一句人话；模型侧原文保留，便于用户自己判断 */
-    private static String readableImage(Exception e) {
+    /** 回到主线程：成功原地换成「已记账」，失败落上下文并换成可点击的补全通知 */
+    private static void deliver(Context app, Kind kind, String text, QuickRecordService.Draft draft,
+                                String error, boolean preview) {
+        if (error == null && draft != null) {
+            UiState.bumpData();
+            RecordNotice.done(app, draft);
+            return;
+        }
+        String message = error == null ? L10n.s(kind.failedRes) : error;
+        RecordFix fix = kind == Kind.IMAGE
+                ? RecordFix.image(message, draft, preview)
+                : RecordFix.text(text, message, draft);
+        RecordFix.save(app, fix);
+        RecordNotify.needsFix(app, L10n.s(kind.fixTitleRes), message);
+    }
+
+    /** 内部错误码 → 一句人话；模型侧原文原样保留，便于用户自己判断 */
+    private static String readable(Kind kind, Exception e) {
         String raw = e == null ? null : e.getMessage();
-        if ("IMAGE_DECODE_FAILED".equals(raw)) {
-            return L10n.s(R.string.image_record_decode_failed);
+        String fallback = L10n.s(kind.failedRes);
+        if (raw == null || raw.trim().isEmpty() || "AI_PARSE_FAILED".equals(raw)) {
+            return fallback;
         }
-        if ("IMAGE_NEED_ONLINE".equals(raw)) {
-            return L10n.s(R.string.image_record_need_online);
+        switch (raw) {
+            case "AI_NOT_CONFIGURED":
+                return L10n.s(R.string.ai_not_configured);
+            case "IMAGE_DECODE_FAILED":
+                return L10n.s(R.string.image_record_decode_failed);
+            case "IMAGE_NEED_ONLINE":
+                return L10n.s(R.string.image_record_need_online);
+            case "IMAGE_NEED_VISION":
+                return L10n.s(R.string.ai_no_vision);
+            case "IMAGE_LOCAL_ONLY":
+                return L10n.s(R.string.image_record_local_only);
+            default:
+                return raw;
         }
-        if ("IMAGE_NEED_VISION".equals(raw)) {
-            return L10n.s(R.string.ai_no_vision);
-        }
-        if ("IMAGE_LOCAL_ONLY".equals(raw)) {
-            return L10n.s(R.string.image_record_local_only);
-        }
-        if ("AI_PARSE_FAILED".equals(raw)) {
-            return L10n.s(R.string.image_record_failed);
-        }
-        if ("AI_NOT_CONFIGURED".equals(raw)) {
-            return L10n.s(R.string.ai_not_configured);
-        }
-        if (raw == null || raw.trim().isEmpty()) {
-            return L10n.s(R.string.image_record_failed);
-        }
-        return raw;
     }
 }

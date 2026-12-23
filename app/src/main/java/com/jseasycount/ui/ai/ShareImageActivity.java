@@ -66,7 +66,7 @@ public class ShareImageActivity extends BaseActivity {
                     L10n.s(R.string.image_record_decode_failed));
             return;
         }
-        BillImageRecord.autoSave(getApplicationContext(), local);
+        BillImageRecord.record(getApplicationContext(), local);
     }
 
     /**

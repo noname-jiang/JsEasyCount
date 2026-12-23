@@ -218,6 +218,7 @@ util/     Prefs · Dates · L10n · AppExecutors
 - 图片记账成功路径也改为直接落库（与分享记账对齐），不再弹出确认卡；失败时为了回来能对照原图，才把压缩后的 JPEG 写到 `cache/pending_bill.jpg`，弹窗收起即删除，成功路径仍然不落盘。
 - `QuickRecordActivity` 兼容同一入口页连续收到不同 intent（快捷方式 ↔ 失败通知）：`onNewIntent` 会静默收掉旧弹窗再按新 intent 弹对应内容，不叠两层，也不会误清新上下文。
 - 通知管理页说明同步：关掉「记账通知」后成功 / 进度不再提示，但解析失败需要手动补全的提醒仍会弹出。
+- 代码收口：`RecordRunner` 用 `Kind` 统一一句话与图片两条链路的解析 / 校验 / 落库 / 通知流程；`RecordNotify` 成功、失败、测试通知共用同一套结果构造；`QuickRecordActivity` 的 `onCreate` 与 `onNewIntent` 共用 `dispatch`；`BillImageRecord.edit/autoSave` 合并为 `record`；`RecordFix` 改用序列化（`Draft implements Serializable`）落盘，删掉手写 JSON 往返；补全弹窗的保存与清理逻辑合并复用。
 
 **1.6.5**
 

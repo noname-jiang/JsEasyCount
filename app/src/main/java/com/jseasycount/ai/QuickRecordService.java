@@ -63,7 +63,10 @@ public final class QuickRecordService {
     private final TransactionRepository txRepo = new TransactionRepository();
 
     /** 解析结果，字段全部可直接展示 */
-    public static final class Draft {
+    /** 一句话 / 图片解析出的结构化结果；可序列化，失败时由 RecordFix 整体落盘待补全 */
+    public static final class Draft implements java.io.Serializable {
+
+        private static final long serialVersionUID = 1L;
 
         public String type = "expense";
 

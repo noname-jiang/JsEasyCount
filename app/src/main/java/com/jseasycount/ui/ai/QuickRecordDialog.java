@@ -42,6 +42,7 @@ import com.jseasycount.util.AppExecutors;
 import com.jseasycount.util.L10n;
 
 import java.io.File;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -62,7 +63,7 @@ import java.util.List;
 public final class QuickRecordDialog {
 
     /** 当前显示的弹窗，onNewIntent 要换弹窗类型时先静默收掉它（不走 onDismiss 回调） */
-    private static java.lang.ref.WeakReference<Panel> active;
+    private static WeakReference<Panel> active;
 
     private QuickRecordDialog() {
     }
@@ -154,8 +155,6 @@ public final class QuickRecordDialog {
 
         private TextView chipTime;
 
-        private MaxHeightScrollView scroll;
-
         private AlertDialog dialog;
 
         /** 当前展示的数据；没有解析结果时也保留一份默认值，保证胶囊位置和数量固定 */
@@ -207,12 +206,12 @@ public final class QuickRecordDialog {
             chipTag = content.findViewById(R.id.chipTag);
             chipDate = content.findViewById(R.id.chipDate);
             chipTime = content.findViewById(R.id.chipTime);
-            scroll = content.findViewById(R.id.dialogScroll);
+            MaxHeightScrollView scroll = content.findViewById(R.id.dialogScroll);
 
             // 内容最多占屏幕高度的 45%，超出就在弹窗内部滚动（图片补全时也能滚到胶囊）
-            int maxHeight = (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.45f);
             if (scroll != null) {
-                scroll.setMaxHeightPx(maxHeight);
+                scroll.setMaxHeightPx((int) (activity.getResources()
+                        .getDisplayMetrics().heightPixels * 0.45f));
             }
 
             dialog = new AlertDialog.Builder(activity)
@@ -227,12 +226,7 @@ public final class QuickRecordDialog {
                 dialog.getWindow().setDimAmount(0f);
             }
             // 按返回键 / 点弹窗外取消：补全上下文（含失败时缓存的原图）一并清掉
-            dialog.setOnCancelListener(d -> {
-                if (fixMode) {
-                    RecordFix.clear(activity);
-                    RecordNotify.cancel(activity);
-                }
-            });
+            dialog.setOnCancelListener(d -> discardFix());
             dialog.setOnDismissListener(d -> {
                 dismissed = true;
                 if (active != null && active.get() == this) {
@@ -249,7 +243,7 @@ public final class QuickRecordDialog {
                     }
                 }
             });
-            active = new java.lang.ref.WeakReference<>(this);
+            active = new WeakReference<>(this);
             dialog.show();
 
             if (fixMode) {
@@ -302,18 +296,11 @@ public final class QuickRecordDialog {
                 return;
             }
             if (fixMode) {
-                saving = true;
-                setStatus(L10n.s(R.string.quick_record_saving), false);
-                save(draft, noteForFix());
+                beginSave(noteForFix());
                 return;
             }
             if (manual) {
-                saving = true;
-                setStatus(L10n.s(R.string.quick_record_saving), false);
-                if (input != null) {
-                    input.setEnabled(false);
-                }
-                save(draft, sentence());
+                beginSave(sentence());
                 return;
             }
             String sentence = sentence();
@@ -324,6 +311,15 @@ public final class QuickRecordDialog {
             // 不等解析：先收起弹窗，解析与落库交给后台，进度和结果都走系统通知
             dismiss();
             RecordRunner.submitText(activity.getApplicationContext(), sentence);
+        }
+
+        private void beginSave(String note) {
+            saving = true;
+            setStatus(L10n.s(R.string.quick_record_saving), false);
+            if (!fixMode && input != null) {
+                input.setEnabled(false);
+            }
+            save(draft, note);
         }
 
         private void save(QuickRecordService.Draft target, String note) {
@@ -706,12 +702,17 @@ public final class QuickRecordDialog {
             UiKit.toast(activity, message);
         }
 
-        /** 用户点「取消」：补全模式清掉待补全上下文与失败通知，任何模式都收起弹窗 */
-        private void cancel() {
+        /** 补全模式放弃 / 关闭时统一清理：上下文（含缓存图）与失败通知一并收掉 */
+        private void discardFix() {
             if (fixMode) {
                 RecordFix.clear(activity);
                 RecordNotify.cancel(activity);
             }
+        }
+
+        /** 用户点「取消」：清掉补全上下文后收起弹窗 */
+        private void cancel() {
+            discardFix();
             dismiss();
         }
 

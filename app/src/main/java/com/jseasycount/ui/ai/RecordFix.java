@@ -9,27 +9,28 @@ package com.jseasycount.ui.ai;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.util.Base64;
 
 import com.jseasycount.ai.QuickRecordService;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
 
 /**
  * 解析失败后等待用户手动补全的一笔记录。
  *
- * <p>新链路里解析与落库都在后台，失败时界面早已收起，只能在通知里放一个「点此手动补全」的入口。
- * 通知被点开时可能已经过去很久（进程可能被系统回收过），所以这份上下文必须落盘：
- * 原始一句话 / 失败的草稿字段存在独立的 prefs 文件里（不进 jseasy_prefs，不随全量备份走）；
- * 图片记账失败时额外把压缩后的 JPEG 写到 cache 下的固定文件，供弹窗里对照着补全。</p>
- *
- * <p>弹窗收起（保存成功或取消）时 {@link #clear(Context)} 会一并删掉图片文件，
- * 成功路径仍然不落盘。</p>
+ * <p>失败时界面早已收起，通知里的「点此手动补全」是唯一入口；通知可能隔很久才被点开（进程也可能
+ * 被系统回收过），所以上下文必须落盘：整份对象序列化成 Base64 存在独立的 {@code record_fix}
+ * prefs 里（不进 jseasy_prefs，不随全量备份走）；图片记账失败时额外把压缩后的 JPEG 写到 cache
+ * 下的固定文件，供弹窗里对照补全。弹窗保存或取消时 {@link #clear(Context)} 一并清理。</p>
  */
-public final class RecordFix {
+public final class RecordFix implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /** 一句话记账解析失败 */
     public static final String KIND_TEXT = "text";
@@ -47,40 +48,36 @@ public final class RecordFix {
     private static final String IMAGE_NAME = "pending_bill.jpg";
 
     /** text / image */
-    public String kind = KIND_TEXT;
+    public final String kind;
 
-    /** 一句话记账的原文；图片记账时可为空 */
-    public String sentence = "";
+    /** 一句话记账的原文；图片记账时为草稿备注 */
+    public final String sentence;
 
     /** 给用户看的失败原因（已经是人话，不再二次映射） */
-    public String error = "";
+    public final String error;
 
     /** 是否带了一张可预览的图（文件在 {@link #imageFile(Context)}） */
-    public boolean hasImage;
+    public final boolean hasImage;
 
     /** 解析出了一部分字段时带上（例如图片认出了商户但金额为 0）；完全失败时为 null */
-    public QuickRecordService.Draft draft;
+    public final QuickRecordService.Draft draft;
 
-    private RecordFix() {
+    private RecordFix(String kind, String sentence, String error,
+                      QuickRecordService.Draft draft, boolean hasImage) {
+        this.kind = kind;
+        this.sentence = sentence == null ? "" : sentence;
+        this.error = error == null ? "" : error;
+        this.draft = draft;
+        this.hasImage = hasImage;
     }
 
     public static RecordFix text(String sentence, String error, QuickRecordService.Draft draft) {
-        RecordFix fix = new RecordFix();
-        fix.kind = KIND_TEXT;
-        fix.sentence = sentence == null ? "" : sentence;
-        fix.error = error == null ? "" : error;
-        fix.draft = draft;
-        return fix;
+        return new RecordFix(KIND_TEXT, sentence, error, draft, false);
     }
 
     public static RecordFix image(String error, QuickRecordService.Draft draft, boolean hasImage) {
-        RecordFix fix = new RecordFix();
-        fix.kind = KIND_IMAGE;
-        fix.sentence = draft == null || draft.note == null ? "" : draft.note;
-        fix.error = error == null ? "" : error;
-        fix.draft = draft;
-        fix.hasImage = hasImage;
-        return fix;
+        String note = draft == null ? "" : draft.note;
+        return new RecordFix(KIND_IMAGE, note, error, draft, hasImage);
     }
 
     /** 失败图片的预览文件（固定路径，下一次失败覆盖，补全完删除） */
@@ -102,16 +99,16 @@ public final class RecordFix {
         }
         Context app = context.getApplicationContext();
         if (!fix.hasImage) {
-            File stale = imageFile(app);
-            if (stale.exists()) {
-                //noinspection ResultOfMethodCallIgnored
-                stale.delete();
-            }
+            deleteImage(app);
         }
-        SharedPreferences sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         try {
-            sp.edit().putString(KEY_PAYLOAD, toJson(fix).toString()).commit();
-        } catch (JSONException ignored) {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            try (ObjectOutputStream out = new ObjectOutputStream(bytes)) {
+                out.writeObject(fix);
+            }
+            String encoded = Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP);
+            prefs(app).edit().putString(KEY_PAYLOAD, encoded).commit();
+        } catch (Exception ignored) {
             // 序列化失败不该影响主流程，最坏情况是通知点进来没有上下文
         }
     }
@@ -122,19 +119,29 @@ public final class RecordFix {
             return null;
         }
         Context app = context.getApplicationContext();
-        SharedPreferences sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        String raw = sp.getString(KEY_PAYLOAD, "");
+        String raw = prefs(app).getString(KEY_PAYLOAD, "");
         if (raw == null || raw.isEmpty()) {
             return null;
         }
         try {
-            RecordFix fix = fromJson(new JSONObject(raw));
-            if (KIND_IMAGE.equals(fix.kind)) {
-                File file = imageFile(app);
-                fix.hasImage = fix.hasImage && file.exists() && file.length() > 0;
+            byte[] bytes = Base64.decode(raw, Base64.NO_WRAP);
+            try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
+                Object obj = in.readObject();
+                if (!(obj instanceof RecordFix)) {
+                    return null;
+                }
+                RecordFix fix = (RecordFix) obj;
+                if (KIND_IMAGE.equals(fix.kind)) {
+                    File file = imageFile(app);
+                    boolean exists = file.exists() && file.length() > 0;
+                    if (fix.hasImage && !exists) {
+                        // 图丢了就重建一份不带图的，弹窗照常可用
+                        return new RecordFix(fix.kind, fix.sentence, fix.error, fix.draft, false);
+                    }
+                }
+                return fix;
             }
-            return fix;
-        } catch (JSONException e) {
+        } catch (Exception e) {
             return null;
         }
     }
@@ -145,103 +152,19 @@ public final class RecordFix {
             return;
         }
         Context app = context.getApplicationContext();
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_PAYLOAD).apply();
+        prefs(app).edit().remove(KEY_PAYLOAD).apply();
+        deleteImage(app);
+    }
+
+    private static SharedPreferences prefs(Context app) {
+        return app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static void deleteImage(Context app) {
         File file = imageFile(app);
         if (file.exists()) {
             //noinspection ResultOfMethodCallIgnored
             file.delete();
         }
-    }
-
-    // ---- JSON 持久化 ----
-
-    private static JSONObject toJson(RecordFix fix) throws JSONException {
-        JSONObject o = new JSONObject();
-        o.put("kind", fix.kind == null ? KIND_TEXT : fix.kind);
-        o.put("sentence", fix.sentence == null ? "" : fix.sentence);
-        o.put("error", fix.error == null ? "" : fix.error);
-        o.put("hasImage", fix.hasImage);
-        if (fix.draft != null) {
-            o.put("draft", draftToJson(fix.draft));
-        }
-        return o;
-    }
-
-    private static RecordFix fromJson(JSONObject o) {
-        RecordFix fix = new RecordFix();
-        fix.kind = o.optString("kind", KIND_TEXT);
-        fix.sentence = o.optString("sentence", "");
-        fix.error = o.optString("error", "");
-        fix.hasImage = o.optBoolean("hasImage", false);
-        JSONObject draft = o.optJSONObject("draft");
-        if (draft != null) {
-            fix.draft = draftFromJson(draft);
-        }
-        return fix;
-    }
-
-    private static JSONObject draftToJson(QuickRecordService.Draft d) throws JSONException {
-        JSONObject o = new JSONObject();
-        o.put("type", d.type == null ? "expense" : d.type);
-        o.put("amountCents", d.amountCents);
-        o.put("categoryId", d.categoryId == null ? -1L : d.categoryId);
-        o.put("categoryName", nvl(d.categoryName));
-        o.put("categoryPath", nvl(d.categoryPath));
-        o.put("ledgerId", d.ledgerId);
-        o.put("ledgerName", nvl(d.ledgerName));
-        o.put("currency", nvl(d.currency));
-        o.put("accountId", d.accountId == null ? -1L : d.accountId);
-        o.put("accountName", nvl(d.accountName));
-        o.put("happenedAt", d.happenedAt);
-        o.put("note", nvl(d.note));
-        JSONArray tagIds = new JSONArray();
-        for (Long id : d.tagIds) {
-            tagIds.put(id == null ? -1L : id);
-        }
-        o.put("tagIds", tagIds);
-        JSONArray tagNames = new JSONArray();
-        for (String name : d.tagNames) {
-            tagNames.put(name == null ? "" : name);
-        }
-        o.put("tagNames", tagNames);
-        return o;
-    }
-
-    private static QuickRecordService.Draft draftFromJson(JSONObject o) {
-        QuickRecordService.Draft d = new QuickRecordService.Draft();
-        d.type = "income".equals(o.optString("type")) ? "income" : "expense";
-        d.amountCents = o.optLong("amountCents", 0L);
-        long categoryId = o.optLong("categoryId", -1L);
-        d.categoryId = categoryId < 0 ? null : categoryId;
-        d.categoryName = o.optString("categoryName", "");
-        d.categoryPath = o.optString("categoryPath", "");
-        d.ledgerId = o.optLong("ledgerId", 0L);
-        d.ledgerName = o.optString("ledgerName", "");
-        d.currency = o.optString("currency", "CNY");
-        long accountId = o.optLong("accountId", -1L);
-        d.accountId = accountId < 0 ? null : accountId;
-        d.accountName = o.optString("accountName", "");
-        d.happenedAt = o.optLong("happenedAt", System.currentTimeMillis());
-        d.note = o.optString("note", "");
-        JSONArray tagIds = o.optJSONArray("tagIds");
-        if (tagIds != null) {
-            for (int i = 0; i < tagIds.length(); i++) {
-                long id = tagIds.optLong(i, -1L);
-                if (id >= 0) {
-                    d.tagIds.add(id);
-                }
-            }
-        }
-        JSONArray tagNames = o.optJSONArray("tagNames");
-        if (tagNames != null) {
-            for (int i = 0; i < tagNames.length(); i++) {
-                d.tagNames.add(tagNames.optString(i, ""));
-            }
-        }
-        return d;
-    }
-
-    private static String nvl(String value) {
-        return value == null ? "" : value;
     }
 }
