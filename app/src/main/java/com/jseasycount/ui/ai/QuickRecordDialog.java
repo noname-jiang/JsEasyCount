@@ -11,6 +11,8 @@ import android.app.DatePickerDialog;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Handler;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
@@ -50,12 +52,11 @@ import java.util.List;
 /**
  * 一句话记账 / 图片记账补记的弹窗。
  *
- * <p>两种用法：</p>
  * <ul>
- *   <li>{@link #show} 正常输入：只填一句话，点「记账」立刻收起弹窗，解析与落库交给
- *       {@link RecordRunner} 在后台跑，进度、成功、失败都走系统通知，不阻塞前台。
- *       也可以在弹窗里直接点任意胶囊手动填写，改过任何一项后点「记账」就按手填内容直接保存，
- *       不再发解析请求。</li>
+ *   <li>{@link #show} 正常输入：边输入边实时自动解析（停顿 700ms 发起，结果用胶囊展示）；
+ *       点「记账」时——已解析好就直接保存，实时解析还在路上就立刻收起弹窗、把这一轮结果交给
+ *       {@link RecordRunner#adoptText} 在后台落库并发通知，不阻塞前台；也可以直接点任意胶囊
+ *       手动填写，改过金额 / 分类等字段后点「记账」就按手填内容直接保存。</li>
  *   <li>{@link #showFix} 解析失败后从通知点回来：带着失败原因与原始内容——一句话记账保留原文可改，
  *       图片记账把当时那张图显示在弹窗顶部，照着补全金额与分类后点「记账」直接保存。</li>
  * </ul>
@@ -116,6 +117,12 @@ public final class QuickRecordDialog {
     /** 一次弹窗的全部状态：手动填写、保存进度与失败清理都收在这里。 */
     private static final class Panel {
 
+        /** 输入停顿多久开始实时解析：太短会边打字边发请求，太长会显得迟钝 */
+        private static final long PARSE_DEBOUNCE_MS = 700L;
+
+        /** 一两个字就发请求没意义，至少两个字符才开始自动解析 */
+        private static final int MIN_AUTO_PARSE_LENGTH = 2;
+
         private final Activity activity;
 
         private final Runnable onSaved;
@@ -160,6 +167,24 @@ public final class QuickRecordDialog {
         /** 当前展示的数据；没有解析结果时也保留一份默认值，保证胶囊位置和数量固定 */
         private QuickRecordService.Draft draft;
 
+        /** 结果对应的原文，输入一改就作废，避免拿旧结果入账；空串表示当前只是默认占位 */
+        private String draftFor = "";
+
+        /** 正在解析的原文；点「记账」时若这一轮还在路上，就交给后台收尾 */
+        private String parsingSentence = "";
+
+        /** 每发起一轮实时解析 +1，回来的旧结果凭 token 丢弃 */
+        private long parseToken;
+
+        /** 实时解析是否在途 */
+        private boolean parsing;
+
+        /** 点「记账」时这一轮实时解析还没回来：弹窗先收起，结果回来自动在后台落库 */
+        private boolean handoffPending;
+
+        /** 用户手动改过标签后，解析结果不再覆盖标签 */
+        private boolean tagsTouched;
+
         /** 弹窗打开时的时间，用作还没解析出日期/时间时的占位 */
         private final long fallbackHappenedAt = System.currentTimeMillis();
 
@@ -184,6 +209,18 @@ public final class QuickRecordDialog {
 
         /** onDismiss 只回调一次：保存成功会先 dismiss 再走回调，取消也走同一处 */
         private boolean dismissNotified;
+
+        /** 防抖后的实时解析入口，输入变化时先 remove 再重新 post */
+        private final Runnable autoParse = () -> {
+            if (dismissed || saving || manual) {
+                return;
+            }
+            String sentence = sentence();
+            if (sentence.length() >= MIN_AUTO_PARSE_LENGTH && !sentence.equals(draftFor)
+                    && !(parsing && sentence.equals(parsingSentence))) {
+                parse(sentence);
+            }
+        };
 
         Panel(Activity activity, RecordFix fix, Runnable onSaved, Runnable onDismiss) {
             this.activity = activity;
@@ -229,6 +266,7 @@ public final class QuickRecordDialog {
             dialog.setOnCancelListener(d -> discardFix());
             dialog.setOnDismissListener(d -> {
                 dismissed = true;
+                handler.removeCallbacks(autoParse);
                 if (active != null && active.get() == this) {
                     active = null;
                 }
@@ -269,6 +307,31 @@ public final class QuickRecordDialog {
                 }
                 resetDraft();
                 setStatus(L10n.s(R.string.quick_record_note), false);
+                // 实时解析：输入停顿一下就把这句话送去后台拆成草稿，结果用胶囊展示
+                input.addTextChangedListener(new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                    }
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    }
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
+                        if (saving) {
+                            return;
+                        }
+                        handler.removeCallbacks(autoParse);
+                        invalidateDraft();
+                        String sentence = s.toString().trim();
+                        if (sentence.isEmpty()) {
+                            setStatus(L10n.s(R.string.quick_record_note), false);
+                            return;
+                        }
+                        handler.postDelayed(autoParse, PARSE_DEBOUNCE_MS);
+                    }
+                });
             }
             render();
 
@@ -290,7 +353,70 @@ public final class QuickRecordDialog {
 
         // ---- 主流程 ----
 
-        /** 点「记账」：正常输入交给后台解析；手动填过 / 补全模式直接保存当前胶囊内容 */
+        /** 实时解析：输入停顿后自动发起；用户点「记账」时若还没结果也靠它继续在后台收尾 */
+        private void parse(String sentence) {
+            final long token = ++parseToken;
+            parsing = true;
+            parsingSentence = sentence;
+            setStatus(L10n.s(R.string.quick_record_parsing), false);
+            AppExecutors.get().disk().execute(() -> {
+                QuickRecordService.Draft parsed = null;
+                String error = null;
+                try {
+                    parsed = service.parse(sentence);
+                } catch (Exception e) {
+                    error = RecordRunner.readableText(e);
+                }
+                final QuickRecordService.Draft result = parsed;
+                final String message = error;
+                handler.post(() -> onParsed(token, sentence, result, message));
+            });
+        }
+
+        /** 实时解析结果回来：切回界面就更新胶囊；弹窗已收起且是点「记账」走的就交后台落库 */
+        private void onParsed(long token, String sentence, QuickRecordService.Draft result,
+                              String message) {
+            if (token != parseToken) {
+                // 用户又改了输入，这轮结果作废
+                return;
+            }
+            parsing = false;
+            if (dismissed) {
+                if (handoffPending) {
+                    handoffPending = false;
+                    if (result != null && tagsTouched) {
+                        result.tagIds.clear();
+                        result.tagIds.addAll(tagIds);
+                        result.tagNames.clear();
+                        result.tagNames.addAll(tagNames);
+                    }
+                    RecordRunner.adoptText(activity.getApplicationContext(), sentence, result,
+                            result == null ? message : null);
+                }
+                return;
+            }
+            if (manual) {
+                // 用户已经手动改过胶囊，不再用实时解析结果覆盖手填内容
+                return;
+            }
+            if (result == null) {
+                setStatus(message == null ? L10n.s(R.string.quick_record_failed) : message, true);
+                render();
+                return;
+            }
+            draft = result;
+            draftFor = sentence;
+            if (!tagsTouched) {
+                tagIds.clear();
+                tagIds.addAll(result.tagIds);
+                tagNames.clear();
+                tagNames.addAll(result.tagNames);
+            }
+            setStatus(L10n.s(R.string.quick_record_note), false);
+            render();
+        }
+
+        /** 点「记账」：已实时解析出结果就直接存；还没解析完就收起弹窗交给后台，不阻塞前台 */
         private void commit() {
             if (saving) {
                 return;
@@ -299,16 +425,31 @@ public final class QuickRecordDialog {
                 beginSave(noteForFix());
                 return;
             }
-            if (manual) {
-                beginSave(sentence());
-                return;
-            }
             String sentence = sentence();
             if (sentence.isEmpty()) {
                 toast(L10n.s(R.string.quick_record_empty));
                 return;
             }
-            // 不等解析：先收起弹窗，解析与落库交给后台，进度和结果都走系统通知
+            handler.removeCallbacks(autoParse);
+            if (manual) {
+                // 用户手动改过胶囊：按手填内容直接保存，不再发解析请求
+                beginSave(sentence);
+                return;
+            }
+            if (!parsing && draft != null && sentence.equals(draftFor)) {
+                // 实时解析已经有当前这句的结果：直接保存，不再发请求
+                beginSave(sentence);
+                return;
+            }
+            if (parsing && sentence.equals(parsingSentence)) {
+                // 这一轮实时解析还没回来：先收起弹窗，结果回来后在后台落库并发通知
+                handoffPending = true;
+                dismiss();
+                RecordNotify.progress(activity.getApplicationContext(),
+                        L10n.s(R.string.quick_record_parsing));
+                return;
+            }
+            // 还没开始解析或结果已过期：交给后台完整链路（进度 / 结果都走通知）
             dismiss();
             RecordRunner.submitText(activity.getApplicationContext(), sentence);
         }
@@ -425,6 +566,21 @@ public final class QuickRecordDialog {
             next.currency = defaultCurrency;
             next.happenedAt = fallbackHappenedAt;
             draft = next;
+            draftFor = "";
+        }
+
+        /** 输入一改：旧解析结果作废、回到占位、重新允许实时解析；没手动碰过标签就一并清掉 */
+        private void invalidateDraft() {
+            draftFor = "";
+            parsing = false;
+            parseToken++;
+            manual = false;
+            if (!tagsTouched) {
+                tagIds.clear();
+                tagNames.clear();
+            }
+            resetDraft();
+            render();
         }
 
         /** 补全弹窗：把失败时保存的草稿（如有）铺到胶囊上；没有就用默认占位 */
@@ -571,11 +727,11 @@ public final class QuickRecordDialog {
                 return;
             }
             TagPickerDialog.show(activity, tagIds, (ids, names) -> {
+                tagsTouched = true;
                 tagIds.clear();
                 tagIds.addAll(ids);
                 tagNames.clear();
                 tagNames.addAll(names);
-                markManual();
                 render();
             });
         }

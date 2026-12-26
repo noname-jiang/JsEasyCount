@@ -28,8 +28,8 @@ android {
         applicationId = "com.jseasycount"
         minSdk = 26
         targetSdk = 37
-        versionCode = 13
-        versionName = "1.6.7"
+        versionCode = 14
+        versionName = "1.6.8"
 
         // Room 生成代码需要显式声明 schema 目录，否则编译期会告警
         javaCompileOptions {

@@ -68,6 +68,20 @@ public final class RecordRunner {
         run(context, Kind.IMAGE, null, uri);
     }
 
+    /**
+     * 实时解析还没回来用户就点了「记账」：弹窗收起，把在途解析的结果交回后台收尾
+     * （校验 → 落库 → 通知），不再在弹窗里干等，也不重复请求模型。
+     */
+    public static void adoptText(Context context, String sentence,
+                                 QuickRecordService.Draft draft, String error) {
+        if (context == null || sentence == null || sentence.trim().isEmpty()) {
+            return;
+        }
+        final String text = sentence.trim();
+        final Context app = context.getApplicationContext();
+        AppExecutors.get().disk().execute(() -> complete(app, Kind.TEXT, text, null, draft, error));
+    }
+
     private static void run(Context context, Kind kind, String text, Uri uri) {
         final Context app = context.getApplicationContext();
         RecordNotify.progress(app, L10n.s(kind.progressRes));
@@ -77,25 +91,38 @@ public final class RecordRunner {
             String error = null;
             try {
                 draft = kind == Kind.IMAGE ? service.parseImage(uri) : service.parse(text);
-                error = validate(draft, kind);
-                if (error == null) {
-                    try {
-                        service.save(draft, new ArrayList<>(draft.tagIds));
-                    } catch (Exception e) {
-                        error = L10n.s(R.string.quick_record_save_failed);
-                    }
-                }
             } catch (Exception e) {
                 error = readable(kind, e);
             }
-            // 只有图片失败才把压缩后的图落到缓存，供用户点通知回来对照；成功路径仍然不落盘
-            final boolean preview = error != null && kind == Kind.IMAGE
-                    && BillImage.saveJpeg(app, uri, RecordFix.imageFile(app));
-            final QuickRecordService.Draft result = draft;
-            final String message = error;
-            AppExecutors.get().mainHandler().post(
-                    () -> deliver(app, kind, text, result, message, preview));
+            complete(app, kind, text, uri, draft, error);
         });
+    }
+
+    /** 解析结果（或失败原因）已就绪：校验 → 落库 → 回到主线程发通知 */
+    private static void complete(Context app, Kind kind, String text, Uri uri,
+                                 QuickRecordService.Draft draft, String error) {
+        String message = error;
+        if (message == null) {
+            if (draft == null) {
+                message = L10n.s(kind.failedRes);
+            } else {
+                message = validate(draft, kind);
+                if (message == null) {
+                    try {
+                        new QuickRecordService(app).save(draft, new ArrayList<>(draft.tagIds));
+                    } catch (Exception e) {
+                        message = L10n.s(R.string.quick_record_save_failed);
+                    }
+                }
+            }
+        }
+        // 只有图片失败才把压缩后的图落到缓存，供用户点通知回来对照；成功路径仍然不落盘
+        final boolean preview = message != null && kind == Kind.IMAGE
+                && BillImage.saveJpeg(app, uri, RecordFix.imageFile(app));
+        final QuickRecordService.Draft result = draft;
+        final String finalMessage = message;
+        AppExecutors.get().mainHandler().post(
+                () -> deliver(app, kind, text, result, finalMessage, preview));
     }
 
     private static String validate(QuickRecordService.Draft draft, Kind kind) {
@@ -123,6 +150,11 @@ public final class RecordRunner {
                 : RecordFix.text(text, message, draft);
         RecordFix.save(app, fix);
         RecordNotify.needsFix(app, L10n.s(kind.fixTitleRes), message);
+    }
+
+    /** 一句话实时解析用同一套错误码 → 人话映射，避免弹窗里再抄一份 */
+    static String readableText(Exception e) {
+        return readable(Kind.TEXT, e);
     }
 
     /** 内部错误码 → 一句人话；模型侧原文原样保留，便于用户自己判断 */

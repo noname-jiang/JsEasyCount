@@ -25,7 +25,7 @@
         android:scaleType="fitCenter"
         android:visibility="gone" />
 
-    <!-- 只有输入框：点「记账」后后台解析，进度与结果都走通知，不在弹窗里干等 -->
+    <!-- 一句话输入框：边输入边实时解析，结果用下面一排胶囊展示；点「记账」时若还没解析完就收起弹窗交给后台 -->
     <EditText
         android:id="@+id/inputSentence"
         android:layout_width="match_parent"
